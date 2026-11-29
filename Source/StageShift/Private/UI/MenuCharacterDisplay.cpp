@@ -50,5 +50,5 @@ void AMenuCharacterDisplay::InitializeDisplay()
 	OutfitMesh->SetLeaderPoseComponent(BodyMesh);
 	HatMesh->SetLeaderPoseComponent(BodyMesh);
 	BodyMesh->SetUpdateAnimationInEditor(true);
-	BodyMesh->OverrideAnimationData(PoseAnimation, false, false);
+	BodyMesh->OverrideAnimationData(PoseAnimation, bLoopPoseAnimation, bLoopPoseAnimation);
 }

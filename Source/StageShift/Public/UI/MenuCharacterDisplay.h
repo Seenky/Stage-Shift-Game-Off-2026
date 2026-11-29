@@ -40,4 +40,7 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = "Character|Pose")
 	TObjectPtr<UAnimSequence> PoseAnimation;
+
+	UPROPERTY(EditAnywhere, Category = "Character|Pose")
+	bool bLoopPoseAnimation = false;
 };
