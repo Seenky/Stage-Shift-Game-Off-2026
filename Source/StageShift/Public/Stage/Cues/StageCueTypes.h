@@ -68,7 +68,9 @@ struct STAGESHIFT_API FStageCueDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cue", meta = (ToolTip = "Uses the default icon for this Kind when left empty."))
 	TObjectPtr<UTexture2D> Icon;
 	// Used by the card presentation and existing Blueprint callers.
-	UPROPERTY(BlueprintReadWrite, Category = "Cue") FText Title = NSLOCTEXT("StageCues", "Signal", "Сигнал");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cue") FText Title = NSLOCTEXT("StageCues", "Signal", "Сигнал");
+	UPROPERTY(EditAnywhere, Category = "Cue", meta = (ToolTip = "Optional short target name shown separately from the cue title on the performance tag."))
+	FText TargetLabel;
 	UPROPERTY(BlueprintReadWrite, Category = "Cue") FText Details;
 	UPROPERTY(BlueprintReadWrite, Category = "Cue") FText OverdueDetails;
 	// These triggers follow actual scenario execution, including branches and delays.
@@ -78,6 +80,8 @@ struct STAGESHIFT_API FStageCueDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Scenario") FGameplayTag TriggerEvent;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Scenario", meta = (GetOptions = "GetRoleOptions")) FName SubjectRoleId;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cue") bool bIsProblem = false;
+	UPROPERTY(EditAnywhere, Category = "Cue", meta = (ToolTip = "Show this cue on the HUD while the curtain is closed. Its timing starts with the normal scenario trigger."))
+	bool bPreviewBeforeCurtain = false;
 	// Zero means untimed. An overdue cue stays repairable until resolved or dismissed.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Timing", meta = (ClampMin = "0", Units = "s")) float TimeLimit = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category = "Completion") TObjectPtr<UStageCondition> CompletionCondition;

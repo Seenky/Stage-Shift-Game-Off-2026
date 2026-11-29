@@ -37,6 +37,7 @@
 namespace
 {
 const FName RehearsalCueId(TEXT("HubRehearsal"));
+const TSoftObjectPtr<UTexture2D> ParcelIcon(FSoftObjectPath(TEXT("/Game/DEV/UI/StageSignals/BriefingIcons/T_Briefing_TheatrePackage.T_Briefing_TheatrePackage")));
 constexpr float RehearsalMoveRadius = 56.f;
 constexpr float RehearsalPlaceRadius = 75.f;
 
@@ -175,7 +176,6 @@ bool AStageRehearsal::ShowBriefing()
 	if (!Controller || !Controller->GetLocalPlayer()) return false;
 
 	static const TSoftClassPtr<UStageBriefingWidget> BriefingClass(FSoftObjectPath(TEXT("/Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C")));
-	static const TSoftObjectPtr<UTexture2D> ParcelIcon(FSoftObjectPath(TEXT("/Game/DEV/UI/StageSignals/BriefingIcons/T_Briefing_TheatrePackage.T_Briefing_TheatrePackage")));
 	auto* Widget = CreateWidget<UStageBriefingWidget>(Controller, BriefingClass.LoadSynchronous());
 	if (!ensure(Widget)) return false;
 
@@ -583,7 +583,11 @@ void AStageRehearsal::RefreshPrompt()
 	case ERehearsalStep::Complete: Cue.Title = LOCTEXT("Complete", "Репетиция окончена"); Target = this; break;
 	default: return;
 	}
-	if (Step >= ERehearsalStep::PickUp && Step <= ERehearsalStep::Throw) Cue.Kind = EStageCueKind::Props;
+	if (Step >= ERehearsalStep::PickUp && Step <= ERehearsalStep::Throw)
+	{
+		Cue.Kind = EStageCueKind::Props;
+		Cue.Icon = ParcelIcon.LoadSynchronous();
+	}
 	if (Step >= ERehearsalStep::CloseCurtain && Step <= ERehearsalStep::OpenCurtain) Cue.Kind = EStageCueKind::Mechanism;
 	if (Step == ERehearsalStep::Sound) Cue.Kind = EStageCueKind::Sound;
 	if (Target)

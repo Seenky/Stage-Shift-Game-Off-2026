@@ -57,6 +57,8 @@ void UStageSoundCueAction::OnStart_Implementation()
 		FStageCueDefinition Cue;
 		Cue.CueId = CueId;
 		Cue.Kind = EStageCueKind::Sound;
+		Cue.Title = Console->GetSoundDisplayName(Window.SoundId);
+		if (Cue.Title.IsEmpty()) Cue.Title = NSLOCTEXT("StageCues", "Sound", "Звуковой сигнал");
 		if (!CueAnchorId.IsNone())
 		{
 			FStageCueTarget& Marker = Cue.Targets.AddDefaulted_GetRef();

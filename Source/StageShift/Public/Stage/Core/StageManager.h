@@ -65,6 +65,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Production") int32 GetProductionSceneCount() const { return ProductionSceneCount; }
 	const UStageProductionDataAsset* GetActiveProduction() const { return ActiveProduction; }
+	const UStageDataAsset* GetCurrentScenario() const;
+	bool IsWaitingForCurtainToOpen() const;
 
 	UFUNCTION(BlueprintPure, Category = "Production") FText GetPreparationPrompt() const;
 	UFUNCTION(BlueprintPure, Category = "Production") TArray<FString> GetPreparationErrors() const;

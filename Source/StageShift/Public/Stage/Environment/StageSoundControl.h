@@ -90,6 +90,7 @@ public:
 	bool CanCycleSound() const { return SoundOptions.Num() > 1; }
 	UFUNCTION(BlueprintPure, Category = "Stage|Sound")
 	FName GetSelectedSoundId() const;
+	FText GetSoundDisplayName(FName SoundId) const;
 	UFUNCTION(BlueprintPure, Category = "Stage|Sound")
 	EStageSoundResult GetLastCueResult() const { return LastResult; }
 	UFUNCTION(BlueprintCallable, Category = "Stage|Sound")

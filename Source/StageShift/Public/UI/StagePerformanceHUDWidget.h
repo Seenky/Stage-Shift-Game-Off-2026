@@ -12,6 +12,17 @@ class UImage;
 class UInteractionOutlineComponent;
 class UPanelWidget;
 class UTextBlock;
+class UTexture2D;
+
+enum class EStagePerformanceSymbol : uint8
+{
+	FilledStar = 5,
+	EmptyStar,
+	Applause,
+	Murmur,
+	CurtainSlider,
+	TurntableButton
+};
 
 struct FStagePerformanceCue
 {
@@ -26,6 +37,10 @@ struct FStagePerformanceCue
 	TOptional<float> PausedProgress;
 	bool bPreparation = false;
 	TArray<AStagePhysicsActor*> PickupTargets;
+	FText Caption;
+	FText TargetLabel;
+	UTexture2D* ItemIcon = nullptr;
+	TOptional<EStagePerformanceSymbol> SymbolOverride;
 };
 
 UCLASS(Abstract)
@@ -45,19 +60,27 @@ protected:
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> ActorNumber;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> NumberBadge;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> CueIcon;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> CueItemIcon;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> CueFaceFabric;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> Timing;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> ActionStatus;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> ActionPrompt;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CueCaption;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> CueCaptionFit;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CueTarget;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor PreparationColor = FLinearColor(0.98f, 0.78f, 0.45f);
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor OpenColor = FLinearColor(0.12f, 0.46f, 0.32f);
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor ClosedColor = FLinearColor(0.62f, 0.09f, 0.07f);
 
 private:
 	int32 LastNumber = INDEX_NONE;
-	TOptional<EStageCueKind> LastKind;
+	int32 LastSymbol = INDEX_NONE;
+	TWeakObjectPtr<UTexture2D> LastItemIcon;
 	TOptional<EStageCueWindowPhase> LastPhase;
 	bool bLastPreparation = false;
+	FText LastCaption;
+	FText LastTargetLabel;
+	TOptional<FText> LastStatusOverride;
 	double StartsAt = 0.0;
 	double EndsAt = 0.0;
 	TOptional<float> PausedProgress;

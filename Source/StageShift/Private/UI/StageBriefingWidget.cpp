@@ -19,7 +19,7 @@ void UStageBriefingPropWidget::SetProp(const FStageBriefingProp& Prop)
 void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FText& Text, TConstArrayView<FStageBriefingProp> Props)
 {
 	Manager = InManager;
-	RehearsalContinue.Unbind();
+	ContinueOverride.Unbind();
 	if (auto* RichText = Cast<URichTextBlock>(BriefingText))
 	{
 		RichText->SetText(Text);
@@ -40,9 +40,18 @@ void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FTex
 void UStageBriefingWidget::SetRehearsalBriefing(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnContinue)
 {
 	SetSceneBriefing(nullptr, Text, Props);
-	RehearsalContinue = MoveTemp(OnContinue);
+	ContinueOverride = MoveTemp(OnContinue);
 	if (auto* Header = Cast<UTextBlock>(GetWidgetFromName(TEXT("Header"))))
 		Header->SetText(NSLOCTEXT("StageBriefing", "RehearsalHeader", "Перед репетицией"));
+}
+
+void UStageBriefingWidget::SetScriptReference(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnBack)
+{
+	SetSceneBriefing(nullptr, Text, Props);
+	ContinueOverride = MoveTemp(OnBack);
+	if (auto* Header = Cast<UTextBlock>(GetWidgetFromName(TEXT("Header"))))
+		Header->SetText(NSLOCTEXT("StageBriefing", "ScriptHeader", "Сценарий"));
+	if (ContinueLabel) ContinueLabel->SetText(NSLOCTEXT("StageBriefing", "ScriptBack", "Назад"));
 }
 
 void UStageBriefingWidget::SetProps(TConstArrayView<FStageBriefingProp> Props)
@@ -85,9 +94,9 @@ void UStageBriefingWidget::NativeDestruct()
 
 void UStageBriefingWidget::HandleContinue()
 {
-	if (RehearsalContinue.IsBound())
+	if (ContinueOverride.IsBound())
 	{
-		FSimpleDelegate Continue = MoveTemp(RehearsalContinue);
+		FSimpleDelegate Continue = MoveTemp(ContinueOverride);
 		if (ContinueSound) UGameplayStatics::PlaySound2D(this, ContinueSound);
 		Continue.Execute();
 		return;
