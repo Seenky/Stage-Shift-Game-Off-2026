@@ -212,7 +212,17 @@ void AStageSoundControl::SetSelectorFocused(bool bFocused)
 void AStageSoundControl::CycleSound(int32 Direction)
 {
 	if (!CanCycleSound() || Direction == 0) return;
-	SelectedSoundIndex = (SelectedSoundIndex + FMath::Sign(Direction) + SoundOptions.Num()) % SoundOptions.Num();
+	SelectSound((SelectedSoundIndex + FMath::Sign(Direction) + SoundOptions.Num()) % SoundOptions.Num());
+}
+
+void AStageSoundControl::ResetSoundSelection()
+{
+	if (SelectedSoundIndex != 0 && CanCycleSound()) SelectSound(0);
+}
+
+void AStageSoundControl::SelectSound(int32 Index)
+{
+	SelectedSoundIndex = Index;
 	const int32 BoneIndex = ControlVisual->GetBoneIndex(SelectorBone);
 	if (BoneIndex != INDEX_NONE)
 	{

@@ -138,7 +138,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Throw", meta = (ClampMin = "0.0", Units = "cm/s", ToolTip = "Speed limit for player aim assistance when reaching the target or clearing an obstruction."))
 	float MaxAimAssistThrowSpeed = 1550.0f;
 	UPROPERTY(EditAnywhere, Category = "Throw", meta = (ClampMin = "0.0", Units = "cm", ToolTip = "Maximum rise above the ordinary arc's first obstruction. Zero disables assisted lobs."))
-	float MaxThrowLobHeight = 300.0f;
+	float MaxThrowLobHeight = 500.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Throw")
 	bool bAssistTargetRange = true;
 	UPROPERTY(EditAnywhere, Category = "Throw", meta = (ClampMin = "0.0", Units = "cm"))
@@ -223,13 +223,14 @@ private:
 	void CancelManipulation();
 	FTransform GetDragFrame() const;
 	void ClearPickupPlayback(bool bStopMontage = false);
+	struct FThrowSweep;
 	FVector CalculateThrowVelocity(
-	    const UPrimitiveComponent& Component, const FThrowAim& Aim, const FVector& Center, const FVector& Start, float HoldDuration, double SweepRadius,
+	    const UPrimitiveComponent& Component, const FThrowAim& Aim, const FVector& Center, const FVector& Start, float HoldDuration, const FThrowSweep& Sweep,
 	    FVector& OutTarget, float& OutLobSpeedLimit) const;
 	FVector ResolveThrowVelocity(UPrimitiveComponent& Component, const FThrowAim& Aim, const FVector& Center, const FVector& Start, float HoldDuration,
 	    TArray<FVector>* Path = nullptr, FHitResult* OutHit = nullptr, bool bDrawDebug = false, bool* bOutBlocked = nullptr,
 	    bool* bOutUsesHighArc = nullptr) const;
-	FVector TraceThrowPath(const UPrimitiveComponent& Component, const FVector& Start, const FVector& Velocity, double SweepRadius,
+	FVector TraceThrowPath(const UPrimitiveComponent& Component, const FVector& Start, const FVector& Velocity, const FThrowSweep& Sweep,
 	    const FCollisionQueryParams& Query, TArray<FVector>* Path, FHitResult& Hit, bool bDrawDebug) const;
 	FVector GetThrowReleaseAdjustment(const UPrimitiveComponent& Component, const FVector& Start) const;
 

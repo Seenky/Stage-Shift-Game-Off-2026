@@ -225,9 +225,9 @@ bool UStageCueComponent::ShowActionCue(const FStageCueDefinition& Definition, US
 	return ShowCueInternal(Definition, &Performer);
 }
 
-bool UStageCueComponent::ShowCueForActor(const FStageCueDefinition& Definition, AActor* Target)
+bool UStageCueComponent::ShowCueForActor(const FStageCueDefinition& Definition, AActor* Target, int32 Number)
 {
-	return ShowCueInternal(Definition, nullptr, Target);
+	return ShowCueInternal(Definition, nullptr, Target, Number);
 }
 
 void UStageCueComponent::SetActorCueTarget(FName CueId, AActor& Actor, EStageCueMarkerType Type)
@@ -251,7 +251,7 @@ void UStageCueComponent::SetCueDetails(FName CueId, const FText& Details)
 	}
 }
 
-bool UStageCueComponent::ShowCueInternal(const FStageCueDefinition& Definition, UStageMemberComponent* Performer, AActor* Target)
+bool UStageCueComponent::ShowCueInternal(const FStageCueDefinition& Definition, UStageMemberComponent* Performer, AActor* Target, int32 Number)
 {
 	if (bEndingPlay || !GetWorld() || Definition.CueId.IsNone() || !FMath::IsFinite(Definition.TimeLimit) || Definition.TimeLimit < 0.0f)
 		return false;
@@ -259,7 +259,7 @@ bool UStageCueComponent::ShowCueInternal(const FStageCueDefinition& Definition, 
 	if (!Cue)
 	{
 		Cue = &Cues.AddDefaulted_GetRef();
-		Cue->View.Number = NextNumber++;
+		Cue->View.Number = Number == INDEX_NONE ? NextNumber++ : Number;
 	}
 	// Repeated state events must not restart an active countdown or duplicate cards.
 	else if (!Performer && Cue->View.State != EStageCueState::Completed) return true;
@@ -845,6 +845,7 @@ void UStageCueComponent::UpdateRehearsalHUD()
 		if (Tag.Kind == EStageCueKind::Props) Tag.ItemIcon = Cue.Definition.Icon.Get();
 		if (Tag.Kind == EStageCueKind::Mechanism) Tag.SymbolOverride = GetMechanismSymbol(Cue.ActorOverride.Get());
 		Tag.Number = View->Number;
+		Tag.bShowAttentionMark = Tag.Kind == EStageCueKind::General && Tag.Number == 0 && Cue.ActorOverride.Get() == GetOwner();
 		Tag.bPreparation = View->State == EStageCueState::Upcoming;
 		Tag.Phase = Tag.bPreparation ? EStageCueWindowPhase::Waiting : EStageCueWindowPhase::Open;
 		if (View->State == EStageCueState::Completed) Tag.Phase = EStageCueWindowPhase::Hidden;

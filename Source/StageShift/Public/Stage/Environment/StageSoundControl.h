@@ -87,6 +87,7 @@ public:
 	bool HasSound(FName SoundId) const;
 	void SetSelectorFocused(bool bFocused);
 	void CycleSound(int32 Direction);
+	void ResetSoundSelection();
 	bool CanCycleSound() const { return SoundOptions.Num() > 1; }
 	UFUNCTION(BlueprintPure, Category = "Stage|Sound")
 	FName GetSelectedSoundId() const;
@@ -128,6 +129,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Stage|Sound") bool bCanArmFromConsole = false;
 
 private:
+	void SelectSound(int32 Index);
 	bool StartWindow(FName InCueId, FName SoundId, AActor* Target, const FStageSoundTiming& Timing);
 	bool PreviewSelectedSound(APlayerController& Player);
 	FStageSoundTiming GetLegacyTiming() const;

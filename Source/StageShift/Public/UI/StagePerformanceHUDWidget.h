@@ -36,6 +36,7 @@ struct FStagePerformanceCue
 	float WindowEnd = 0.0f;
 	TOptional<float> PausedProgress;
 	bool bPreparation = false;
+	bool bShowAttentionMark = false;
 	TArray<AStagePhysicsActor*> PickupTargets;
 	FText Caption;
 	FText TargetLabel;
@@ -75,6 +76,7 @@ protected:
 private:
 	int32 LastNumber = INDEX_NONE;
 	int32 LastSymbol = INDEX_NONE;
+	bool bLastAttentionMark = false;
 	TWeakObjectPtr<UTexture2D> LastItemIcon;
 	TOptional<EStageCueWindowPhase> LastPhase;
 	bool bLastPreparation = false;

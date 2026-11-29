@@ -65,11 +65,13 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const 
 			CueTarget->SetVisibility(LastTargetLabel.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 		}
 	}
-	if (LastNumber != Cue.Number)
+	const bool bAttentionMark = Cue.bShowAttentionMark && !CueIcon;
+	if (LastNumber != Cue.Number || bLastAttentionMark != bAttentionMark)
 	{
 		LastNumber = Cue.Number;
-		ActorNumber->SetText(Cue.Number > 0 ? FText::AsNumber(Cue.Number) : FText::GetEmpty());
-		ActorNumber->SetVisibility(Cue.Number > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+		bLastAttentionMark = bAttentionMark;
+		ActorNumber->SetText(bAttentionMark ? FText::FromString(TEXT("!")) : Cue.Number > 0 ? FText::AsNumber(Cue.Number) : FText::GetEmpty());
+		ActorNumber->SetVisibility(bAttentionMark || Cue.Number > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 		if (NumberBadge) NumberBadge->SetVisibility(ActorNumber->GetVisibility());
 	}
 	const int32 Symbol = Cue.SymbolOverride.IsSet() ? static_cast<int32>(*Cue.SymbolOverride) : static_cast<int32>(Cue.Kind);

@@ -20,6 +20,8 @@
 #include "Core/StageShiftCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "PhysicsEngine/PhysicsSettings.h"
 #include "Components/Physics/DollPhysicsComponent.h"
 #include "Components/Physics/PhysicalMontageComponent.h"
 #include "Physics/PhysicsActor.h"
@@ -665,8 +667,15 @@ void UPhysicsManipulationComponent::AddThrowIgnoredCharacters(const UWorld& Worl
 	}
 }
 
+struct UPhysicsManipulationComponent::FThrowSweep
+{
+	FCollisionShape Shape;
+	FQuat Rotation;
+	FVector Offset;
+};
+
 FVector UPhysicsManipulationComponent::CalculateThrowVelocity(
-    const UPrimitiveComponent& Component, const FThrowAim& Aim, const FVector& Center, const FVector& Start, float HoldDuration, double SweepRadius,
+    const UPrimitiveComponent& Component, const FThrowAim& Aim, const FVector& Center, const FVector& Start, float HoldDuration, const FThrowSweep& Sweep,
     FVector& OutTarget, float& OutLobSpeedLimit) const
 {
 	const float Charge = FMath::Clamp((HoldDuration - TapDuration) / FMath::Max(MaxChargeDuration, UE_SMALL_NUMBER), 0.0f, 1.0f);
@@ -681,13 +690,10 @@ FVector UPhysicsManipulationComponent::CalculateThrowVelocity(
 
 	if (Speed <= UE_SMALL_NUMBER) return FVector::ZeroVector;
 	const bool bPlayerAim = !Aim.ViewDirection.IsNearlyZero();
-	double SurfaceOffset = SweepRadius;
-	if (!bPlayerAim)
-	{
-		const FVector CenterOffset = Component.Bounds.Origin - Center;
-		SurfaceOffset = FMath::Max(
-		    FVector::DotProduct(Component.Bounds.BoxExtent, Aim.SurfaceNormal.GetAbs()) - FVector::DotProduct(CenterOffset, Aim.SurfaceNormal), 0.0);
-	}
+	const FVector Extent = bPlayerAim ? Sweep.Shape.GetBox() : Component.Bounds.BoxExtent;
+	const FVector LocalNormal = bPlayerAim ? Sweep.Rotation.UnrotateVector(Aim.SurfaceNormal) : Aim.SurfaceNormal;
+	const FVector CenterOffset = bPlayerAim ? Sweep.Offset : Component.Bounds.Origin - Center;
+	const double SurfaceOffset = FMath::Max(FVector::DotProduct(Extent, LocalNormal.GetAbs()) - FVector::DotProduct(CenterOffset, Aim.SurfaceNormal), 0.0);
 	OutTarget = Aim.Target + Aim.SurfaceNormal * SurfaceOffset;
 	const FVector Offset = OutTarget - Start;
 	const float GravityZ = Component.IsGravityEnabled() && GetWorld() ? GetWorld()->GetGravityZ() : 0.0f;
@@ -717,11 +723,15 @@ FVector UPhysicsManipulationComponent::ResolveThrowVelocity(UPrimitiveComponent&
     const FVector& Start, float HoldDuration, TArray<FVector>* Path, FHitResult* OutHit, bool bDrawDebug, bool* bOutBlocked, bool* bOutUsesHighArc) const
 {
 	if (bOutUsesHighArc) *bOutUsesHighArc = false;
-	const double BoundsRadius = Component.CalcBounds(FTransform::Identity).SphereRadius * Component.GetComponentTransform().GetScale3D().GetAbsMax();
-	const double SweepRadius = FMath::Max(BoundsRadius / 1.5, 1.0);
+	const FTransform& Transform = Component.GetComponentTransform();
+	const UBodySetup* BodySetup = Component.GetBodySetup();
+	const FBox CollisionBounds = BodySetup ? BodySetup->AggGeom.CalcAABB(FTransform::Identity) : FBox(ForceInit);
+	const FBoxSphereBounds Bounds = CollisionBounds.IsValid ? FBoxSphereBounds(CollisionBounds) : Component.CalcBounds(FTransform::Identity);
+	const FVector Extent = (Bounds.BoxExtent * Transform.GetScale3D().GetAbs()).ComponentMax(FVector(1.0));
+	const FThrowSweep Sweep{FCollisionShape::MakeBox(Extent), Transform.GetRotation(), Transform.TransformPosition(Bounds.Origin) - Center};
 	FVector Target;
 	float LobSpeedLimit;
-	FVector Velocity = CalculateThrowVelocity(Component, Aim, Center, Start, HoldDuration, SweepRadius, Target, LobSpeedLimit);
+	FVector Velocity = CalculateThrowVelocity(Component, Aim, Center, Start, HoldDuration, Sweep, Target, LobSpeedLimit);
 	const double Gravity = Component.IsGravityEnabled() ? -GetWorld()->GetGravityZ() : 0.0;
 	const bool bPlayerAim = Aim.bHasTarget && !Aim.ViewDirection.IsNearlyZero();
 	const bool bCanLob = bPlayerAim && MaxThrowLobHeight > 0.f && Gravity > UE_SMALL_NUMBER;
@@ -729,21 +739,20 @@ FVector UPhysicsManipulationComponent::ResolveThrowVelocity(UPrimitiveComponent&
 
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ThrowPreview), false, GetOwner());
 	Query.AddIgnoredActor(Component.GetOwner());
-	Query.bFindInitialOverlaps = false;
 	AddThrowIgnoredCharacters(*GetWorld(), Query);
 
 	const auto IsLanding = [&Aim](const FHitResult& Hit)
 	{
-		return Hit.bBlockingHit && Hit.ImpactNormal.Z >= 0.7
+		return Hit.bBlockingHit && !Hit.bStartPenetrating && Hit.ImpactNormal.Z >= 0.7
 		    && Hit.ImpactPoint.Z <= Aim.Target.Z + 35.0;
 	};
-	const double LandingTolerance = FMath::Max(25.0, BoundsRadius + 15.0);
+	const double LandingTolerance = FMath::Max(25.0, Extent.Size() + 15.0);
 	const auto IsLandingAtTarget = [&](const FHitResult& Hit)
 	{
 		return IsLanding(Hit) && FVector::DistSquared2D(Hit.ImpactPoint, Aim.Target) <= FMath::Square(LandingTolerance);
 	};
 	FHitResult Hit;
-	const FVector Obstruction = TraceThrowPath(Component, Start, Velocity, SweepRadius, Query, Path, Hit, false);
+	const FVector Obstruction = TraceThrowPath(Component, Start, Velocity, Sweep, Query, Path, Hit, false);
 	if (bCanLob && Hit.bBlockingHit && !IsLanding(Hit))
 	{
 		// Center the prop over the floor target so it can clear the far side of the obstacle.
@@ -768,7 +777,7 @@ FVector UPhysicsManipulationComponent::ResolveThrowVelocity(UPrimitiveComponent&
 				if (LobVelocity.SizeSquared() > FMath::Square(static_cast<double>(LobSpeedLimit))) continue;
 
 				FHitResult LobHit;
-				TraceThrowPath(Component, Start, LobVelocity, SweepRadius, Query, Path ? &LobPath : nullptr, LobHit, false);
+				TraceThrowPath(Component, Start, LobVelocity, Sweep, Query, Path ? &LobPath : nullptr, LobHit, false);
 				if (!IsLandingAtTarget(LobHit)) continue;
 
 				if (bOutUsesHighArc) *bOutUsesHighArc = true;
@@ -779,7 +788,7 @@ FVector UPhysicsManipulationComponent::ResolveThrowVelocity(UPrimitiveComponent&
 			}
 		}
 	}
-	if (bDrawDebug) TraceThrowPath(Component, Start, Velocity, SweepRadius, Query, nullptr, Hit, true);
+	if (bDrawDebug) TraceThrowPath(Component, Start, Velocity, Sweep, Query, nullptr, Hit, true);
 	if (OutHit) *OutHit = Hit;
 	if (bOutBlocked) *bOutBlocked = bPlayerAim ? !IsLandingAtTarget(Hit) : Hit.bBlockingHit && Hit.ImpactNormal.Z < 0.7;
 	return Velocity;
@@ -798,35 +807,52 @@ bool UPhysicsManipulationComponent::PredictThrow(float HoldDuration, TArray<FVec
 }
 
 FVector UPhysicsManipulationComponent::TraceThrowPath(const UPrimitiveComponent& Component, const FVector& Start, const FVector& Velocity,
-	double SweepRadius, const FCollisionQueryParams& Query, TArray<FVector>* Path, FHitResult& Hit, bool bDrawDebug) const
+	const FThrowSweep& Sweep, const FCollisionQueryParams& Query, TArray<FVector>* Path, FHitResult& Hit, bool bDrawDebug) const
 {
-	const FCollisionShape Shape = FCollisionShape::MakeSphere(SweepRadius);
 	const FCollisionResponseParams Responses(Component.GetCollisionResponseToChannels());
 	const double Gravity = Component.IsGravityEnabled() ? GetWorld()->GetGravityZ() : 0.0;
 
 	constexpr int32 StepsPerSecond = 24;
 	constexpr int32 StepCount = static_cast<int32>(ThrowTraceSeconds * StepsPerSecond);
+	constexpr double SweepTime = 1.0 / StepsPerSecond;
+	const UPhysicsSettings* Settings = UPhysicsSettings::Get();
+	const double FrameTime = GetWorld()->GetDeltaSeconds();
+	const double PhysicsStepTime = Settings->bSubstepping && Settings->MaxSubstepDeltaTime > 0.0f
+	    ? FMath::Max(FrameTime / FMath::Max(Settings->MaxSubsteps, 1), FMath::Min(FrameTime, static_cast<double>(Settings->MaxSubstepDeltaTime)))
+	    : FrameTime;
+	const int32 Substeps = FMath::Clamp(FMath::RoundToInt(SweepTime / FMath::Max(PhysicsStepTime, 1.0 / 240.0)), 1, 10);
+	const double SubstepTime = SweepTime / Substeps;
+	const FVector GravityStep = FVector::UpVector * (Gravity * SubstepTime);
+	const double VelocityMultiplier = FMath::Max(1.0 - Component.GetLinearDamping() * SubstepTime, 0.0);
 	if (Path)
 	{
 		Path->Reset(StepCount + 1);
 		Path->Add(Start);
 	}
 	constexpr float DebugLifetime = 0.075f;
-	if (bDrawDebug) DrawDebugSphere(GetWorld(), Start, SweepRadius, 12, FColor::Orange, false, DebugLifetime);
+	if (bDrawDebug) DrawDebugBox(GetWorld(), Start + Sweep.Offset, Sweep.Shape.GetBox(), Sweep.Rotation, FColor::Orange, false, DebugLifetime);
 	FVector Previous = Start;
+	FVector StepVelocity = Velocity;
 	for (int32 Step = 1; Step <= StepCount; ++Step)
 	{
-		const double Time = Step / static_cast<double>(StepsPerSecond);
-		const FVector Next = Start + Velocity * Time + FVector(0, 0, 0.5 * Gravity * Time * Time);
+		// Match Chaos's order of integration, keeping the number of box sweeps unchanged.
+		FVector Next = Previous;
+		for (int32 Substep = 0; Substep < Substeps; ++Substep)
+		{
+			StepVelocity = (StepVelocity + GravityStep) * VelocityMultiplier;
+			Next += StepVelocity * SubstepTime;
+		}
+		const FVector SweepStart = Previous + Sweep.Offset;
+		const FVector SweepEnd = Next + Sweep.Offset;
 		const bool bHit = GetWorld()->SweepSingleByChannel(
-		    Hit, Previous, Next, FQuat::Identity, Component.GetCollisionObjectType(), Shape, Query, Responses);
+		    Hit, SweepStart, SweepEnd, Sweep.Rotation, Component.GetCollisionObjectType(), Sweep.Shape, Query, Responses);
 		if (bDrawDebug)
 		{
-			DrawDebugLine(GetWorld(), Previous, bHit ? Hit.Location : Next, FColor::Orange, false, DebugLifetime, 0, 1.5f);
+			DrawDebugLine(GetWorld(), SweepStart, bHit ? Hit.Location : SweepEnd, FColor::Orange, false, DebugLifetime, 0, 1.5f);
 			if (bHit)
 			{
-				DrawDebugLine(GetWorld(), Hit.Location, Next, FColor::Red, false, DebugLifetime);
-				DrawDebugSphere(GetWorld(), Hit.Location, SweepRadius, 12, FColor::Red, false, DebugLifetime);
+				DrawDebugLine(GetWorld(), Hit.Location, SweepEnd, FColor::Red, false, DebugLifetime);
+				DrawDebugBox(GetWorld(), Hit.Location, Sweep.Shape.GetBox(), Sweep.Rotation, FColor::Red, false, DebugLifetime);
 				DrawDebugSphere(GetWorld(), Hit.ImpactPoint, 6.f, 8, FColor::Red, false, DebugLifetime);
 			}
 		}

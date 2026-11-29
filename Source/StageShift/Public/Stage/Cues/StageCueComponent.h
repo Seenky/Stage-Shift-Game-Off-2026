@@ -40,7 +40,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Presentation", meta = (ClampMin = "0", Units = "s")) float CompletedDisplayTime = 1.5f;
 
 	UFUNCTION(BlueprintCallable, Category = "Stage|Cues") bool ShowCue(const FStageCueDefinition& Definition);
-	bool ShowCueForActor(const FStageCueDefinition& Definition, AActor* Target);
+	bool ShowCueForActor(const FStageCueDefinition& Definition, AActor* Target, int32 Number = INDEX_NONE);
 	void SetActorCueTarget(FName CueId, AActor& Actor, EStageCueMarkerType Type);
 	void SetCueDetails(FName CueId, const FText& Details);
 	bool ShowActionCue(const FStageCueDefinition& Definition, UStageMemberComponent& Performer);
@@ -69,7 +69,7 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
-	bool ShowCueInternal(const FStageCueDefinition& Definition, UStageMemberComponent* Performer, AActor* Target = nullptr);
+	bool ShowCueInternal(const FStageCueDefinition& Definition, UStageMemberComponent* Performer, AActor* Target = nullptr, int32 Number = INDEX_NONE);
 	void UpdateRecoveryPresentation(FStageCueRuntime& Cue) const;
 	void Refresh();
 	void UpdatePresentation();
