@@ -135,9 +135,12 @@ bool UStageLevelTransitionSubsystem::Travel(UWorld* World, const TSoftObjectPtr<
 	if (!World || Level.IsNull()) return false;
 	const auto* GameInstance = World->GetGameInstance();
 	auto* Transition = GameInstance ? GameInstance->GetSubsystem<UStageLevelTransitionSubsystem>() : nullptr;
-	if (!Transition || Transition->Phase != EPhase::Idle || !FPackageName::DoesPackageExist(Level.ToSoftObjectPath().GetLongPackageName()))
-		return false;
-	return Transition->Start(*World, Level, MoveTemp(OnFailure));
+	if (!Transition || Transition->IsTransitionInProgress()) return false;
+
+	// PIE can remap the soft reference to a play-world package that is already unloaded.
+	const FSoftObjectPath DestinationPath(UWorld::RemovePIEPrefix(Level.ToSoftObjectPath().ToString()));
+	if (!FPackageName::DoesPackageExist(DestinationPath.GetLongPackageName())) return false;
+	return Transition->Start(*World, TSoftObjectPtr<UWorld>(DestinationPath), MoveTemp(OnFailure));
 }
 
 bool UStageLevelTransitionSubsystem::Start(UWorld& World, const TSoftObjectPtr<UWorld>& Level, FSimpleDelegate OnFailure)
@@ -207,7 +210,11 @@ bool UStageLevelTransitionSubsystem::TickTransition(float)
 		if (Curtain->HasPainted(&CurtainFrames[HoldFrame]))
 		{
 			Phase = EPhase::Preloading;
-			PreloadPackage(Destination.ToSoftObjectPath().GetLongPackageFName());
+			const FName Target = Destination.ToSoftObjectPath().GetLongPackageFName();
+			const UWorld* Source = DepartingWorld.Get();
+			// A restart must release the old world before reloading its package.
+			if (!Source || FName(UWorld::RemovePIEPrefix(Source->GetPackage()->GetName())) != Target)
+				PreloadPackage(Target);
 		}
 		break;
 	case EPhase::Preloading:

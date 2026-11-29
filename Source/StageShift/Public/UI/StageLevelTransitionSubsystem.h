@@ -24,6 +24,7 @@ public:
 	virtual void Deinitialize() override;
 
 	static bool Travel(UWorld* World, const TSoftObjectPtr<UWorld>& Level, FSimpleDelegate OnFailure = {});
+	bool IsTransitionInProgress() const { return Phase != EPhase::Idle; }
 
 private:
 	enum class EPhase : uint8 { Idle, Closing, Covered, Preloading, Loading, WaitingForView, Opening };

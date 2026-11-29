@@ -33,36 +33,6 @@ UNDER_STYLE=('QuietTimber','HoneyPaper','PanelKraft','ToastedPaper','SageCard','
 OVER_STYLE=('BrushGrain','FlutedPaper','PaperLiners','RugGround','RugFineWeave','RugBorderStitches','GoldApplique','PlumApplique','MaskStitches')
 
 
-def stock_sprigs(stack):
-    resource=API['R']
-    stock=next(r.identifier() for r in resource.search('ornament') if r.identifier().name=='ornament_leaf/ornament_leaf')
-    stamp=[('Stem',-.007,0.,1.9,51.,5.),('Leaf 1',-.029,-.004,9.2,9.2,54.),
-           ('Leaf 2',-.020,-.007,9.4,9.4,-43.),('Leaf 3',-.009,-.001,9.,9.,53.),
-           ('Leaf 4',.005,-.006,9.5,9.5,-43.),('Leaf 5',.018,.003,9.8,9.8,48.),
-           ('Tip',.042,.006,10.5,10.5,14.)]
-    for number,(u,v,direction) in enumerate(((.179,.659,1),(.326,.694,1),(.674,.694,-1),(.821,.659,-1)),1):
-        group=L.insert_group(L.InsertPosition.from_textureset_stack(stack))
-        group.set_name(f'Cardboard pass · Stencilled sprig {number}')
-        for label,dx,dy,sx,sy,angle in stamp:
-            layer=L.insert_fill(L.InsertPosition.inside_node(group,L.NodeStack.Substack))
-            layer.set_name(label)
-            layer.set_source(C.BaseColor,Color(.79,.58,.34))
-            layer.set_source(C.Roughness,Color(.88,0.,0.))
-            for chan in (C.Normal,C.Metallic,C.Height,C.Emissive):
-                layer.set_opacity(0.,chan)
-            layer.add_mask(L.MaskBackground.Black)
-            mask=L.insert_fill(L.InsertPosition.inside_node(layer,L.NodeStack.Mask))
-            mask.set_name('Painter stock alpha · Ornament Leaf')
-            mask.set_source(None,stock)
-            mask.set_projection_mode(L.ProjectionMode.UV)
-            uv=mask.get_projection_parameters()
-            uv.uv_wrapping_mode=L.UVWrapMode.RepeatNone
-            uv.uv_transformation.scale=[sx,sy]
-            uv.uv_transformation.offset=[u+dx*direction-.5,v+dy-.5]
-            uv.uv_transformation.rotation=angle if direction>0 else 180.-angle
-            mask.set_projection_parameters(uv)
-
-
 def source_2k(node,atlas):
     folder=AUTHOR['INPUT']/atlas
     for label,channel in [('BaseColor',C.BaseColor),('NormalGL',C.Normal),('Roughness',C.Roughness),('Metallic',C.Metallic),('Emission',C.Emissive)]:
@@ -143,8 +113,6 @@ def paint(tex):
             glaze.set_opacity(0.,chan)
         key='QuietTimber' if atlas=='PlankFloor' else 'HoneyPaper'
         AUTHOR['set_mask'](glaze,MASKS/f'{atlas}_{key}.png')
-    if atlas=='SelectorSign':
-        stock_sprigs(stack)
     result=API['verify'](tex)
     result['filter_layer_opacity']=style.get_opacity(C.BaseColor)
     result['paint_layers']=len(areas)

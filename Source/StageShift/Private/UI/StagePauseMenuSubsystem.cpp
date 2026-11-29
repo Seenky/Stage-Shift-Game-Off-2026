@@ -1,0 +1,295 @@
+#include "UI/StagePauseMenuSubsystem.h"
+
+#include "Components/Button.h"
+#include "Core/PlayerCharacter.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Framework/Application/SlateUser.h"
+#include "GameFramework/PlayerController.h"
+#include "Input/Events.h"
+#include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/PackageName.h"
+#include "Slate/SGameLayerManager.h"
+#include "Stage/Core/StageManager.h"
+#include "UI/SettingsWidget.h"
+#include "UI/StageLevelTransitionSubsystem.h"
+#include "UI/StagePauseWidget.h"
+#include "Widgets/SViewport.h"
+
+namespace
+{
+const TCHAR* HubPackage = TEXT("/Game/LVL/Hub/LVL_Hub");
+const TCHAR* HubLevel = TEXT("/Game/LVL/Hub/LVL_Hub.LVL_Hub");
+const TCHAR* MenuLevel = TEXT("/Game/LVL/Menu/LVL_Menu.LVL_Menu");
+
+bool HasGameFocus(const FSlateUser& User, const UGameViewportClient& Viewport)
+{
+	const auto Layers = Viewport.GetGameLayerManager();
+	return User.IsWidgetInFocusPath(Viewport.GetGameViewportWidget()) || (Layers && User.IsWidgetInFocusPath(Layers->AsWidget()));
+}
+}
+
+class FStagePauseInput final : public IInputProcessor
+{
+public:
+	explicit FStagePauseInput(UStagePauseMenuSubsystem& InOwner) : Owner(InOwner) {}
+
+	void Tick(float, FSlateApplication& Slate, TSharedRef<ICursor>) override { Owner.KeepPanelFocus(Slate); }
+
+	bool HandleKeyDownEvent(FSlateApplication& Slate, const FKeyEvent& Event) override
+	{
+		const bool bStart = Event.GetKey() == EKeys::Gamepad_Special_Right;
+		if (!bStart && Event.GetKey() != EKeys::Escape) return false;
+		const auto* Player = Owner.GetLocalPlayer();
+		const auto User = Slate.GetUser(Event);
+		if (!Player || !Player->ViewportClient || !User || Player->GetSlateUser() != User || !HasGameFocus(*User, *Player->ViewportClient))
+			return false;
+		return Event.IsRepeat() ? Owner.PausePanel != nullptr : Owner.TogglePause(bStart);
+	}
+
+private:
+	UStagePauseMenuSubsystem& Owner;
+};
+
+void UStagePauseMenuSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	WorldTearDownHandle = FWorldDelegates::OnWorldBeginTearDown.AddUObject(this, &ThisClass::OnWorldTearDown);
+	if (FSlateApplication::IsInitialized())
+	{
+		InputProcessor = MakeShared<FStagePauseInput>(*this);
+		FSlateApplication::Get().RegisterInputPreProcessor(InputProcessor, EInputPreProcessorType::PreGame);
+	}
+}
+
+void UStagePauseMenuSubsystem::Deinitialize()
+{
+	FWorldDelegates::OnWorldBeginTearDown.Remove(WorldTearDownHandle);
+	if (InputProcessor && FSlateApplication::IsInitialized())
+		FSlateApplication::Get().UnregisterInputPreProcessor(InputProcessor);
+	InputProcessor.Reset();
+	RemovePanels();
+	Super::Deinitialize();
+}
+
+bool UStagePauseMenuSubsystem::TogglePause(bool bStartButton)
+{
+	auto* Player = GetLocalPlayer()->PlayerController.Get();
+	if (!Player || !Cast<APlayerCharacter>(Player->GetPawn())) return false;
+	const auto* Transition = Player->GetGameInstance()->GetSubsystem<UStageLevelTransitionSubsystem>();
+	if (bTravelling || (Transition && Transition->IsTransitionInProgress())) return true;
+	if (SettingsPanel)
+		CloseSettings();
+	else if (PausePanel)
+		Resume();
+	else
+	{
+		// Keep Escape as Back in existing interfaces such as the stage selector.
+		if (!bStartButton && GetLocalPlayer()->ViewportClient->IgnoreInput()
+		    && UWorld::RemovePIEPrefix(Player->GetWorld()->GetPackage()->GetName()) == HubPackage)
+			return false;
+		return OpenPause(*Player);
+	}
+	return true;
+}
+
+bool UStagePauseMenuSubsystem::OpenPause(APlayerController& Player)
+{
+	UWorld* World = Player.GetWorld();
+	bHub = UWorld::RemovePIEPrefix(World->GetPackage()->GetName()) == HubPackage;
+	ExitLevel = TSoftObjectPtr<UWorld>(FSoftObjectPath(bHub ? MenuLevel : HubLevel));
+	if (!bHub)
+	{
+		const AStageManager* Stage = nullptr;
+		for (TActorIterator<AStageManager> It(World); It; ++It)
+		{
+			if (!It->ConfiguredProduction && !It->ConfiguredStage) continue;
+			Stage = *It;
+			break;
+		}
+		if (!Stage) return false;
+		if (!Stage->ResultReturnLevel.IsNull()) ExitLevel = Stage->ResultReturnLevel;
+	}
+
+	static const TSoftClassPtr<UStagePauseWidget> PanelClass(FSoftObjectPath(TEXT("/Game/DEV/UI/Pause/W_StagePause.W_StagePause_C")));
+	auto* Panel = CreateWidget<UStagePauseWidget>(&Player, PanelClass.LoadSynchronous());
+	if (!Panel) return false;
+	const bool bWasPaused = UGameplayStatics::IsGamePaused(World);
+	if (!bWasPaused && !Player.SetPause(true)) return false;
+	if (!Panel->AddToPlayerScreen(100))
+	{
+		if (!bWasPaused) Player.SetPause(false);
+		return false;
+	}
+
+	PausedPlayer = &Player;
+	PausedWorld = World;
+	bOwnsPause = !bWasPaused;
+	bPreviousCursor = Player.bShowMouseCursor;
+	bPreviousUIOnly = GetLocalPlayer()->ViewportClient->IgnoreInput();
+	if (const auto User = GetLocalPlayer()->GetSlateUser()) PreviousFocus = User->GetFocusedWidget();
+	PausePanel = Panel;
+	PausePanel->Configure(bHub);
+	PausePanel->OnCloseRequested.AddUObject(this, &ThisClass::Resume);
+	PausePanel->OnSettings.BindUObject(this, &ThisClass::OpenSettings);
+	PausePanel->OnRestart.BindUObject(this, &ThisClass::RestartLevel);
+	PausePanel->OnLeave.BindUObject(this, &ThisClass::LeaveLevel);
+	FocusPanel(*PausePanel, PausePanel->GetInitialFocus());
+	return true;
+}
+
+void UStagePauseMenuSubsystem::Resume()
+{
+	auto* Player = PausedPlayer.Get();
+	if (!Player || bTravelling) return;
+	const auto Focus = PreviousFocus.Pin();
+	RemovePanels();
+	if (bOwnsPause) Player->SetPause(false);
+	Player->bShowMouseCursor = bPreviousCursor;
+	if (bPreviousUIOnly)
+	{
+		FInputModeUIOnly Mode;
+		Mode.SetWidgetToFocus(Focus);
+		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		Player->SetInputMode(Mode);
+	}
+	else
+	{
+		FInputModeGameOnly Mode;
+		Player->SetInputMode(Mode);
+	}
+	Player->FlushPressedKeys();
+}
+
+void UStagePauseMenuSubsystem::OpenSettings()
+{
+	if (!PausePanel || SettingsPanel || bTravelling) return;
+	static const TSoftClassPtr<USettingsWidget> SettingsClass(
+	    FSoftObjectPath(TEXT("/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C")));
+	SettingsPanel = CreateWidget<USettingsWidget>(PausedPlayer.Get(), SettingsClass.LoadSynchronous());
+	if (!SettingsPanel || !SettingsPanel->AddToPlayerScreen(101))
+	{
+		SettingsPanel = nullptr;
+		return;
+	}
+	SettingsPanel->OnCloseRequested.AddUObject(this, &ThisClass::CloseSettings);
+	PausePanel->SetSettingsVisible(true);
+	FocusPanel(*SettingsPanel, SettingsPanel->GetInitialFocus());
+}
+
+void UStagePauseMenuSubsystem::CloseSettings()
+{
+	if (!SettingsPanel || !PausePanel) return;
+	SettingsPanel->OnCloseRequested.RemoveAll(this);
+	SettingsPanel->RemoveFromParent();
+	SettingsPanel = nullptr;
+	PausePanel->SetSettingsVisible(false);
+	FocusPanel(*PausePanel, PausePanel->GetSettingsButton());
+}
+
+void UStagePauseMenuSubsystem::FocusPanel(UMenuPanelWidget& Panel, UWidget* Focus)
+{
+	auto* Player = PausedPlayer.Get();
+	if (!Player) return;
+	UWidget* Target = Focus ? Focus : Panel.GetInitialFocus();
+	const auto FocusWidget = Target->TakeWidget();
+	PanelFocus = FocusWidget;
+	FInputModeUIOnly Mode;
+	Mode.SetWidgetToFocus(FocusWidget);
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	Player->SetInputMode(Mode);
+	Player->bShowMouseCursor = true;
+	Player->FlushPressedKeys();
+}
+
+void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
+{
+	UMenuPanelWidget* Panel = SettingsPanel ? static_cast<UMenuPanelWidget*>(SettingsPanel.Get()) : PausePanel.Get();
+	const ULocalPlayer* Player = GetLocalPlayer();
+	if (!Panel || bTravelling || !Player || !Player->ViewportClient || !Slate.IsActive()) return;
+	const auto View = Player->ViewportClient->GetGameViewportWidget();
+	const auto User = Player->GetSlateUser();
+	if (!View || !User) return;
+	const auto GameWindow = Slate.FindWidgetWindow(View.ToSharedRef());
+	if (!GameWindow || GameWindow != Slate.GetActiveTopLevelWindow()) return;
+
+	const auto Current = User->GetFocusedWidget();
+	if (User->IsWidgetInFocusPath(Panel->GetCachedWidget()))
+	{
+		if (Current) PanelFocus = Current;
+		return;
+	}
+	// A returning game viewport can steal focus from the active panel. Leave
+	// tool windows and popup widgets alone while they have their own focus.
+	if (Current && Current != GameWindow && !HasGameFocus(*User, *Player->ViewportClient)) return;
+	const auto Previous = PanelFocus.Pin();
+	if (Previous && Previous->IsEnabled())
+		Slate.SetUserFocus(User->GetUserIndex(), Previous, EFocusCause::SetDirectly);
+	else
+		Panel->GetInitialFocus()->SetUserFocus(PausedPlayer.Get());
+}
+
+void UStagePauseMenuSubsystem::RestartLevel()
+{
+	const UWorld* World = PausedWorld.Get();
+	if (!World || bHub) return;
+	const FString Package = UWorld::RemovePIEPrefix(World->GetPackage()->GetName());
+	Travel(TSoftObjectPtr<UWorld>(FSoftObjectPath(Package + TEXT(".") + FPackageName::GetShortName(Package))));
+}
+
+void UStagePauseMenuSubsystem::LeaveLevel()
+{
+	Travel(ExitLevel);
+}
+
+void UStagePauseMenuSubsystem::Travel(const TSoftObjectPtr<UWorld>& Level)
+{
+	if (!PausePanel || bTravelling) return;
+	bTravelling = UStageLevelTransitionSubsystem::Travel(PausedWorld.Get(), Level,
+	    FSimpleDelegate::CreateUObject(this, &ThisClass::HandleTravelFailure));
+	if (!bTravelling) HandleTravelFailure();
+}
+
+void UStagePauseMenuSubsystem::HandleTravelFailure()
+{
+	bTravelling = false;
+	if (PausePanel) PausePanel->ShowTravelError();
+}
+
+void UStagePauseMenuSubsystem::OnWorldTearDown(UWorld* World)
+{
+	if (World != PausedWorld.Get()) return;
+	// The viewport survives map travel and must not keep the outgoing panel's UI-only mode.
+	if (auto* Player = PausedPlayer.Get()) Player->SetInputMode(FInputModeGameOnly());
+	RemovePanels();
+}
+
+void UStagePauseMenuSubsystem::RemovePanels()
+{
+	if (SettingsPanel)
+	{
+		SettingsPanel->OnCloseRequested.RemoveAll(this);
+		SettingsPanel->RemoveFromParent();
+		SettingsPanel = nullptr;
+	}
+	if (PausePanel)
+	{
+		PausePanel->OnCloseRequested.RemoveAll(this);
+		PausePanel->OnSettings.Unbind();
+		PausePanel->OnRestart.Unbind();
+		PausePanel->OnLeave.Unbind();
+		PausePanel->RemoveFromParent();
+		PausePanel = nullptr;
+	}
+	PreviousFocus.Reset();
+	PanelFocus.Reset();
+	PausedPlayer.Reset();
+	PausedWorld.Reset();
+	bTravelling = false;
+}
