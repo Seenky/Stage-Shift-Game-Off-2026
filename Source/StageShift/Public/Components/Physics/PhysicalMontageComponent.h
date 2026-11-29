@@ -206,6 +206,7 @@ private:
 	TEnumAsByte<ECollisionChannel> CurrentCollisionObjectType = ECC_Pawn;
 	ECollisionResponse SavedCapsulePhysicsBodyResponse = ECR_Ignore;
 	float SavedStrength = 1.0f;
+	double RecoveryBlockedSince = -1.0;
 	bool bMeshCollisionSaved = false;
 	FName CurrentCollisionProfile = TEXT("");
 	TEnumAsByte<ECollisionEnabled::Type> CurrentCollisionEnabled = ECollisionEnabled::NoCollision;

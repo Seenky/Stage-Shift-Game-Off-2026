@@ -8,6 +8,8 @@
 #include "Animation/StageShiftAnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -15,6 +17,7 @@
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
+#include "Physics/PhysicsActor.h"
 #include "TimerManager.h"
 
 namespace
@@ -25,11 +28,12 @@ namespace
 	const FName DiveMontageName(TEXT("Jump"));
 	const FName RagdollProfile(TEXT("Ragdoll"));
 	constexpr float RecoveryRetryInterval = 0.2f;
+	constexpr double RecoveryPropBypassDelay = 3.5;
 	constexpr float ShortcutRecoveryDelay = 0.24f;
 	constexpr float ShortcutRecoveryPlayRate = 1.65f;
 
 	bool FindRecoveryLocation(const UCapsuleComponent& Capsule, const UCharacterMovementComponent& Movement, float Clearance, const FVector& GroundProbe,
-	    FVector& Location, const UPrimitiveComponent* IgnoredComponent = nullptr)
+	    FVector& Location, const UPrimitiveComponent* IgnoredComponent = nullptr, TArray<AStagePhysicsActor*>* BypassedProps = nullptr)
 	{
 		const float Radius = Capsule.GetScaledCapsuleRadius() + FMath::Max(0.0f, Clearance);
 		const float HalfHeight = FMath::Max(Capsule.GetScaledCapsuleHalfHeight(), Radius);
@@ -42,12 +46,18 @@ namespace
 		const FVector Start = GroundProbe + FVector::UpVector * (HalfHeight + 20.0f);
 		const FVector End = GroundProbe + FVector::UpVector * (HalfHeight - FMath::Max(200.0f, HalfHeight * 2.0f));
 
-		FHitResult Hit;
-		if (Capsule.GetWorld()->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, Capsule.GetCollisionObjectType(), Shape, Query, Responses) && !Hit.bStartPenetrating
-		    && Movement.IsWalkable(Hit))
+		const UWorld* World = Capsule.GetWorld();
+		const ECollisionChannel Channel = Capsule.GetCollisionObjectType();
+		AActor* Blocker = nullptr;
+		const auto TestLocation = [&]()
 		{
-			if (!Hit.GetComponent() || Hit.GetComponent()->IsSimulatingPhysics(Hit.BoneName) || !Hit.GetComponent()->CanCharacterStepUp(Cast<APawn>(Capsule.GetOwner())))
+			Blocker = nullptr;
+			FHitResult Hit;
+			if (!World->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, Channel, Shape, Query, Responses)) return false;
+			if (Hit.bStartPenetrating || !Movement.IsWalkable(Hit) || !Hit.GetComponent() || Hit.GetComponent()->IsSimulatingPhysics(Hit.BoneName)
+			    || !Hit.GetComponent()->CanCharacterStepUp(Cast<APawn>(Capsule.GetOwner())))
 			{
+				Blocker = Hit.GetActor();
 				return false;
 			}
 			const float Footprint = Radius * 0.75f;
@@ -57,22 +67,43 @@ namespace
 			{
 				const FVector Support(GroundProbe.X + Offset.X, GroundProbe.Y + Offset.Y, GroundZ);
 				FHitResult SupportHit;
-				if (!Capsule.GetWorld()->LineTraceSingleByChannel(SupportHit, Support + FVector::UpVector * (SupportDepth + 2.0f),
-				        Support - FVector::UpVector * (SupportDepth + 2.0f), Capsule.GetCollisionObjectType(), Query, Responses)
+				if (!World->LineTraceSingleByChannel(SupportHit, Support + FVector::UpVector * (SupportDepth + 2.0f),
+				        Support - FVector::UpVector * (SupportDepth + 2.0f), Channel, Query, Responses)
 				    || SupportHit.bStartPenetrating || !Movement.IsWalkable(SupportHit) || !SupportHit.GetComponent()
 				    || SupportHit.GetComponent()->IsSimulatingPhysics(SupportHit.BoneName))
 				{
+					Blocker = SupportHit.GetActor();
 					return false;
 				}
 			}
 			const FVector Candidate = Hit.Location + FVector::UpVector * 2.0f;
-			if (!Capsule.GetWorld()->OverlapBlockingTestByChannel(Candidate, FQuat::Identity, Capsule.GetCollisionObjectType(), Shape, Query, Responses))
+			if (World->OverlapBlockingTestByChannel(Candidate, FQuat::Identity, Channel, Shape, Query, Responses))
 			{
-				Location = Candidate - FVector::UpVector * (HalfHeight - Capsule.GetScaledCapsuleHalfHeight());
-				return true;
+				if (BypassedProps)
+				{
+					TArray<FOverlapResult> Overlaps;
+					World->OverlapMultiByChannel(Overlaps, Candidate, FQuat::Identity, Channel, Shape, Query, Responses);
+					for (const FOverlapResult& Overlap : Overlaps)
+						if (Overlap.bBlockingHit)
+						{
+							Blocker = Overlap.GetActor();
+							break;
+						}
+				}
+				return false;
 			}
+			Location = Candidate - FVector::UpVector * (HalfHeight - Capsule.GetScaledCapsuleHalfHeight());
+			return true;
+		};
+
+		while (!TestLocation())
+		{
+			auto* Prop = Cast<AStagePhysicsActor>(Blocker);
+			if (!BypassedProps || !IsValid(Prop) || !Prop->GetStaticMeshComponent()->IsSimulatingPhysics() || BypassedProps->Contains(Prop)) return false;
+			Query.AddIgnoredActor(Prop);
+			BypassedProps->Add(Prop);
 		}
-		return false;
+		return true;
 	}
 }
 
@@ -323,6 +354,7 @@ bool UPhysicalMontageComponent::PreparePhysics(const FPhysicalMontageSettings& S
 
 	ActiveSettings = Settings;
 	bHasRecoveryTarget = false;
+	RecoveryBlockedSince = -1.0;
 	bQuickRecovery = false;
 	bAwaitingFallImpact = FallImpactSound && ActionName != DiveMontageName;
 	ActiveInput = Input;
@@ -483,8 +515,15 @@ void UPhysicalMontageComponent::RestorePhysics()
 	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(PelvisBone);
 	const FVector PelvisLocation = Pelvis ? Pelvis->GetUnrealWorldTransform().GetLocation() : Mesh->GetBoneLocation(PelvisBone);
 	FVector RecoveryLocation;
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (RecoveryBlockedSince < 0.0) RecoveryBlockedSince = Now;
+	TArray<AStagePhysicsActor*> BypassedProps;
+	const bool bCanBypassProps = Now - RecoveryBlockedSince >= RecoveryPropBypassDelay;
 
-	const bool bCurrentLocationClear = FindRecoveryLocation(*Capsule, *Movement, RecoveryClearance, PelvisLocation, RecoveryLocation);
+	const bool bCurrentLocationClear = FindRecoveryLocation(*Capsule, *Movement, RecoveryClearance, PelvisLocation, RecoveryLocation, nullptr,
+	    bCanBypassProps ? &BypassedProps : nullptr);
+	if (bCurrentLocationClear)
+		for (AStagePhysicsActor* Prop : BypassedProps) Prop->IgnoreCharacterUntilClear(*Character);
 	const float FloorHeight = bCurrentLocationClear ? RecoveryLocation.Z - Capsule->GetScaledCapsuleHalfHeight() : 0.0f;
 	const bool bOnFloor = bCurrentLocationClear && PelvisLocation.Z - FloorHeight <= Capsule->GetScaledCapsuleHalfHeight();
 	bHasRecoveryTarget = false;
@@ -603,12 +642,16 @@ void UPhysicalMontageComponent::OnRecoveryMontageEnded(UAnimMontage* Montage, bo
 		UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
 		FVector Location;
 		const FVector Feet = Capsule->GetComponentLocation() - FVector::UpVector * Capsule->GetScaledCapsuleHalfHeight();
-		const bool bSafe = FindRecoveryLocation(*Capsule, *Movement, RecoveryClearance, Feet, Location) && FMath::Abs(Location.Z - Capsule->GetComponentLocation().Z) <= 5.0f;
+		TArray<AStagePhysicsActor*> BypassedProps;
+		const bool bCanBypassProps = RecoveryBlockedSince >= 0.0 && GetWorld()->GetTimeSeconds() - RecoveryBlockedSince >= RecoveryPropBypassDelay;
+		const bool bSafe = FindRecoveryLocation(*Capsule, *Movement, RecoveryClearance, Feet, Location, nullptr, bCanBypassProps ? &BypassedProps : nullptr)
+		    && FMath::Abs(Location.Z - Capsule->GetComponentLocation().Z) <= 5.0f;
 		if (bInterrupted || !bSafe)
 		{
 			RetryRecovery();
 			return;
 		}
+		for (AStagePhysicsActor* Prop : BypassedProps) Prop->IgnoreCharacterUntilClear(*Character);
 
 		Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 		OnRecoveryEnded.Broadcast();

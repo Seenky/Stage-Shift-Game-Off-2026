@@ -49,7 +49,7 @@ void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	TargetSpeed = WalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
 	InteractionComponent->OnInteractionCandidateChanged.AddUObject(this, &ThisClass::OnInteractionCandidateChanged);
 
 	PhysicsManipulationComponent->SetCarryPoint(CarryPoint);
@@ -104,9 +104,9 @@ void APlayerCharacter::Tick(float DeltaSeconds)
 	UpdateBackstageShortcut();
 	CheckDiveForBackstageShortcut();
 
-	// Movement applies the mass-dependent Drag multiplier; sprint cannot bypass it.
+	// The movement component applies the mass-dependent drag multiplier to this base speed.
 	GetCharacterMovement()->MaxWalkSpeed =
-	    PhysicsManipulationComponent->IsDragging() ? WalkSpeed : FMath::FInterpTo(GetCharacterMovement()->MaxWalkSpeed, TargetSpeed, DeltaSeconds, MovementBlendSpeed);
+	    PhysicsManipulationComponent->IsDragging() ? WalkSpeed : FMath::FInterpTo(GetCharacterMovement()->MaxWalkSpeed, SprintSpeed, DeltaSeconds, MovementBlendSpeed);
 }
 
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -135,13 +135,6 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	if (JumpInputAction)
 	{
 		Input->BindAction(JumpInputAction, ETriggerEvent::Started, this, &ThisClass::OnJumpInput);
-	}
-
-	if (SprintInputAction)
-	{
-		Input->BindAction(SprintInputAction, ETriggerEvent::Started, this, &ThisClass::OnSprintInput);
-		Input->BindAction(SprintInputAction, ETriggerEvent::Completed, this, &ThisClass::OnSprintInput);
-		Input->BindAction(SprintInputAction, ETriggerEvent::Canceled, this, &ThisClass::OnSprintInput);
 	}
 }
 
@@ -306,18 +299,6 @@ bool APlayerCharacter::TraverseBackstageShortcut(const AStageBackstageShortcut& 
 	const FTransform Link(Rotation, Exit.GetLocation() - Rotation.RotateVector(Entrance.GetLocation()));
 	return PhysicalMontageComponent->RedirectPhysicsMontage(Link, Destination.GetExitFloorLocation(),
 	    Destination.GetActorForwardVector().GetSafeNormal2D(), GetHeldPhysicsComponent());
-}
-
-void APlayerCharacter::OnSprintInput(const FInputActionInstance& Instance)
-{
-	if (Instance.GetTriggerEvent() == ETriggerEvent::Started)
-	{
-		TargetSpeed = SprintSpeed;
-	}
-	else if (Instance.GetTriggerEvent() == ETriggerEvent::Completed || Instance.GetTriggerEvent() == ETriggerEvent::Canceled)
-	{
-		TargetSpeed = WalkSpeed;
-	}
 }
 
 const UPrimitiveComponent* APlayerCharacter::GetHeldPhysicsComponent() const

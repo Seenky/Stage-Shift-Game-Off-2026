@@ -53,9 +53,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> JumpInputAction = nullptr;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Input")
-	TObjectPtr<UInputAction> SprintInputAction = nullptr;
-
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UStageInteractionHintWidget> InteractionHintClass;
 
@@ -80,10 +77,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement", meta = (ClampMin = 0.0f, UIMin = 0.0f))
 	float MovementBlendSpeed = 10.0f;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement", meta = (DisplayName = "Drag Base Speed"))
 	float WalkSpeed = 150.0f;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement", meta = (DisplayName = "Run Speed"))
 	float SprintSpeed = 500.0f;
 
 public:
@@ -109,10 +106,6 @@ private:
 	void CheckDiveForBackstageShortcut();
 	bool TraverseBackstageShortcut(const AStageBackstageShortcut& Source, const AStageBackstageShortcut& Destination);
 
-	UFUNCTION()
-	void OnSprintInput(const FInputActionInstance& Instance);
-
-	float TargetSpeed = 0.0f;
 	TWeakObjectPtr<AStageBackstageShortcut> NearbyShortcut;
 	TOptional<FVector> PreviousDiveHeadLocation;
 	bool bTraversedShortcutDuringDive = false;

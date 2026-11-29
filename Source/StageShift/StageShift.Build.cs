@@ -27,6 +27,7 @@ public class StageShift : ModuleRules
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
+			"Chaos",
 			"GameplayTags",
 			"AnimationCore",
 			"AnimGraphRuntime",

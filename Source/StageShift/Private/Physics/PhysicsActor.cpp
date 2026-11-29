@@ -8,11 +8,14 @@
 #include "Components/Interaction/InteractionComponent.h"
 #include "Components/Stage/StageMemberComponent.h"
 #include "Chaos/ChaosEngineInterface.h"
+#include "Chaos/PBDRigidsEvolutionGBF.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
+#include "PBDRigidsSolver.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "PhysicsProxy/SingleParticlePhysicsProxy.h"
 #include "Stage/Commands/PickUpCommand.h"
 #include "Stage/Core/StageManager.h"
 #include "TimerManager.h"
@@ -20,6 +23,27 @@
 #include "StageShift/Public/Physics/PhysicsManipulationComponent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogStagePropCatch, Log, All);
+
+namespace
+{
+	struct FReleaseCollisionParticle
+	{
+		explicit FReleaseCollisionParticle(FPhysicsActorHandle Proxy)
+		    : Id(Proxy->GetGameThreadAPI().UniqueIdx()), Timestamp(Proxy->GetSyncTimestamp())
+		{
+		}
+
+		Chaos::FGeometryParticleHandle* Resolve(Chaos::FPhysicsSolver& Solver) const
+		{
+			auto* Proxy = Solver.GetParticleProxy_PT(Id);
+			// A rebuilt body can reuse the particle index before the queued command runs.
+			return Proxy && Proxy->GetSyncTimestamp() == Timestamp ? Proxy->GetHandle_LowLevel() : nullptr;
+		}
+
+		Chaos::FUniqueIdx Id;
+		TSharedPtr<FProxyTimestampBase, ESPMode::ThreadSafe> Timestamp;
+	};
+}
 
 AStagePhysicsActor::AStagePhysicsActor()
 {
@@ -192,7 +216,7 @@ void AStagePhysicsActor::WatchThrownProp(AActor* Source)
 	if (InteractionType != EPhysicsInteractionType::Carry || !IsValid(Source) || !GetWorld() || !GetStaticMeshComponent()->IsSimulatingPhysics()) return;
 	ActiveManipulator.Reset();
 	Thrower = Source;
-	IgnoreThrowerDuringRelease(*Source);
+	IgnoreCharacterUntilClear(*Source);
 	PreviousFlightPosition = GetStaticMeshComponent()->GetCenterOfMass();
 	CatchDiagnostic = {};
 	bMissedThrow = false;
@@ -234,8 +258,9 @@ void AStagePhysicsActor::StopWatchingThrow()
 	SetActorTickEnabled(false);
 }
 
-void AStagePhysicsActor::IgnoreThrowerDuringRelease(AActor& Source)
+void AStagePhysicsActor::IgnoreCharacterUntilClear(AActor& Source)
 {
+	if (ReleaseCharacter.Get() == &Source) return;
 	RestoreThrowerCollision();
 	auto* Character = Cast<ACharacter>(&Source);
 	const USkeletalMeshComponent* Mesh = Character ? Character->GetMesh() : nullptr;
@@ -244,19 +269,39 @@ void AStagePhysicsActor::IgnoreThrowerDuringRelease(AActor& Source)
 	const FPhysicsActorHandle Prop = PropBody ? PropBody->GetPhysicsActor() : nullptr;
 	if (!Mesh || !Capsule || !Prop || !GetWorld()) return;
 
-	TArray<FPhysicsActorHandle> ThrowerBodies;
-	for (const FBodyInstance* Body : Mesh->Bodies)
-		if (Body)
-			if (const FPhysicsActorHandle Handle = Body->GetPhysicsActor()) ThrowerBodies.Add(Handle);
-	if (const FBodyInstance* Body = Capsule->GetBodyInstance())
-		if (const FPhysicsActorHandle Handle = Body->GetPhysicsActor()) ThrowerBodies.AddUnique(Handle);
-	if (ThrowerBodies.IsEmpty()) return;
-
-	const bool bApplied = FPhysicsCommand::ExecuteWrite(Prop, [&](const FPhysicsActorHandle& Handle)
+	FPhysicsCommand::ExecuteWrite(Prop, [&](const FPhysicsActorHandle& Handle)
 	{
-		FChaosEngineInterface::AddDisabledCollisionsFor_AssumesLocked({{Handle, MoveTemp(ThrowerBodies)}});
+		auto* Solver = Handle->GetSolver<Chaos::FPhysicsSolver>();
+		if (!Solver) return;
+		TArray<FReleaseCollisionParticle> CharacterParticles;
+		const auto AddParticle = [&](const FBodyInstance* Body)
+		{
+			if (const FPhysicsActorHandle Particle = Body ? Body->GetPhysicsActor() : nullptr; Particle && Particle->GetSolverBase() == Solver)
+				CharacterParticles.Emplace(Particle);
+		};
+		for (const FBodyInstance* Body : Mesh->Bodies) AddParticle(Body);
+		AddParticle(Capsule->GetBodyInstance());
+		if (CharacterParticles.IsEmpty()) return;
+
+		UpdateReleasePhysicsCollision = [Solver, PropParticle = FReleaseCollisionParticle(Handle), CharacterParticles = MoveTemp(CharacterParticles)](bool bIgnore)
+		{
+			Solver->EnqueueCommandImmediate([Solver, PropParticle, CharacterParticles, bIgnore]()
+			{
+				auto* Item = PropParticle.Resolve(*Solver);
+				if (!Item) return;
+				auto& Collision = Solver->GetEvolution()->GetBroadPhase().GetIgnoreCollisionManager();
+				for (const auto& Particle : CharacterParticles)
+				{
+					auto* Body = Particle.Resolve(*Solver);
+					// Pair removal clears both sides and preserves ignores from other systems.
+					if (bIgnore) Collision.AddIgnoreCollisions(Item, Body);
+					else Collision.RemoveIgnoreCollisions(Item, Body);
+				}
+			});
+		};
 	});
-	if (!bApplied) return;
+	if (!UpdateReleasePhysicsCollision) return;
+	UpdateReleasePhysicsCollision(true);
 	ReleaseCharacter = Character;
 	bAddedReleaseMoveIgnore = !Capsule->GetMoveIgnoreActors().Contains(this);
 	if (bAddedReleaseMoveIgnore) Capsule->IgnoreActorWhenMoving(this, true);
@@ -289,13 +334,8 @@ void AStagePhysicsActor::RestoreThrowerCollision()
 		Character->GetCapsuleComponent()->IgnoreActorWhenMoving(this, false);
 	ReleaseCharacter.Reset();
 	bAddedReleaseMoveIgnore = false;
-	if (const FBodyInstance* Body = GetStaticMeshComponent()->GetBodyInstance())
-		if (const FPhysicsActorHandle Prop = Body->GetPhysicsActor())
-			FPhysicsCommand::ExecuteWrite(Prop, [](const FPhysicsActorHandle& Handle)
-			{
-				TArray<FPhysicsActorHandle> Bodies{Handle};
-				FChaosEngineInterface::RemoveDisabledCollisionsFor_AssumesLocked(Bodies);
-			});
+	if (World && UpdateReleasePhysicsCollision) UpdateReleasePhysicsCollision(false);
+	UpdateReleasePhysicsCollision = nullptr;
 }
 
 void AStagePhysicsActor::Tick(float DeltaSeconds)
