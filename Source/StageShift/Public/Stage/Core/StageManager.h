@@ -278,6 +278,7 @@ private:
 	TArray<double> LastReactionStartedTimes;
 	TSet<FGuid> StartedReactionActivations;
 	double FinalizingStartedAt = 0.0;
+	bool bFinaleTimedOut = false;
 	double StoppingDeadline = 0.0;
 	FGuid RunId;
 	TSet<TWeakObjectPtr<UStageMemberCommand>> AccountedCommands;

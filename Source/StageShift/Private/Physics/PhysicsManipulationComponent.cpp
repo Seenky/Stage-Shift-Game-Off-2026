@@ -638,7 +638,7 @@ void UPhysicsManipulationComponent::EndManipulation(float HoldDuration, bool bCa
 		}
 		else if (!bCancelled)
 		{
-			if (auto* Prop = Cast<AStagePhysicsActor>(Component->GetOwner())) Prop->IgnoreThrowerDuringRelease(*GetOwner());
+			if (auto* Prop = Cast<AStagePhysicsActor>(Component->GetOwner())) Prop->IgnoreCharacterUntilClear(*GetOwner());
 		}
 	}
 }

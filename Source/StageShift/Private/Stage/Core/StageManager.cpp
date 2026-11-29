@@ -424,7 +424,10 @@ void AStageManager::Tick(float DeltaSeconds)
 		UpdateTiming();
 		if (State == EStageState::Running && StageElapsedTime >= ActiveStage->MainDuration) BeginFinale();
 		if (State == EStageState::Finalizing && GetWorld()->GetTimeSeconds() - FinalizingStartedAt >= ActiveStage->FinaleBudget)
+		{
+			bFinaleTimedOut = true;
 			AbortStage(FText::FromString(TEXT("FinaleBudget expired")));
+		}
 		if (State == EStageState::Stopping && GetWorld()->GetTimeSeconds() >= StoppingDeadline) AbortStage(FText::FromString(TEXT("Stopping deadline expired")));
 		if (bAdvanceRequested) AdvanceStage();
 	}
@@ -518,12 +521,14 @@ void AStageManager::FailStage(const FText& Reason)
 {
 	if (State == EStageState::Idle || State == EStageState::Stopping) return;
 	UpdateTiming();
+	bFinaleTimedOut = State == EStageState::Finalizing && FinalizingStartedAt - StageStartedAt >= ActiveStage->MainDuration;
 	State = EStageState::Stopping;
 	FailureReason = Reason;
 	float Budget = 30.0f;
 	for (const auto& Entry : RootExecutions)
 		if (Entry.Command && Entry.Result == EStageCommandResult::None) Budget = FMath::Max(Budget, Entry.Command->GetRemainingTime() * 2.0f + 10.0f);
 	StoppingDeadline = GetWorld()->GetTimeSeconds() + Budget;
+	if (bFinaleTimedOut) StoppingDeadline = FMath::Min(StoppingDeadline, FinalizingStartedAt + ActiveStage->FinaleBudget);
 	const bool bWasIssuing = bIssuingCommands;
 	bIssuingCommands = true;
 	const auto Snapshot = BoundMembers;
@@ -560,6 +565,8 @@ void AStageManager::FinishStageIfReady()
 	const FName Key = ActiveStage->GetEffectiveStageKey();
 	const FText Reason = FailureReason;
 	const FGuid ProductionAtFinish = ProductionRunId;
+	const bool bCloseLastSceneOnTimeout = bFinaleTimedOut && RuntimeCurtain.IsValid() && ActiveProduction
+	    && ProductionSceneIndex == ActiveProduction->Scenes.Num() - 1;
 	StageElapsedTime = GetStageElapsedTime();
 	CleanupStage();
 	if (StageId.IsValid())
@@ -570,7 +577,8 @@ void AStageManager::FinishStageIfReady()
 			OnStageCompleted.Broadcast(StageId);
 	}
 	OnStageFinishedById.Broadcast(Key, !bFailed, Reason);
-	if (IsValid(this) && ProductionRunId == ProductionAtFinish && IsProductionActive() && !bAbortingProduction) HandleProductionSceneFinished(Key, !bFailed, Reason);
+	if (IsValid(this) && ProductionRunId == ProductionAtFinish && IsProductionActive() && !bAbortingProduction)
+		HandleProductionSceneFinished(Key, !bFailed || bCloseLastSceneOnTimeout, Reason);
 }
 
 void AStageManager::CleanupStage()
@@ -598,6 +606,7 @@ void AStageManager::CleanupStage()
 	ActiveTargetBindings.Reset();
 	CurrentStepIndex = INDEX_NONE;
 	bAdvanceRequested = false;
+	bFinaleTimedOut = false;
 	State = EStageState::Idle;
 }
 

@@ -49,6 +49,7 @@ public:
 	float GetHandoffRange() const { return HandoffRange; }
 	void WatchThrownProp(AActor* Thrower);
 	bool IsInCatchFlight() const;
+	void IgnoreCharacterUntilClear(AActor& Character);
 	void IgnoreCatchFor(AActor* Actor) { IgnoredCatchActor = Actor; }
 	void NotifyPropCarried(AActor* Carrier);
 	void SetCurtainRail(AStageCurtainRail* Rail);
@@ -83,7 +84,6 @@ private:
 	int32 GetPickupOutlineMask(bool bFocused) const;
 	void ConfigureCharacterContact();
 	void StopWatchingThrow();
-	void IgnoreThrowerDuringRelease(AActor& Source);
 	void CheckThrowerClearance();
 	void RestoreThrowerCollision();
 	bool HasClearReach(FVector From, FVector To, const AActor* Source, const AActor* Receiver, FHitResult* OutBlocker = nullptr) const;
@@ -92,6 +92,7 @@ private:
 	    FVector NormalImpulse, const FHitResult& Hit);
 
 	FTimerHandle ThrowerCollisionTimer;
+	TFunction<void(bool)> UpdateReleasePhysicsCollision;
 	TWeakObjectPtr<ACharacter> ReleaseCharacter;
 	bool bAddedReleaseMoveIgnore = false;
 	TWeakObjectPtr<AActor> Thrower;
