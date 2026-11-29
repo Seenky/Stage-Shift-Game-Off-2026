@@ -2,9 +2,11 @@
 
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/Customization/CharacterHairStyle.h"
 #include "Components/Dialogue/DialogueComponent.h"
 #include "Components/Physics/PhysicalMontageComponent.h"
 #include "Components/PoseableMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #if WITH_EDITORONLY_DATA
 #include "Components/SplineComponent.h"
 #endif
@@ -223,8 +225,8 @@ void AStageAudience::UpdateNoticeOutline()
 
 void AStageAudience::RebuildViewers()
 {
-	TInlineComponentArray<UPoseableMeshComponent*> Existing(this);
-	for (UPoseableMeshComponent* Component : Existing)
+	TInlineComponentArray<USkinnedMeshComponent*> Existing(this);
+	for (USkinnedMeshComponent* Component : Existing)
 		if (Component->ComponentHasTag(AudienceViewerTag)) Component->DestroyComponent();
 	Viewers.Reset();
 	for (const FStageAudienceSeat& Seat : Seats)
@@ -241,20 +243,46 @@ void AStageAudience::RebuildViewers()
 		Mesh->SetCanEverAffectNavigation(false);
 		Mesh->SetSkinnedAssetAndUpdate(Asset);
 		Mesh->RegisterComponent();
-		for (const auto& [SlotName, Tint] : Seat.MaterialTints)
+		const auto ApplyMaterials = [&Seat](USkinnedMeshComponent& Part)
 		{
-			const int32 Slot = Mesh->GetMaterialIndex(SlotName);
-			if (Slot == INDEX_NONE) continue;
-			if (auto* Material = Mesh->CreateDynamicMaterialInstance(Slot))
-				Material->SetVectorParameterValue(TintParameter, Material->K2_GetVectorParameterValue(TintParameter) * Tint);
-		}
-		for (const FName SlotName : Seat.HiddenMaterialSlots)
+			for (const auto& [SlotName, Tint] : Seat.MaterialTints)
+			{
+				const int32 Slot = Part.GetMaterialIndex(SlotName);
+				if (Slot == INDEX_NONE) continue;
+				if (auto* Material = Part.CreateDynamicMaterialInstance(Slot))
+					Material->SetVectorParameterValue(TintParameter, Material->K2_GetVectorParameterValue(TintParameter) * Tint);
+			}
+			for (const FName SlotName : Seat.HiddenMaterialSlots)
+			{
+				const int32 Slot = Part.GetMaterialIndex(SlotName);
+				if (Slot == INDEX_NONE) continue;
+				for (int32 LOD = 0; LOD < Part.GetNumLODs(); ++LOD)
+					Part.ShowMaterialSection(Slot, INDEX_NONE, false, LOD);
+			}
+		};
+		ApplyMaterials(*Mesh);
+
+		const auto AddPart = [this, Mesh, &ApplyMaterials](USkeletalMesh* PartAsset, FName Socket = NAME_None, const FTransform& Offset = FTransform::Identity)
 		{
-			const int32 Slot = Mesh->GetMaterialIndex(SlotName);
-			if (Slot == INDEX_NONE) continue;
-			for (int32 LOD = 0; LOD < Mesh->GetNumLODs(); ++LOD)
-				Mesh->ShowMaterialSection(Slot, INDEX_NONE, false, LOD);
-		}
+			if (!PartAsset) return;
+			auto* Part = NewObject<USkeletalMeshComponent>(this, NAME_None, RF_Transient);
+			Part->ComponentTags.Add(AudienceViewerTag);
+			Part->SetupAttachment(Mesh, Socket);
+			Part->SetRelativeTransform(Offset);
+			Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Part->SetGenerateOverlapEvents(false);
+			Part->SetCanEverAffectNavigation(false);
+			Part->SetSkeletalMesh(PartAsset);
+			if (Socket.IsNone()) Part->SetLeaderPoseComponent(Mesh);
+			Part->RegisterComponent();
+			if (!Socket.IsNone()) Part->SetComponentTickEnabled(false);
+			ApplyMaterials(*Part);
+		};
+		AddPart(Seat.Outfit);
+		AddPart(Seat.Hat);
+		if (const auto* Style = Seat.Hairstyle.Get(); Style && Mesh->DoesSocketExist(Style->AttachmentSocket))
+			AddPart(Style->Mesh, Style->AttachmentSocket, Style->AttachmentTransform);
+
 		FViewer& Viewer = Viewers.AddDefaulted_GetRef();
 		Viewer.Mesh = Mesh;
 		Viewer.LookPoint = GetActorTransform().TransformPosition(StageFocus);

@@ -8,6 +8,7 @@ class AStageManager;
 class AStageSoundControl;
 class UAudioComponent;
 class UBoxComponent;
+class UCharacterHairStyle;
 class UPoseableMeshComponent;
 class USplineComponent;
 class USkeletalMesh;
@@ -29,6 +30,16 @@ struct STAGESHIFT_API FStageAudienceSeat
 
 	UPROPERTY(EditAnywhere, Category = "Audience", meta = (ClampMin = "0"))
 	int32 Appearance = 0;
+
+	// Use a body-only Appearance with these pieces.
+	UPROPERTY(EditAnywhere, Category = "Audience")
+	TObjectPtr<USkeletalMesh> Outfit;
+
+	UPROPERTY(EditAnywhere, Category = "Audience")
+	TObjectPtr<USkeletalMesh> Hat;
+
+	UPROPERTY(EditAnywhere, Category = "Audience")
+	TObjectPtr<UCharacterHairStyle> Hairstyle;
 
 	UPROPERTY(EditAnywhere, Category = "Audience")
 	TMap<FName, FLinearColor> MaterialTints;
