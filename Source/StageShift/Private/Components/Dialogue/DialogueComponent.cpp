@@ -6,11 +6,13 @@
 #include "Components/Dialogue/DialogueBubbleWidget.h"
 
 #include "Components/Dialogue/StageDialogueVoiceLibrary.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Internationalization/BreakIterator.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/Char.h"
+#include "Settings/StageAudioSettings.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
 #include "Sound/SoundConcurrency.h"
@@ -73,6 +75,7 @@ void UDialogueComponent::SetWidgetComponentProperty(FName ComponentProperty)
 void UDialogueComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	bEndingPlay = true;
+	SetMusicDucking(false);
 	StopVoice();
 	FinishPlayback(EDialogueEndReason::Interrupted);
 	if (UWorld* World = GetWorld())
@@ -359,6 +362,7 @@ void UDialogueComponent::PlayVoiceBeat(int32 WordIndex)
 	{
 		LastSyllable = Sound;
 		LastVoiceTime = Now;
+		SetMusicDucking(true);
 	}
 }
 
@@ -369,6 +373,23 @@ void UDialogueComponent::StopVoice()
 		Voice->FadeOut(0.035f, 0.0f);
 	}
 	ActiveVoice.Reset();
+}
+
+void UDialogueComponent::SetMusicDucking(bool bDucking)
+{
+	if (bDucking == bDuckingMusic) return;
+
+	if (const UWorld* World = GetWorld())
+	{
+		if (const UGameInstance* Game = World->GetGameInstance())
+		{
+			if (auto* Audio = Game->GetSubsystem<UStageAudioSettings>())
+			{
+				bDuckingMusic = bDucking;
+				Audio->SetDialogueAudible(*this, bDucking);
+			}
+		}
+	}
 }
 
 bool UDialogueComponent::StopPlayback()
@@ -455,6 +476,7 @@ void UDialogueComponent::BeginHold()
 
 	PlaybackState.VisibleText = PlaybackState.Line.Text;
 	PlaybackState.Phase = EDialoguePlaybackPhase::Holding;
+	SetMusicDucking(false);
 
 	const FGuid HoldingPlaybackId = PlaybackState.PlaybackId;
 	const float HoldDuration = PlaybackState.Line.HoldDuration;
@@ -491,6 +513,7 @@ void UDialogueComponent::FinishPlayback(const EDialogueEndReason EndReason)
 		return;
 	}
 
+	SetMusicDucking(false);
 	if (EndReason == EDialogueEndReason::Interrupted) StopVoice();
 
 	const FGuid EndedPlaybackId = PlaybackState.PlaybackId;

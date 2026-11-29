@@ -8,7 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "Misc/PackageName.h"
+#include "UI/StageLevelTransitionSubsystem.h"
 #include "UI/StageSelectionWidget.h"
 
 AStageSelectionStation::AStageSelectionStation()
@@ -149,12 +149,11 @@ bool AStageSelectionStation::TryStartStage()
 {
 	if (!ActiveWidget || bTravelRequested || SlideDirection != 0.f || !Options[CurrentOptionIndex].CanStart()) return false;
 
-	const TSoftObjectPtr<UWorld>& Level = Options[CurrentOptionIndex].Level;
-	if (!FPackageName::DoesPackageExist(Level.ToSoftObjectPath().GetLongPackageName())) return false;
+	const FSimpleDelegate OnFailure = FSimpleDelegate::CreateWeakLambda(this, [this] { bTravelRequested = false; });
+	if (!UStageLevelTransitionSubsystem::Travel(GetWorld(), Options[CurrentOptionIndex].Level, OnFailure)) return false;
 
 	bTravelRequested = true;
 	if (ConfirmSound) UGameplayStatics::SpawnSound2D(this, ConfirmSound, 1.f, 1.f, 0.f, nullptr, true);
-	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Level);
 	return true;
 }
 

@@ -102,6 +102,7 @@ private:
 	bool NotifyWordsUpTo(int32 EndOffset, bool bPlayVoice);
 	void PlayVoiceBeat(int32 WordIndex);
 	void StopVoice();
+	void SetMusicDucking(bool bDucking);
 
 	void BeginHold();
 
@@ -138,4 +139,5 @@ private:
 	TWeakObjectPtr<USoundBase> LastSyllable;
 	double LastVoiceTime = -1.0;
 	int32 NextVoiceWord = 0;
+	bool bDuckingMusic = false;
 };

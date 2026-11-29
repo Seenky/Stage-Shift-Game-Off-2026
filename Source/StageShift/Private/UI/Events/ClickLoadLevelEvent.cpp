@@ -2,13 +2,11 @@
 
 #include "UI/Events/ClickLoadLevelEvent.h"
 
-#include "Kismet/GameplayStatics.h"
+#include "UI/StageLevelTransitionSubsystem.h"
 
 void UClickLoadLevelEvent::OnClicked_Implementation()
 {
 	Super::OnClicked_Implementation();
 
-	if (LevelToOpen.IsNull()) return;
-
-	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), LevelToOpen);
+	UStageLevelTransitionSubsystem::Travel(GetWorld(), LevelToOpen);
 }

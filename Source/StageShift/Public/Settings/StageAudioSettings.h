@@ -3,6 +3,8 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "StageAudioSettings.generated.h"
 
+class FAudioDevice;
+class UDialogueComponent;
 class USoundClass;
 class USoundMix;
 struct FActorsInitializedParams;
@@ -33,10 +35,13 @@ public:
 
 	const FStageAudioVolumes& GetVolumes() const { return Volumes; }
 	void SetVolumes(const FStageAudioVolumes& NewVolumes);
+	void SetDialogueAudible(UDialogueComponent& Dialogue, bool bAudible);
 
 private:
 	void OnWorldInitialized(const FActorsInitializedParams& Params);
 	void ApplyToWorld(UWorld* World) const;
+	bool HasAudibleDialogue(const UWorld& World) const;
+	void ApplyMusic(FAudioDevice& Audio, bool bDucked, float FadeTime) const;
 
 	UPROPERTY(Config)
 	FStageAudioVolumes Volumes;
@@ -50,5 +55,6 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<USoundClass> EffectsClass;
 
+	TSet<TWeakObjectPtr<UDialogueComponent>> AudibleDialogues;
 	FDelegateHandle WorldInitializedHandle;
 };

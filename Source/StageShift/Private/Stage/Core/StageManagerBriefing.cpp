@@ -4,9 +4,9 @@
 #include "Components/Button.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Kismet/GameplayStatics.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "UI/StageBriefingWidget.h"
+#include "UI/StageLevelTransitionSubsystem.h"
 
 bool AStageManager::QueueSceneBriefing(const FText& Text, FText& Error, const UStageDataAsset* Scenario)
 {
@@ -75,8 +75,11 @@ bool AStageManager::ContinueSceneBriefing(FText& OutError)
 			OutError = NSLOCTEXT("StageBriefing", "MissingResultReturnLevel", "Укажи карту хаба в Result Return Level.");
 			return false;
 		}
-		CloseSceneBriefing();
-		UGameplayStatics::OpenLevelBySoftObjectPtr(this, ResultReturnLevel);
+		if (!UStageLevelTransitionSubsystem::Travel(GetWorld(), ResultReturnLevel))
+		{
+			OutError = NSLOCTEXT("StageBriefing", "ResultReturnUnavailable", "Переход в хаб недоступен.");
+			return false;
+		}
 		OutError = FText::GetEmpty();
 		return true;
 	}
