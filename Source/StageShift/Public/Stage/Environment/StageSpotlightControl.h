@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "StageSpotlightControl.generated.h"
 
+class APawn;
 class USpotLightComponent;
 class UStageControlLeverComponent;
 class UStageControlMeshComponent;
@@ -40,6 +41,8 @@ public:
 	void CommitAim();
 	UFUNCTION(BlueprintPure, Category = "Stage|Light")
 	EStageSpotlightState GetSpotlightState() const { return State; }
+	UFUNCTION(BlueprintPure, Category = "Stage|Light")
+	bool IsTargetInBeam() const;
 
 	UPROPERTY(BlueprintAssignable, Category = "Stage|Light")
 	FStageSpotlightChanged OnStateChanged;
@@ -83,6 +86,7 @@ protected:
 	EStageSpotlightState State = EStageSpotlightState::Idle;
 
 private:
+	bool IsInOperatorRange(const APawn& Pawn) const;
 	void ApplyCueTarget(FName InCueId, AActor* InTarget);
 	void ReleaseAimOperator();
 	void SetState(EStageSpotlightState Value);

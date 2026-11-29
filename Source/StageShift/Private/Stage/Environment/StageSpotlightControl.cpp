@@ -55,8 +55,13 @@ bool AStageSpotlightControl::CanInteract_Implementation(const FInteractionContex
 	if (const auto* Component = Context.Hit.GetComponent(); Component && Component != ControlMesh.Get()) return false;
 	const auto* Pawn = Cast<APawn>(Context.Interactor);
 	return Target.IsValid() && Pawn && Pawn->IsPlayerControlled()
-	    && FVector::DistSquared2D(Pawn->GetActorLocation(), ControlMesh->GetComponentLocation()) <= FMath::Square(OperatorRange)
+	    && IsInOperatorRange(*Pawn)
 	    && (!AimOperator.IsValid() || AimOperator.Get() == Pawn);
+}
+
+bool AStageSpotlightControl::IsInOperatorRange(const APawn& Pawn) const
+{
+	return FVector::DistSquared2D(Pawn.GetActorLocation(), ControlMesh->GetComponentLocation()) <= FMath::Square(OperatorRange);
 }
 
 EInteractionResult AStageSpotlightControl::OnInteraction_Implementation(const FInteractionContext& Context)
@@ -141,10 +146,11 @@ void AStageSpotlightControl::Tick(float DeltaSeconds)
 	{
 		const auto* Pawn = Cast<APawn>(AimOperator.Get());
 		auto* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
-		const auto* Interaction = Pawn ? Pawn->FindComponentByClass<UInteractionComponent>() : nullptr;
-		if (!PC || !Interaction || Interaction->GetInteractionCandidate() != this)
+		if (!PC || !IsInOperatorRange(*Pawn))
 		{
-			CommitAim();
+			ReleaseAimOperator();
+			bAimCommittedForCue = false;
+			SetState(Target.IsValid() ? EStageSpotlightState::Ready : EStageSpotlightState::Idle);
 			return;
 		}
 		FVector2D MouseDelta = FVector2D::ZeroVector;
@@ -209,24 +215,26 @@ void AStageSpotlightControl::UpdateLightIntensity(float DeltaSeconds)
 	if (Spotlight->Intensity != Intensity) Spotlight->SetIntensity(Intensity);
 }
 
+bool AStageSpotlightControl::IsTargetInBeam() const
+{
+	const AActor* Focus = Target.Get();
+	if (!Focus || !Spotlight->IsVisible()) return false;
+	const FVector Origin = Spotlight->GetComponentLocation();
+	const FVector Delta = Focus->GetActorLocation() + TargetOffset - Origin;
+	const float Grace = State == EStageSpotlightState::TargetLit ? TargetGraceAngle : 0.f;
+	const double MinDot = FMath::Cos(FMath::DegreesToRadians(FMath::Clamp(Spotlight->OuterConeAngle + Grace, 0.f, 89.f)));
+	if (Delta.SizeSquared() > FMath::Square(Spotlight->AttenuationRadius) || FVector::DotProduct(Spotlight->GetForwardVector(), Delta.GetSafeNormal()) < MinDot)
+		return false;
+
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(StageSpotlight), false, this);
+	Query.AddIgnoredActor(Focus);
+	return !GetWorld()->LineTraceTestByChannel(Origin, Origin + Delta, ECC_Visibility, Query);
+}
+
 void AStageSpotlightControl::CheckTarget()
 {
 	if (!bAimCommittedForCue || State == EStageSpotlightState::Idle || State == EStageSpotlightState::Aiming) return;
-	const AActor* Focus = Target.Get();
-	bool bLit = false;
-	if (Focus && Spotlight->IsVisible() && Spotlight->Intensity > 0.f)
-	{
-		const FVector Origin = Spotlight->GetComponentLocation();
-		const FVector Delta = Focus->GetActorLocation() + TargetOffset - Origin;
-		const float Grace = State == EStageSpotlightState::TargetLit ? TargetGraceAngle : 0.f;
-		const double MinDot = FMath::Cos(FMath::DegreesToRadians(FMath::Clamp(Spotlight->OuterConeAngle + Grace, 0.f, 89.f)));
-		if (Delta.SizeSquared() <= FMath::Square(Spotlight->AttenuationRadius) && FVector::DotProduct(Spotlight->GetForwardVector(), Delta.GetSafeNormal()) >= MinDot)
-		{
-			FCollisionQueryParams Query(SCENE_QUERY_STAT(StageSpotlight), false, this);
-			Query.AddIgnoredActor(Focus);
-			bLit = !GetWorld()->LineTraceTestByChannel(Origin, Origin + Delta, ECC_Visibility, Query);
-		}
-	}
+	const bool bLit = Spotlight->Intensity > 0.f && IsTargetInBeam();
 	if (bLit) SetState(EStageSpotlightState::TargetLit);
 	else if (State == EStageSpotlightState::TargetLit) SetState(EStageSpotlightState::TargetLost);
 }

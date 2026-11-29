@@ -8,6 +8,7 @@ class FSlateApplication;
 class SWidget;
 class UMenuPanelWidget;
 class USettingsWidget;
+class UStageBriefingWidget;
 class UStagePauseWidget;
 class UWidget;
 
@@ -19,6 +20,7 @@ class STAGESHIFT_API UStagePauseMenuSubsystem final : public ULocalPlayerSubsyst
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
+	void TrackBriefing(UStageBriefingWidget& Briefing);
 
 private:
 	friend class FStagePauseInput;
@@ -39,6 +41,7 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<UStagePauseWidget> PausePanel;
 	UPROPERTY(Transient) TObjectPtr<USettingsWidget> SettingsPanel;
+	TWeakObjectPtr<UStageBriefingWidget> TrackedBriefing;
 	TSharedPtr<FStagePauseInput> InputProcessor;
 	TWeakPtr<SWidget> PreviousFocus;
 	TWeakPtr<SWidget> PanelFocus;

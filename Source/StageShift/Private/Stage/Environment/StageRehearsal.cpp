@@ -1,12 +1,17 @@
 #include "Stage/Environment/StageRehearsal.h"
 
+#include "Animation/AnimInstance.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Components/Button.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/Customization/StageShiftCharacterPreset.h"
 #include "Components/Interaction/InteractionComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/StageMemberCharacter.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/Texture2D.h"
 #include "Engine/TriggerBox.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -16,12 +21,15 @@
 #include "Physics/PhysicsManipulationComponent.h"
 #include "Stage/Cues/StageCueComponent.h"
 #include "Stage/Cues/StageCueWorldMarker.h"
+#include "Stage/Core/Data/StageDataAsset.h"
 #include "Stage/Environment/StageCurtainRail.h"
 #include "Stage/Environment/StageTurntable.h"
 #include "Stage/Environment/StageTurntableControl.h"
 #include "TimerManager.h"
+#include "UI/StageBriefingWidget.h"
 #include "UI/StageInputDeviceSubsystem.h"
-#include "UI/StageCueWidget.h"
+#include "UI/StagePauseMenuSubsystem.h"
+#include "UI/StagePerformanceHUDWidget.h"
 #include "UObject/ConstructorHelpers.h"
 
 #define LOCTEXT_NAMESPACE "StageRehearsal"
@@ -56,9 +64,9 @@ AStageRehearsal::AStageRehearsal()
 bool AStageRehearsal::IsConfigured() const
 {
 	return IsValid(Room) && IsValid(Entrance) && IsValid(MoveMark) && IsValid(PlaceMark) && IsValid(Parcel) && IsValid(Crate)
-	    && IsValid(Curtain) && IsValid(TurntableControl) && IsValid(TurntableControl->Turntable) && IsValid(SoundControl)
+	    && IsValid(Curtain) && IsValid(TurntableControl) && IsValid(TurntableControl->Turntable) && IsValid(SpotlightControl) && IsValid(SoundControl)
 	    && SoundControl->HasSound(KnockSoundId) && PerformerClass && IsValid(PerformerStart) && IsValid(PerformerMark)
-	    && Cues->WidgetClass && Cues->MarkerClass;
+	    && Cues->PerformanceHUDClass && Cues->MarkerClass;
 }
 
 void AStageRehearsal::BeginPlay()
@@ -77,6 +85,7 @@ void AStageRehearsal::BeginPlay()
 	Parcel->GetStaticMeshComponent()->SetNotifyRigidBodyCollision(true);
 	Parcel->GetStaticMeshComponent()->OnComponentHit.AddUniqueDynamic(this, &ThisClass::OnParcelHit);
 	SoundControl->OnCueResult.AddUniqueDynamic(this, &ThisClass::OnSound);
+	SpotlightControl->OnStateChanged.AddUniqueDynamic(this, &ThisClass::OnSpotlight);
 	TurntableControl->SetControlEnabled(false);
 	InitializeTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::InitializePlayer);
 }
@@ -100,18 +109,7 @@ void AStageRehearsal::InitializePlayer()
 		OnEnter(Room, Pawn);
 		return;
 	}
-	if (!Progress->bInvitationSeen && !Progress->bCompleted)
-	{
-		FStageCueDefinition Cue;
-		Cue.CueId = RehearsalCueId;
-		Cue.Title = LOCTEXT("InvitationTitle", "Загляни на репетицию");
-		Cue.Details = LOCTEXT("InvitationDetails", "Вход справа от звукового пульта.");
-		FStageCueTarget& Target = Cue.Targets.AddDefaulted_GetRef();
-		Target.Type = EStageCueMarkerType::Control;
-		Cues->ShowCueForActor(Cue, Entrance);
-		Progress->bInvitationSeen = true;
-		SaveProgress();
-	}
+	RefreshPrompt();
 }
 
 void AStageRehearsal::SaveProgress()
@@ -131,15 +129,16 @@ void AStageRehearsal::OnEnter(AActor*, AActor* Actor)
 		InputDevice = Local->GetSubsystem<UStageInputDeviceSubsystem>();
 		if (InputDevice.IsValid()) InputDevice->OnInputDeviceChanged.AddUObject(this, &ThisClass::OnInputDeviceChanged);
 	}
-	if (Progress->bCompleted) SetStep(ERehearsalStep::Available);
+	if (HasCompleted()) SetStep(ERehearsalStep::Available);
 	else StartPractice();
 }
 
 void AStageRehearsal::OnExit(AActor*, AActor* Actor)
 {
 	if (Player.Get() != Actor) return;
-	SetStep(ERehearsalStep::Outside);
+	CloseBriefing();
 	ResetPractice();
+	SetStep(ERehearsalStep::Outside);
 	if (InputDevice.IsValid()) InputDevice->OnInputDeviceChanged.RemoveAll(this);
 	InputDevice.Reset();
 	Player.Reset();
@@ -167,7 +166,53 @@ EInteractionResult AStageRehearsal::OnInteraction_Implementation(const FInteract
 void AStageRehearsal::StartPractice()
 {
 	ResetPractice();
+	SetStep(ShowBriefing() ? ERehearsalStep::Briefing : ERehearsalStep::Move);
+}
+
+bool AStageRehearsal::ShowBriefing()
+{
+	auto* Controller = Player.IsValid() ? Cast<APlayerController>(Player->GetController()) : nullptr;
+	if (!Controller || !Controller->GetLocalPlayer()) return false;
+
+	static const TSoftClassPtr<UStageBriefingWidget> BriefingClass(FSoftObjectPath(TEXT("/Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C")));
+	static const TSoftObjectPtr<UTexture2D> ParcelIcon(FSoftObjectPath(TEXT("/Game/DEV/UI/StageSignals/BriefingIcons/T_Briefing_TheatrePackage.T_Briefing_TheatrePackage")));
+	auto* Widget = CreateWidget<UStageBriefingWidget>(Controller, BriefingClass.LoadSynchronous());
+	if (!ensure(Widget)) return false;
+
+	const FStageBriefingProp Props[] = {{LOCTEXT("BriefingParcel", "Свёрток"), ParcelIcon.LoadSynchronous()}};
+	Widget->SetRehearsalBriefing(LOCTEXT("BriefingScript",
+	    "Перед постановкой прочитай сценарий. Он подсказывает, какой реквизит нужен и когда подать свет или звук.\n\n"
+	    "Найди <Props>подсвеченный свёрток</>, донеси его до метки и брось в ящик. Закрой занавес, поверни сцену и снова открой его.\n\n"
+	    "Оставайся за кулисами. Если зрители увидят тебя, потеряешь очки. Когда актёр дойдёт до двери, "
+	    "<Light>направь на него прожектор</>. Актёр поднимет руку. Это сигнал <Sound>подать стук</>."),
+	    MakeArrayView(Props), FSimpleDelegate::CreateUObject(this, &ThisClass::ContinueBriefing));
+	if (!Widget->AddToPlayerScreen(30)) return false;
+
+	Briefing = Widget;
+	bSavedBriefingCursor = Controller->bShowMouseCursor;
+	Controller->bShowMouseCursor = true;
+	UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Controller, Widget->GetContinueButton(), EMouseLockMode::DoNotLock, true);
+	if (auto* Menus = Controller->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackBriefing(*Widget);
+	return true;
+}
+
+void AStageRehearsal::ContinueBriefing()
+{
+	if (Step != ERehearsalStep::Briefing || !Player.IsValid()) return;
+	CloseBriefing();
 	SetStep(ERehearsalStep::Move);
+}
+
+void AStageRehearsal::CloseBriefing(bool bRestoreInput)
+{
+	if (!Briefing) return;
+	if (auto* Controller = Briefing->GetOwningPlayer(); bRestoreInput && IsValid(Controller) && !Controller->IsActorBeingDestroyed())
+	{
+		UWidgetBlueprintLibrary::SetInputMode_GameOnly(Controller, true);
+		Controller->bShowMouseCursor = bSavedBriefingCursor;
+	}
+	Briefing->RemoveFromParent();
+	Briefing = nullptr;
 }
 
 void AStageRehearsal::ReleasePracticeInteraction() const
@@ -184,6 +229,10 @@ void AStageRehearsal::ReleasePracticeInteraction() const
 void AStageRehearsal::ResetPractice()
 {
 	ReleasePracticeInteraction();
+	SpotlightControl->ReleaseCue(*this, false);
+	bPlayerOnStage = false;
+	bPerformerInBeam = false;
+	bMissedLight = false;
 	SoundControl->CancelWindow();
 	if (IsValid(Performer)) Performer->Destroy();
 	Performer = nullptr;
@@ -256,8 +305,23 @@ void AStageRehearsal::Tick(float DeltaSeconds)
 		if (Curtain->IsOpen()) SetStep(ERehearsalStep::PerformerWalk);
 		break;
 	case ERehearsalStep::PerformerWalk: WalkPerformer(); break;
+	case ERehearsalStep::Lighting:
+		if (SpotlightControl->GetSpotlightState() == EStageSpotlightState::Aiming)
+		{
+			const bool bInBeam = SpotlightControl->IsTargetInBeam();
+			if (bPerformerInBeam != bInBeam)
+			{
+				bPerformerInBeam = bInBeam;
+				Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+			}
+		}
+		break;
+	case ERehearsalStep::LightingDone:
+	case ERehearsalStep::SoundRetry:
+		if (GetWorld()->GetTimeSeconds() >= NextStepAt) StartSound();
+		break;
 	case ERehearsalStep::Outro:
-		if (GetWorld()->GetTimeSeconds() >= FinishAt) SetStep(ERehearsalStep::Complete);
+		if (GetWorld()->GetTimeSeconds() >= NextStepAt) SetStep(ERehearsalStep::Complete);
 		break;
 	default: break;
 	}
@@ -328,13 +392,20 @@ void AStageRehearsal::StartPerformer()
 	UCharacterMovementComponent* Movement = Performer->GetCharacterMovement();
 	Movement->bRunPhysicsWithNoController = true;
 	Movement->bOrientRotationToMovement = true;
-	Movement->MaxWalkSpeed = 106.f;
+	Movement->MaxWalkSpeed = 80.f;
 	Movement->SetMovementMode(MOVE_Walking);
 }
 
 void AStageRehearsal::WalkPerformer()
 {
 	if (!IsValid(Performer)) return;
+	const bool bStandingOnStage = Player->GetMovementBaseObject() == TurntableControl->Turntable->Platform.Get();
+	if (bPlayerOnStage != bStandingOnStage)
+	{
+		bPlayerOnStage = bStandingOnStage;
+		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+	}
+
 	const FVector Delta = PerformerMark->GetActorLocation() - Performer->GetActorLocation();
 	if (Delta.SizeSquared2D() > FMath::Square(13.f))
 	{
@@ -343,19 +414,64 @@ void AStageRehearsal::WalkPerformer()
 	}
 	Performer->GetCharacterMovement()->StopMovementImmediately();
 	Performer->SetActorRotation(PerformerMark->GetActorRotation());
+	if (!bPlayerOnStage && SpotlightControl->ClaimCue(*this, RehearsalCueId, Performer)) SetStep(ERehearsalStep::Lighting);
+}
+
+void AStageRehearsal::OnSpotlight(FName CueId, AActor* Target, EStageSpotlightState State)
+{
+	if (Step != ERehearsalStep::Lighting || CueId != RehearsalCueId || Target != Performer) return;
+	if (State == EStageSpotlightState::Aiming || State == EStageSpotlightState::Ready)
+	{
+		bPerformerInBeam = false;
+		bMissedLight = State == EStageSpotlightState::Ready && !SpotlightControl->IsTargetInBeam();
+		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+		return;
+	}
+	if (State != EStageSpotlightState::TargetLit) return;
+
+	SetStep(ERehearsalStep::LightingDone);
+	Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+	Cues->ResolveCue(RehearsalCueId);
+	SpotlightControl->ReleaseCue(*this, true);
+	NextStepAt = GetWorld()->GetTimeSeconds() + 1.1;
+}
+
+void AStageRehearsal::StartSound()
+{
 	FStageSoundTiming Timing;
-	Timing.bUntimed = true;
-	if (SoundControl->OpenSoundWindow(KnockSoundId, Performer, Timing)) SetStep(ERehearsalStep::Sound);
+	Timing.ExpectedDelay = 0.f;
+	Timing.EarlyTolerance = 0.f;
+	Timing.LateTolerance = 10.f;
+	Timing.LateGrace = 0.1f;
+	Timing.MaxAttempts = 1;
+	if (!SoundControl->OpenSoundWindow(KnockSoundId, Performer, Timing)) return;
+
+	SetStep(ERehearsalStep::Sound);
+	Cues->SetSoundWindow(RehearsalCueId, SoundControl->GetSoundWindow());
+	if (SignalGesture && IsValid(Performer))
+		if (auto* Animation = Performer->GetMesh()->GetAnimInstance())
+			Animation->PlaySlotAnimationAsDynamicMontage(SignalGesture, TEXT("RightHand"), 0.12f, 0.15f);
 }
 
 void AStageRehearsal::OnSound(const FStageSoundWindow& Window, EStageSoundResult Result)
 {
-	if (Step != ERehearsalStep::Sound || Window.SoundId != KnockSoundId || Result != EStageSoundResult::OnTime) return;
-	Progress->bCompleted = true;
-	Progress->bInvitationSeen = true;
-	SaveProgress();
-	FinishAt = GetWorld()->GetTimeSeconds() + 2.0;
-	SetStep(ERehearsalStep::Outro);
+	if (Step != ERehearsalStep::Sound || Window.SoundId != KnockSoundId || Window.Target != Performer) return;
+	if (Result == EStageSoundResult::OnTime)
+	{
+		Progress->bCompleted = true;
+		SaveProgress();
+		SetStep(ERehearsalStep::Outro);
+		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+		Cues->ResolveCue(RehearsalCueId);
+		NextStepAt = GetWorld()->GetTimeSeconds() + 1.5;
+	}
+	else if (Result != EStageSoundResult::Ready && Result != EStageSoundResult::Cancelled && !Window.bActive)
+	{
+		SetStep(ERehearsalStep::SoundRetry);
+		Cues->SetCueTimeRemaining(RehearsalCueId, 0.f);
+		Cues->ReportProblem(RehearsalCueId, PromptDetails());
+		NextStepAt = GetWorld()->GetTimeSeconds() + 1.5;
+	}
 }
 
 FText AStageRehearsal::InteractionKey() const
@@ -382,12 +498,14 @@ FText AStageRehearsal::PromptDetails() const
 {
 	switch (Step)
 	{
+	case ERehearsalStep::Outside:
+		return LOCTEXT("InvitationDetails", "Вход справа от звукового пульта.");
 	case ERehearsalStep::Available:
 		return FText::Format(LOCTEXT("ReplayDetails", "{0} у пюпитра, чтобы начать заново. Механизмы доступны для практики."), InteractionKey());
 	case ERehearsalStep::Move:
 		return InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
 		    ? LOCTEXT("MoveStick", "Иди к метке левым стиком.") : LOCTEXT("MoveKeys", "Иди к метке с помощью WASD.");
-	case ERehearsalStep::PickUp: return FText::Format(LOCTEXT("Take", "Нажми {0} у верстака."), InteractionKey());
+	case ERehearsalStep::PickUp: return FText::Format(LOCTEXT("TakeHighlighted", "Возьми подсвеченный свёрток у верстака. Нажми {0}."), InteractionKey());
 	case ERehearsalStep::Place: return FText::Format(LOCTEXT("Drop", "Донеси свёрток до метки и коротко нажми {0}."), InteractionKey());
 	case ERehearsalStep::Throw:
 		return FText::Format(bShowingThrowTarget ? LOCTEXT("Aim", "Удерживай {0}, наведи прицел на ящик и отпусти.")
@@ -396,15 +514,40 @@ FText AStageRehearsal::PromptDetails() const
 	case ERehearsalStep::OpenCurtain:
 		return FText::Format(LOCTEXT("Slide", "Удерживай {0} и перетащи рукоятку до упора."), InteractionKey());
 	case ERehearsalStep::Turn: return FText::Format(LOCTEXT("Turn", "Нажми {0} у круглого пульта и дождись остановки."), InteractionKey());
+	case ERehearsalStep::PerformerWalk:
+		return bPlayerOnStage
+		    ? LOCTEXT("AudienceSeesPlayer", "Ты на виду у зрителей. Вернись за кулисы к пульту.")
+		    : LOCTEXT("StayBackstageForLight", "Оставайся за кулисами. Если зрители тебя увидят, потеряешь очки. Подойди к пульту.");
+	case ERehearsalStep::Lighting:
+		if (bPerformerInBeam) return FText::Format(LOCTEXT("LightConfirm", "Луч на актёре. Нажми {0}, чтобы подтвердить."), InteractionKey());
+		if (bMissedLight) return FText::Format(LOCTEXT("LightMiss", "Луч прошёл мимо актёра. Нажми {0} и попробуй снова."), InteractionKey());
+		if (SpotlightControl->GetSpotlightState() == EStageSpotlightState::Aiming)
+			return InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
+			    ? LOCTEXT("AimStick", "Наведи луч на актёра правым стиком.") : LOCTEXT("AimMouse", "Наведи луч на актёра мышью.");
+		return FText::Format(InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
+		    ? LOCTEXT("LightStick", "Нажми {0} у пульта. Наведи луч правым стиком и нажми {0} ещё раз.")
+		    : LOCTEXT("LightMouse", "Нажми {0} у пульта. Наведи луч мышью и нажми {0} ещё раз."), InteractionKey());
+	case ERehearsalStep::LightingDone: return LOCTEXT("LightDone", "Актёр в луче. Дождись сигнала к стуку.");
 	case ERehearsalStep::Sound: return FText::Format(LOCTEXT("Knock", "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."), InteractionKey());
+	case ERehearsalStep::SoundRetry: return LOCTEXT("SoundRetry", "Пропущен сигнал. Дождись следующей попытки.");
+	case ERehearsalStep::Outro: return LOCTEXT("SoundDone", "Стук подан вовремя.");
 	case ERehearsalStep::Complete:
-		return FText::Format(LOCTEXT("CompleteDetails", "Выход ведёт в хаб. Для повтора нажми {0} у пюпитра."), InteractionKey());
+		return FText::Format(LOCTEXT("CompleteUnlocked", "Постановки доступны. Для повтора нажми {0} у пюпитра."), InteractionKey());
 	default: return FText::GetEmpty();
 	}
 }
 
 void AStageRehearsal::RefreshPrompt()
 {
+	if (Step == ERehearsalStep::Lighting)
+	{
+		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+		Cues->SetActorCueTarget(RehearsalCueId, *Performer, EStageCueMarkerType::Recipient);
+		Cues->ActivateCue(RehearsalCueId);
+		return;
+	}
+	if (Step == ERehearsalStep::LightingDone || Step == ERehearsalStep::SoundRetry || Step == ERehearsalStep::Outro) return;
+
 	Cues->DismissCue(RehearsalCueId);
 	FStageCueDefinition Cue;
 	Cue.CueId = RehearsalCueId;
@@ -413,6 +556,9 @@ void AStageRehearsal::RefreshPrompt()
 	EStageCueMarkerType Marker = EStageCueMarkerType::Control;
 	switch (Step)
 	{
+	case ERehearsalStep::Outside:
+		if (HasCompleted()) return;
+		Cue.Title = LOCTEXT("InvitationTitle", "Пройди репетицию"); Target = Entrance; break;
 	case ERehearsalStep::Available: Cue.Title = LOCTEXT("Replay", "Повторить репетицию"); Target = this; break;
 	case ERehearsalStep::Move: Cue.Title = LOCTEXT("Walk", "Подойди к метке"); Target = MoveMark; Marker = EStageCueMarkerType::Zone; break;
 	case ERehearsalStep::PickUp:
@@ -427,8 +573,13 @@ void AStageRehearsal::RefreshPrompt()
 	case ERehearsalStep::CloseCurtain: Cue.Title = LOCTEXT("Close", "Закрой занавес"); Target = Curtain->GetLever(); break;
 	case ERehearsalStep::Turn: Cue.Title = LOCTEXT("Rotate", "Поверни сцену"); Target = TurntableControl; break;
 	case ERehearsalStep::OpenCurtain: Cue.Title = LOCTEXT("Open", "Открой занавес"); Target = Curtain->GetLever(); break;
-	case ERehearsalStep::PerformerWalk: Cue.Title = LOCTEXT("ActorWalk", "Актёр идёт к двери"); break;
-	case ERehearsalStep::Sound: Cue.Title = LOCTEXT("Sound", "Подай звуковой сигнал"); Target = SoundControl; break;
+	case ERehearsalStep::PerformerWalk:
+		Cue.Title = LOCTEXT("Light", "Направь прожектор");
+		Cue.Kind = EStageCueKind::Lighting;
+		Cue.ActivateAtStepId = TEXT("RehearsalLighting");
+		Target = SpotlightControl;
+		break;
+	case ERehearsalStep::Sound: Cue.Title = LOCTEXT("Sound", "Подай стук"); Target = SoundControl; break;
 	case ERehearsalStep::Complete: Cue.Title = LOCTEXT("Complete", "Репетиция окончена"); Target = this; break;
 	default: return;
 	}
@@ -452,6 +603,7 @@ void AStageRehearsal::OnInputDeviceChanged(EStageInputDevice)
 void AStageRehearsal::EndPlay(const EEndPlayReason::Type Reason)
 {
 	GetWorldTimerManager().ClearTimer(InitializeTimer);
+	CloseBriefing(false);
 	if (InputDevice.IsValid()) InputDevice->OnInputDeviceChanged.RemoveAll(this);
 	if (IsValid(Room))
 	{
@@ -464,6 +616,11 @@ void AStageRehearsal::EndPlay(const EEndPlayReason::Type Reason)
 		Parcel->GetStaticMeshComponent()->OnComponentHit.RemoveDynamic(this, &ThisClass::OnParcelHit);
 	}
 	if (IsValid(SoundControl)) SoundControl->OnCueResult.RemoveDynamic(this, &ThisClass::OnSound);
+	if (IsValid(SpotlightControl))
+	{
+		SpotlightControl->OnStateChanged.RemoveDynamic(this, &ThisClass::OnSpotlight);
+		SpotlightControl->ReleaseCue(*this, false);
+	}
 	Super::EndPlay(Reason);
 }
 

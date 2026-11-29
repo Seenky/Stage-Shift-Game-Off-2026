@@ -21,6 +21,13 @@
 		}
 	],
 	"Plugins": [
+		{
+			"Name": "GameInputWindows",
+			"Enabled": true,
+			"PlatformAllowList": [
+				"Win64"
+			]
+		},
         {
             "Name": "ModelViewViewModel",
             "Enabled": true

@@ -26,15 +26,19 @@ void UStageSelectionWidget::SetStation(AStageSelectionStation* InStation)
 	Station = InStation;
 }
 
-void UStageSelectionWidget::ShowOption(const FStageSelectionOption& Option, bool bHasOtherOptions, bool bSliding)
+void UStageSelectionWidget::ShowOption(const FStageSelectionOption& Option, bool bHasOtherOptions, bool bSliding, bool bRequiresRehearsal)
 {
+	const bool bAvailable = Option.CanStart();
+	const bool bShowRehearsalRequirement = bAvailable && bRequiresRehearsal;
 	TitleText->SetText(Option.Title);
-	StatusText->SetVisibility(Option.CanStart() ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
+	StatusText->SetVisibility(bAvailable ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
 	StatusText->SetText(NSLOCTEXT("StageSelection", "Locked", "Закрыто"));
-	StartButton->SetIsEnabled(Option.CanStart() && !bSliding);
+	StartButton->SetIsEnabled(bAvailable && !bSliding && !bRequiresRehearsal);
 	PreviousButton->SetIsEnabled(bHasOtherOptions);
 	NextButton->SetIsEnabled(bHasOtherOptions);
-	ErrorText->SetVisibility(ESlateVisibility::Collapsed);
+	if (bShowRehearsalRequirement)
+		ErrorText->SetText(NSLOCTEXT("StageSelection", "RehearsalRequired", "Сначала пройди репетицию"));
+	ErrorText->SetVisibility(bShowRehearsalRequirement ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (bSliding) OnSelectionPreviewChanged();
 }
 

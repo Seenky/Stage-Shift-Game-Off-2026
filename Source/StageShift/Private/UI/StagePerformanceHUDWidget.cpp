@@ -15,6 +15,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Physics/PhysicsActor.h"
 #include "Stage/Core/StageManager.h"
+#include "Stage/Cues/StageCueWorldMarker.h"
 
 namespace
 {
@@ -41,7 +42,7 @@ void UpdateFeedback(UWidget& Widget, double Now, double Until)
 }
 }
 
-void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue)
+void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const FText* StatusOverride)
 {
 	if (LastNumber != Cue.Number)
 	{
@@ -97,17 +98,12 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue)
 		}
 		OnCueAppearanceChanged(Cue.bPreparation, bClosed);
 	}
-}
-
-void UStagePerformanceTagWidget::PresentUntimed(EStageCueKind Kind, const FText& Caption)
-{
-	FStagePerformanceCue Cue;
-	Cue.Kind = Kind;
-	Present(Cue);
-	if (!ActionPrompt) return;
-	ActionPrompt->SetText(Caption);
-	UWidget* Status = ActionStatus ? ActionStatus.Get() : ActionPrompt.Get();
-	Status->SetVisibility(Caption.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	if (StatusOverride && ActionPrompt)
+	{
+		ActionPrompt->SetText(*StatusOverride);
+		UWidget* Status = ActionStatus ? ActionStatus.Get() : ActionPrompt.Get();
+		Status->SetVisibility(ESlateVisibility::HitTestInvisible);
+	}
 }
 
 void UStagePerformanceTagWidget::NativeTick(const FGeometry& Geometry, float DeltaSeconds)
@@ -198,6 +194,41 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 	for (int32 Index = TaggedActors.Num(); Index < ActorLayer->GetChildrenCount(); ++Index)
 		ActorLayer->GetChildAt(Index)->SetVisibility(ESlateVisibility::Collapsed);
 	UpdatePickupCueOutline(PickupTargets);
+}
+
+void UStagePerformanceHUDWidget::RefreshRehearsal(const FStagePerformanceCue& Cue, const FStageCueView* View)
+{
+	SetVisibility(View ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	UpdatePickupCueOutline(Cue.PickupTargets);
+	if (!View) return;
+
+	if (!bRehearsalLayout)
+	{
+		bRehearsalLayout = true;
+		if (UWidget* ScorePanel = GetWidgetFromName(TEXT("ScorePanel"))) ScorePanel->SetVisibility(ESlateVisibility::Collapsed);
+		if (UPanelWidget* Panel = SceneText->GetParent())
+			if (auto* SceneSlot = Cast<UCanvasPanelSlot>(Panel->Slot)) SceneSlot->SetSize(FVector2D(335.0, 62.0));
+	}
+
+	SceneText->SetText(View->Title);
+	if (RehearsalDetails) RehearsalDetails->SetText(View->Details);
+	if (RehearsalHint) RehearsalHint->SetVisibility(View->Details.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	if (auto* Tag = GetTag(*CueTags, CueTagClass, 0))
+	{
+		const FText Done = NSLOCTEXT("StagePerformance", "RehearsalDone", "Готово");
+		Tag->Present(Cue, View->State == EStageCueState::Completed ? &Done : nullptr);
+		Tag->SetVisibility(ESlateVisibility::HitTestInvisible);
+	}
+
+	TaggedActors.Reset();
+	if (IsValid(Cue.Actor))
+		if (auto* Tag = GetTag(*ActorLayer, ActorTagClass, 0))
+		{
+			Tag->Present(Cue);
+			TaggedActors.Add(Cue.Actor);
+		}
+	if (TaggedActors.IsEmpty())
+		if (UWidget* Tag = ActorLayer->GetChildAt(0)) Tag->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UStagePerformanceHUDWidget::UpdatePickupCueOutline(TConstArrayView<AStagePhysicsActor*> Props)
@@ -296,7 +327,12 @@ void UStagePerformanceHUDWidget::PositionActorTags(const FGeometry& Geometry)
 		if (IsValid(Actor) && !Actor->IsHidden())
 		{
 			FVector Center, Extent;
-			if (const auto* Character = Cast<ACharacter>(Actor))
+			if (const auto* Marker = Cast<AStageCueWorldMarker>(Actor))
+			{
+				Center = Marker->GetIndicatorLocation();
+				Extent = FVector::ZeroVector;
+			}
+			else if (const auto* Character = Cast<ACharacter>(Actor))
 			{
 				const auto* Capsule = Character->GetCapsuleComponent();
 				Center = Capsule->GetComponentLocation();

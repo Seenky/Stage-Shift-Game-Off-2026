@@ -2,11 +2,13 @@
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Components/Button.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "UI/StageBriefingWidget.h"
 #include "UI/StageLevelTransitionSubsystem.h"
+#include "UI/StagePauseMenuSubsystem.h"
 
 bool AStageManager::QueueSceneBriefing(const FText& Text, FText& Error, const UStageDataAsset* Scenario)
 {
@@ -47,6 +49,7 @@ void AStageManager::RefreshSceneBriefing()
 	bSavedBriefingCursor = Player->bShowMouseCursor;
 	Player->bShowMouseCursor = true;
 	UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Player, Widget->GetContinueButton(), EMouseLockMode::DoNotLock, true);
+	if (auto* Menus = Player->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackBriefing(*Widget);
 }
 
 void AStageManager::CloseSceneBriefing()

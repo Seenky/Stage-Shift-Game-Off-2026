@@ -221,6 +221,17 @@ bool UStageCueComponent::ShowCueForActor(const FStageCueDefinition& Definition, 
 	return ShowCueInternal(Definition, nullptr, Target);
 }
 
+void UStageCueComponent::SetActorCueTarget(FName CueId, AActor& Actor, EStageCueMarkerType Type)
+{
+	if (auto* Cue = Cues.FindByPredicate([CueId](const auto& Entry) { return Entry.View.CueId == CueId; }))
+	{
+		Cue->ActorOverride = &Actor;
+		Cue->Definition.Targets = {FStageCueTarget{}};
+		Cue->Definition.Targets[0].Type = Type;
+		UpdatePresentation();
+	}
+}
+
 void UStageCueComponent::SetCueDetails(FName CueId, const FText& Details)
 {
 	if (auto* Cue = Cues.FindByPredicate([CueId](const auto& Entry) { return Entry.View.CueId == CueId; }))
@@ -619,21 +630,6 @@ void UStageCueComponent::UpdatePresentation()
 		return;
 	}
 	if (!WorldSignals.IsEmpty()) ClearWorldSignals();
-	if (WidgetClass)
-	{
-		for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-		{
-			APlayerController* PC = It->Get();
-			if (!PC || !PC->IsLocalController() || !PC->GetLocalPlayer()) continue;
-			if (Widgets.ContainsByPredicate([&](const TObjectPtr<UStageCueHUDWidget>& Widget) { return IsValid(Widget) && Widget->GetOwningPlayer() == PC; })) continue;
-			if (auto* Widget = CreateWidget<UStageCueHUDWidget>(PC, WidgetClass))
-			{
-				Widgets.Add(Widget);
-				Widget->SetSource(this);
-				Widget->AddToPlayerScreen(20);
-			}
-		}
-	}
 	TSet<FString> Desired;
 	TSet<AActor*> Highlighted;
 	struct FDesiredMarker
@@ -680,6 +676,7 @@ void UStageCueComponent::UpdatePresentation()
 		}
 		if (Marker) Marker->Configure(DesiredMarker.Actor, *DesiredMarker.Target, *DesiredMarker.View);
 	}
+	if (PerformanceHUDClass) UpdateRehearsalHUD();
 	OnCuesChanged.Broadcast();
 }
 
@@ -803,6 +800,47 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		if (!Next || Preparation.StepsUntilActivation < Next->StepsUntilActivation) Next = &Preparation;
 	if (Next) Tags.Add(Next->Tag);
 
+	EnsurePerformanceWidgets(&Stage);
+	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) Widget->Refresh(Stage, Tags, CastOrder);
+}
+
+void UStageCueComponent::UpdateRehearsalHUD()
+{
+	EnsurePerformanceWidgets(nullptr);
+	const TArray<int32> Visible = GetVisibleIndices();
+	const FStageCueView* View = nullptr;
+	FStagePerformanceCue Tag;
+	if (!Visible.IsEmpty())
+	{
+		const FStageCueRuntime& Cue = Cues[Visible[0]];
+		View = &Cue.View;
+		Tag.Kind = View->Kind;
+		Tag.Number = View->Number;
+		Tag.bPreparation = View->State == EStageCueState::Upcoming;
+		Tag.Phase = Tag.bPreparation ? EStageCueWindowPhase::Waiting : EStageCueWindowPhase::Open;
+		if (View->State == EStageCueState::Completed) Tag.Phase = EStageCueWindowPhase::Hidden;
+		else if (View->State == EStageCueState::Problem || View->bOverdue) Tag.Phase = EStageCueWindowPhase::Closed;
+		if (View->bHasDeadline)
+		{
+			Tag.StartsAt = Cue.Deadline - Cue.TimerDuration;
+			Tag.EndsAt = Cue.Deadline;
+			Tag.WindowStart = ElapsedFractionAt(Cue, Cue.SoundEarliestAt);
+			Tag.WindowEnd = ElapsedFractionAt(Cue, Cue.SoundLatestAt);
+		}
+		for (const auto& [Key, Marker] : Markers)
+			if (IsValid(Marker) && Marker->CueView.CueId == View->CueId)
+			{
+				Tag.Actor = Marker;
+				if (Marker->MarkerType == EStageCueMarkerType::Object)
+					if (auto* Prop = Cast<AStagePhysicsActor>(Cue.ActorOverride.Get())) Tag.PickupTargets.Add(Prop);
+				break;
+			}
+	}
+	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) Widget->RefreshRehearsal(Tag, View);
+}
+
+void UStageCueComponent::EnsurePerformanceWidgets(AStageManager* Stage)
+{
 	PerformanceWidgets.RemoveAll([](const TObjectPtr<UStagePerformanceHUDWidget>& Widget)
 	{
 		if (IsValid(Widget) && IsValid(Widget->GetOwningPlayer())) return false;
@@ -816,11 +854,10 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		if (PerformanceWidgets.ContainsByPredicate([&](const auto& Widget) { return Widget->GetOwningPlayer() == Player; })) continue;
 		if (auto* Widget = CreateWidget<UStagePerformanceHUDWidget>(Player, PerformanceHUDClass); Widget && Widget->AddToPlayerScreen(5))
 		{
-			Widget->SetSource(Stage);
+			if (Stage) Widget->SetSource(*Stage);
 			PerformanceWidgets.Add(Widget);
 		}
 	}
-	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) Widget->Refresh(Stage, Tags, CastOrder);
 }
 
 void UStageCueComponent::UpdateWorldSignals()
@@ -980,6 +1017,9 @@ void UStageCueComponent::ResetCues()
 	NextNumber = 1;
 	for (const auto& Pair : Markers) if (IsValid(Pair.Value)) Pair.Value->Destroy();
 	Markers.Reset();
+	if (!Manager.IsValid())
+		for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets)
+			if (IsValid(Widget)) Widget->RefreshRehearsal({}, nullptr);
 	OnCuesChanged.Broadcast();
 }
 
@@ -989,8 +1029,6 @@ void UStageCueComponent::EndPlay(const EEndPlayReason::Type Reason)
 	if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(RefreshTimer);
 	if (Manager.IsValid()) Manager->OnStageEvent.RemoveDynamic(this, &ThisClass::HandleStageEvent);
 	ResetCues();
-	for (UStageCueHUDWidget* Widget : Widgets) if (IsValid(Widget)) { Widget->SetSource(nullptr); Widget->RemoveFromParent(); }
-	Widgets.Reset();
 	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) if (IsValid(Widget)) Widget->RemoveFromParent();
 	PerformanceWidgets.Reset();
 	Super::EndPlay(Reason);

@@ -94,6 +94,7 @@ protected:
 	TObjectPtr<USoundBase> ConfirmSound;
 
 private:
+	bool RequiresRehearsal() const;
 	void RefreshSelectionWidget();
 	void ReleaseSelection(bool bRestoreView);
 

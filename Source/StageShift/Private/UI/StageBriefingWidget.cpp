@@ -19,6 +19,7 @@ void UStageBriefingPropWidget::SetProp(const FStageBriefingProp& Prop)
 void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FText& Text, TConstArrayView<FStageBriefingProp> Props)
 {
 	Manager = InManager;
+	RehearsalContinue.Unbind();
 	if (auto* RichText = Cast<URichTextBlock>(BriefingText))
 	{
 		RichText->SetText(Text);
@@ -34,6 +35,14 @@ void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FTex
 	}
 	ErrorText->SetVisibility(ESlateVisibility::Collapsed);
 	SetProps(Props);
+}
+
+void UStageBriefingWidget::SetRehearsalBriefing(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnContinue)
+{
+	SetSceneBriefing(nullptr, Text, Props);
+	RehearsalContinue = MoveTemp(OnContinue);
+	if (auto* Header = Cast<UTextBlock>(GetWidgetFromName(TEXT("Header"))))
+		Header->SetText(NSLOCTEXT("StageBriefing", "RehearsalHeader", "Перед репетицией"));
 }
 
 void UStageBriefingWidget::SetProps(TConstArrayView<FStageBriefingProp> Props)
@@ -76,6 +85,13 @@ void UStageBriefingWidget::NativeDestruct()
 
 void UStageBriefingWidget::HandleContinue()
 {
+	if (RehearsalContinue.IsBound())
+	{
+		FSimpleDelegate Continue = MoveTemp(RehearsalContinue);
+		if (ContinueSound) UGameplayStatics::PlaySound2D(this, ContinueSound);
+		Continue.Execute();
+		return;
+	}
 	if (auto* Stage = Manager.Get())
 	{
 		FText Error;

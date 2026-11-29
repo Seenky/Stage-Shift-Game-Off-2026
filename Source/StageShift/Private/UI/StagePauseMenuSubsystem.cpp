@@ -18,6 +18,7 @@
 #include "Slate/SGameLayerManager.h"
 #include "Stage/Core/StageManager.h"
 #include "UI/SettingsWidget.h"
+#include "UI/StageBriefingWidget.h"
 #include "UI/StageLevelTransitionSubsystem.h"
 #include "UI/StagePauseWidget.h"
 #include "Widgets/SViewport.h"
@@ -44,12 +45,19 @@ public:
 
 	bool HandleKeyDownEvent(FSlateApplication& Slate, const FKeyEvent& Event) override
 	{
-		const bool bStart = Event.GetKey() == EKeys::Gamepad_Special_Right;
-		if (!bStart && Event.GetKey() != EKeys::Escape) return false;
+		const FKey Key = Event.GetKey();
+		const bool bStart = Key == EKeys::Gamepad_Special_Right;
+		const bool bAccept = Key == EKeys::Gamepad_FaceButton_Bottom;
+		if (!bStart && !bAccept && Key != EKeys::Escape) return false;
 		const auto* Player = Owner.GetLocalPlayer();
 		const auto User = Slate.GetUser(Event);
-		if (!Player || !Player->ViewportClient || !User || Player->GetSlateUser() != User || !HasGameFocus(*User, *Player->ViewportClient))
+		if (!Player || !Player->ViewportClient || !User || Player->GetSlateUser() != User) return false;
+		if (bAccept)
+		{
+			Owner.KeepPanelFocus(Slate);
 			return false;
+		}
+		if (!HasGameFocus(*User, *Player->ViewportClient)) return false;
 		return Event.IsRepeat() ? Owner.PausePanel != nullptr : Owner.TogglePause(bStart);
 	}
 
@@ -76,6 +84,11 @@ void UStagePauseMenuSubsystem::Deinitialize()
 	InputProcessor.Reset();
 	RemovePanels();
 	Super::Deinitialize();
+}
+
+void UStagePauseMenuSubsystem::TrackBriefing(UStageBriefingWidget& Briefing)
+{
+	TrackedBriefing = &Briefing;
 }
 
 bool UStagePauseMenuSubsystem::TogglePause(bool bStartButton)
@@ -210,9 +223,12 @@ void UStagePauseMenuSubsystem::FocusPanel(UMenuPanelWidget& Panel, UWidget* Focu
 
 void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
 {
-	UMenuPanelWidget* Panel = SettingsPanel ? static_cast<UMenuPanelWidget*>(SettingsPanel.Get()) : PausePanel.Get();
 	const ULocalPlayer* Player = GetLocalPlayer();
-	if (!Panel || bTravelling || !Player || !Player->ViewportClient || !Slate.IsActive()) return;
+	if (bTravelling || !Player || !Player->ViewportClient || !Slate.IsActive()) return;
+	UMenuPanelWidget* MenuPanel = SettingsPanel ? static_cast<UMenuPanelWidget*>(SettingsPanel.Get()) : PausePanel.Get();
+	const auto* Briefing = TrackedBriefing.Get();
+	if (!MenuPanel && (!Briefing || !Briefing->IsInViewport() || Briefing->GetOwningPlayer() != Player->PlayerController.Get())) return;
+	const UUserWidget* Panel = MenuPanel ? static_cast<UUserWidget*>(MenuPanel) : Briefing;
 	const auto View = Player->ViewportClient->GetGameViewportWidget();
 	const auto User = Player->GetSlateUser();
 	if (!View || !User) return;
@@ -222,17 +238,20 @@ void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
 	const auto Current = User->GetFocusedWidget();
 	if (User->IsWidgetInFocusPath(Panel->GetCachedWidget()))
 	{
-		if (Current) PanelFocus = Current;
+		if (MenuPanel && Current) PanelFocus = Current;
 		return;
 	}
 	// A returning game viewport can steal focus from the active panel. Leave
 	// tool windows and popup widgets alone while they have their own focus.
 	if (Current && Current != GameWindow && !HasGameFocus(*User, *Player->ViewportClient)) return;
-	const auto Previous = PanelFocus.Pin();
+	const auto Previous = MenuPanel ? PanelFocus.Pin() : nullptr;
 	if (Previous && Previous->IsEnabled())
 		Slate.SetUserFocus(User->GetUserIndex(), Previous, EFocusCause::SetDirectly);
 	else
-		Panel->GetInitialFocus()->SetUserFocus(PausedPlayer.Get());
+	{
+		UWidget* InitialFocus = MenuPanel ? MenuPanel->GetInitialFocus() : Briefing->GetContinueButton();
+		InitialFocus->SetUserFocus(Player->PlayerController.Get());
+	}
 }
 
 void UStagePauseMenuSubsystem::RestartLevel()

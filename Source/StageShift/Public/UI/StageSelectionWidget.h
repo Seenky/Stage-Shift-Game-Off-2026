@@ -15,7 +15,7 @@ class STAGESHIFT_API UStageSelectionWidget : public UUserWidget
 
 public:
 	void SetStation(AStageSelectionStation* InStation);
-	void ShowOption(const FStageSelectionOption& Option, bool bHasOtherOptions, bool bSliding);
+	void ShowOption(const FStageSelectionOption& Option, bool bHasOtherOptions, bool bSliding, bool bRequiresRehearsal);
 	void FocusSelection();
 
 protected:

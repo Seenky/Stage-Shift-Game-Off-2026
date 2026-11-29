@@ -1,12 +1,15 @@
 # Карточки и отметки Stage Shift
 
-Логика находится в `UStageCueComponent` на существующем `AStageManager`.
-Оформление — в `/Game/DEV/UI/StageCues`:
+Карточками и отметками управляет `UStageCueComponent` на `AStageManager`
+в постановке и на `AStageRehearsal` в репетиционной.
+Постановки и репетиционная используют `W_StagePerformanceHUD` из
+`/Game/DEV/UI/StageSignals/Performance/Widgets`. `W_PerformanceCueTag`
+показывает тип задачи, её готовность и окно действия. `W_PerformanceActorNumber`
+ставит соответствующий номер у цели.
 
-- `W_StageCues`: расположение списка и слоя отметок.
-- `W_StageCueCard`: карточка, шрифты, отступы и цвета состояний.
-- `W_StageCueMarker`: номер и подпись у цели.
-- `BP_StageCueWorldMarker`: материалы и палитра подсветки предметов и зон.
+На репетиции тот же интерфейс показывает инструкцию к текущему упражнению
+и скрывает счёт постановки. `BP_StageCueWorldMarker` задаёт оформление отметок
+для предметов и напольных зон.
 
 Нативные виджеты обновляют данные через BindWidget. Деревья виджетов созданы
 в Widget Blueprint; создание разметки в C++ не используется. Подсветка реквизита

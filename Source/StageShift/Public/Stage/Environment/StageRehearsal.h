@@ -7,6 +7,7 @@
 #include "GameFramework/SaveGame.h"
 #include "Physics/PhysicsActor.h"
 #include "Stage/Environment/StageSoundControl.h"
+#include "Stage/Environment/StageSpotlightControl.h"
 #include "StageRehearsal.generated.h"
 
 class AStageCurtainRail;
@@ -14,9 +15,11 @@ class AStageMemberCharacter;
 class AStagePhysicsActor;
 class AStageTurntableControl;
 class ATriggerBox;
+class UAnimSequenceBase;
 class UInputAction;
 class UPrimitiveComponent;
 class UStageCueComponent;
+class UStageBriefingWidget;
 class UStageInputDeviceSubsystem;
 class UStageShiftCharacterPreset;
 class UStaticMeshComponent;
@@ -28,7 +31,6 @@ class UStageRehearsalProgress : public USaveGame
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(SaveGame) bool bInvitationSeen = false;
 	UPROPERTY(SaveGame) bool bCompleted = false;
 };
 
@@ -36,7 +38,7 @@ UENUM(BlueprintType)
 enum class ERehearsalStep : uint8
 {
 	Outside, Available, Move, PickUp, Place, Throw, CloseCurtain, Turn, OpenCurtain,
-	PerformerWalk, Sound, Outro, Complete
+	PerformerWalk, Sound, Outro, Complete, Lighting, LightingDone, SoundRetry, Briefing
 };
 
 UCLASS()
@@ -51,6 +53,7 @@ public:
 	virtual bool CanInteract_Implementation(const FInteractionContext& Context) const override;
 	virtual EInteractionResult OnInteraction_Implementation(const FInteractionContext& Context) override;
 	UFUNCTION(BlueprintPure, Category = "Rehearsal") ERehearsalStep GetStep() const { return Step; }
+	bool HasCompleted() const { return Progress && Progress->bCompleted; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -67,15 +70,18 @@ private:
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Props") TObjectPtr<AActor> Crate;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<AStageCurtainRail> Curtain;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<AStageTurntableControl> TurntableControl;
+	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<AStageSpotlightControl> SpotlightControl;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<AStageSoundControl> SoundControl;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TSubclassOf<AStageMemberCharacter> PerformerClass;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<UStageShiftCharacterPreset> PerformerAppearance;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<AActor> PerformerStart;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<AActor> PerformerMark;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") FName KnockSoundId = TEXT("Knock");
+	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Stage") TObjectPtr<UAnimSequenceBase> SignalGesture;
 	UPROPERTY(EditDefaultsOnly, Category = "Rehearsal|Input") TObjectPtr<UInputAction> InteractionAction;
 	UPROPERTY(Transient) TObjectPtr<UStageRehearsalProgress> Progress;
 	UPROPERTY(Transient) TObjectPtr<AStageMemberCharacter> Performer;
+	UPROPERTY(Transient) TObjectPtr<UStageBriefingWidget> Briefing;
 
 	UFUNCTION() void OnEnter(AActor* Zone, AActor* Actor);
 	UFUNCTION() void OnExit(AActor* Zone, AActor* Actor);
@@ -83,10 +89,14 @@ private:
 	UFUNCTION() void OnParcelHit(UPrimitiveComponent* Component, AActor* Other, UPrimitiveComponent* OtherComponent,
 	    FVector Impulse, const FHitResult& Hit);
 	UFUNCTION() void OnSound(const FStageSoundWindow& Window, EStageSoundResult Result);
+	UFUNCTION() void OnSpotlight(FName CueId, AActor* Target, EStageSpotlightState State);
 	bool IsConfigured() const;
 	void InitializePlayer();
 	void SaveProgress();
 	void StartPractice();
+	bool ShowBriefing();
+	void ContinueBriefing();
+	void CloseBriefing(bool bRestoreInput = true);
 	void ResetPractice();
 	void ResetParcel();
 	void ReleasePracticeInteraction() const;
@@ -95,6 +105,7 @@ private:
 	void OnInputDeviceChanged(EStageInputDevice Device);
 	void StartPerformer();
 	void WalkPerformer();
+	void StartSound();
 	void UpdateThrow();
 	bool IsHoldingParcel() const;
 	FText InteractionKey() const;
@@ -108,8 +119,12 @@ private:
 	FString SaveSlot;
 	ERehearsalStep Step = ERehearsalStep::Outside;
 	double ThrowAt = -1.0;
-	double FinishAt = 0.0;
+	double NextStepAt = 0.0;
 	bool bHitCrate = false;
 	bool bShowingThrowTarget = false;
 	bool bReady = false;
+	bool bSavedBriefingCursor = false;
+	bool bPlayerOnStage = false;
+	bool bPerformerInBeam = false;
+	bool bMissedLight = false;
 };

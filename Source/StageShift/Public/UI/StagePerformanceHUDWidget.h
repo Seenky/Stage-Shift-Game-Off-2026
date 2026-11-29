@@ -34,8 +34,7 @@ class STAGESHIFT_API UStagePerformanceTagWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void Present(const FStagePerformanceCue& Cue);
-	void PresentUntimed(EStageCueKind Kind, const FText& Caption);
+	void Present(const FStagePerformanceCue& Cue, const FText* StatusOverride = nullptr);
 
 protected:
 	virtual void NativeTick(const FGeometry& Geometry, float DeltaSeconds) override;
@@ -72,6 +71,7 @@ class STAGESHIFT_API UStagePerformanceHUDWidget : public UUserWidget
 public:
 	void SetSource(AStageManager& Stage);
 	void Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues, TConstArrayView<FName> CastOrder);
+	void RefreshRehearsal(const FStagePerformanceCue& Cue, const FStageCueView* View);
 
 protected:
 	virtual void NativeTick(const FGeometry& Geometry, float DeltaSeconds) override;
@@ -89,6 +89,8 @@ protected:
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UWidget> AudienceFeedback;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> AudienceText;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UImage> AudienceIcon;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> RehearsalHint;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> RehearsalDetails;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CueTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> ActorTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor PositiveColor = FLinearColor(0.63f, 0.9f, 0.61f);
@@ -115,4 +117,5 @@ private:
 	double LastScoreAt = -10.0;
 	double DeltaUntil = -1.0;
 	double AudienceUntil = -1.0;
+	bool bRehearsalLayout = false;
 };

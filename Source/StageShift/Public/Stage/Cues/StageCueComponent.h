@@ -10,7 +10,6 @@
 class AStageManager;
 class AStageCueWorldMarker;
 class UStageDataAsset;
-class UStageCueHUDWidget;
 class UStageCueSignalWidget;
 class UStagePerformanceHUDWidget;
 class UWidgetComponent;
@@ -35,7 +34,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Presentation|Signals") TMap<EStageCueKind, TObjectPtr<UTexture2D>> SignalIcons;
 	UPROPERTY(EditAnywhere, Category = "Presentation|Signals") TSoftClassPtr<UStageCueSignalWidget> SignalWidgetClass;
 	UPROPERTY(EditAnywhere, Category = "Presentation|Signals", meta = (ClampMin = "0.1", Units = "s")) float UntimedSignalDuration = 3.0f;
-	UPROPERTY(EditAnywhere, Category = "Presentation") TSubclassOf<UStageCueHUDWidget> WidgetClass;
 	UPROPERTY(EditAnywhere, Category = "Presentation") TSubclassOf<UStagePerformanceHUDWidget> PerformanceHUDClass;
 	UPROPERTY(EditAnywhere, Category = "Presentation") TSubclassOf<AStageCueWorldMarker> MarkerClass;
 	UPROPERTY(EditAnywhere, Category = "Presentation", meta = (ClampMin = "1", ClampMax = "5")) int32 MaxCards = 3;
@@ -43,6 +41,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Stage|Cues") bool ShowCue(const FStageCueDefinition& Definition);
 	bool ShowCueForActor(const FStageCueDefinition& Definition, AActor* Target);
+	void SetActorCueTarget(FName CueId, AActor& Actor, EStageCueMarkerType Type);
 	void SetCueDetails(FName CueId, const FText& Details);
 	bool ShowActionCue(const FStageCueDefinition& Definition, UStageMemberComponent& Performer);
 	void FinishActionCue(FName CueId, bool bSucceeded);
@@ -76,13 +75,14 @@ private:
 	void UpdatePresentation();
 	void UpdateWorldSignals();
 	void UpdatePerformanceHUD(AStageManager& Stage);
+	void UpdateRehearsalHUD();
+	void EnsurePerformanceWidgets(AStageManager* Stage);
 	void ClearWorldSignals();
 	TArray<int32> GetVisibleIndices(bool bSignalsOnly = false, bool bDeduplicateKinds = true) const;
 	AActor* ResolveTarget(const FStageCueTarget& Target, const FStageCueRuntime& Cue) const;
 	UFUNCTION() void HandleStageEvent(FStageEvent Event);
 	UPROPERTY(Transient) TObjectPtr<UStageDataAsset> DefinitionSource;
 	UPROPERTY(Transient) TArray<FStageCueRuntime> Cues;
-	UPROPERTY(Transient) TArray<TObjectPtr<UStageCueHUDWidget>> Widgets;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStagePerformanceHUDWidget>> PerformanceWidgets;
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<AStageCueWorldMarker>> Markers;
 	UPROPERTY(Transient) TMap<EStageCueKind, TObjectPtr<UWidgetComponent>> WorldSignals;

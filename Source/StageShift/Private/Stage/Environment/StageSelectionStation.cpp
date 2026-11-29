@@ -8,6 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Stage/Environment/StageRehearsal.h"
 #include "UI/StageLevelTransitionSubsystem.h"
 #include "UI/StageSelectionWidget.h"
 
@@ -137,17 +138,23 @@ EInteractionResult AStageSelectionStation::OnInteraction_Implementation(const FI
 	return EInteractionResult::Completed;
 }
 
+bool AStageSelectionStation::RequiresRehearsal() const
+{
+	const auto* Rehearsal = Cast<AStageRehearsal>(UGameplayStatics::GetActorOfClass(this, AStageRehearsal::StaticClass()));
+	return Rehearsal && !Rehearsal->HasCompleted();
+}
+
 void AStageSelectionStation::RefreshSelectionWidget()
 {
 	if (ActiveWidget)
 	{
-		ActiveWidget->ShowOption(Options[CurrentOptionIndex], Options.Num() > 1, SlideDirection != 0.f);
+		ActiveWidget->ShowOption(Options[CurrentOptionIndex], Options.Num() > 1, SlideDirection != 0.f, RequiresRehearsal());
 	}
 }
 
 bool AStageSelectionStation::TryStartStage()
 {
-	if (!ActiveWidget || bTravelRequested || SlideDirection != 0.f || !Options[CurrentOptionIndex].CanStart()) return false;
+	if (!ActiveWidget || bTravelRequested || SlideDirection != 0.f || !Options[CurrentOptionIndex].CanStart() || RequiresRehearsal()) return false;
 
 	const FSimpleDelegate OnFailure = FSimpleDelegate::CreateWeakLambda(this, [this] { bTravelRequested = false; });
 	if (!UStageLevelTransitionSubsystem::Travel(GetWorld(), Options[CurrentOptionIndex].Level, OnFailure)) return false;
