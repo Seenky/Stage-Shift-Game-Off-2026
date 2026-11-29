@@ -59,6 +59,11 @@ bool AStageManager::IsCurtainOpeningOverdue() const
 	return CurtainPhase == ECurtainPhase::Opening && NextOpeningPenaltyAt >= 0.0;
 }
 
+bool AStageManager::IsWaitingForCurtainToOpen() const
+{
+	return CurtainPhase == ECurtainPhase::Opening && RuntimeCurtain.IsValid() && !RuntimeCurtain->IsOpen();
+}
+
 bool AStageManager::CanMoveCurtain() const
 {
 	return ActiveProduction && (CurtainPhase == ECurtainPhase::Opening ||
@@ -84,7 +89,10 @@ void AStageManager::SetCurtainSignal(bool bVisible)
 {
 	if (!bVisible) PlayerCues->DismissCue(CurtainSignal);
 	else if (const auto* Curtain = RuntimeCurtain.Get())
-		PlayerCues->ShowActorSignal(CurtainSignal, EStageCueKind::Mechanism, Curtain->GetLever());
+		PlayerCues->ShowActorSignal(CurtainSignal, EStageCueKind::Mechanism, Curtain->GetLever(),
+		    NSLOCTEXT("StageCues", "Curtain", "Занавес"),
+		    CurtainPhase == ECurtainPhase::Opening ? NSLOCTEXT("StageCues", "OpenCurtainAction", "Открыть")
+		        : NSLOCTEXT("StageCues", "CloseCurtainAction", "Закрыть"));
 }
 
 void AStageManager::SetTurntableSignal(bool bVisible)
@@ -99,7 +107,8 @@ void AStageManager::SetTurntableSignal(bool bVisible)
 	for (TActorIterator<AStageTurntableControl> Control(GetWorld()); Control; ++Control)
 		if (Control->Turntable == Platform)
 		{
-			PlayerCues->ShowActorSignal(TurntableSignal, EStageCueKind::Mechanism, *Control);
+			PlayerCues->ShowActorSignal(TurntableSignal, EStageCueKind::Mechanism, *Control,
+			    NSLOCTEXT("StageCues", "TurnStage", "Поворот сцены"));
 			break;
 		}
 }

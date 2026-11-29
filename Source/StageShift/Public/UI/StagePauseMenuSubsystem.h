@@ -4,6 +4,7 @@
 #include "StagePauseMenuSubsystem.generated.h"
 
 class FStagePauseInput;
+class AStageManager;
 class FSlateApplication;
 class SWidget;
 class UMenuPanelWidget;
@@ -30,17 +31,21 @@ private:
 	void Resume();
 	void OpenSettings();
 	void CloseSettings();
+	void OpenScript();
+	void CloseScript();
 	void RestartLevel();
 	void LeaveLevel();
 	void Travel(const TSoftObjectPtr<UWorld>& Level);
 	void HandleTravelFailure();
 	void RemovePanels();
 	void OnWorldTearDown(UWorld* World);
-	void FocusPanel(UMenuPanelWidget& Panel, UWidget* Focus);
+	void FocusPanel(UWidget& Target);
 	void KeepPanelFocus(FSlateApplication& Slate);
 
 	UPROPERTY(Transient) TObjectPtr<UStagePauseWidget> PausePanel;
 	UPROPERTY(Transient) TObjectPtr<USettingsWidget> SettingsPanel;
+	UPROPERTY(Transient) TObjectPtr<UStageBriefingWidget> ScriptPanel;
+	TWeakObjectPtr<const AStageManager> PausedStage;
 	TWeakObjectPtr<UStageBriefingWidget> TrackedBriefing;
 	TSharedPtr<FStagePauseInput> InputProcessor;
 	TWeakPtr<SWidget> PreviousFocus;

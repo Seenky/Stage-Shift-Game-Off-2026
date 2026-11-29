@@ -106,6 +106,13 @@ bool AStageManager::StartProduction(UStageProductionDataAsset* Production, FText
 	return true;
 }
 
+const UStageDataAsset* AStageManager::GetCurrentScenario() const
+{
+	if (IsProductionActive() && ActiveProduction && ActiveProduction->Scenes.IsValidIndex(ProductionSceneIndex))
+		return ActiveProduction->Scenes[ProductionSceneIndex].Scenario;
+	return ActiveStage;
+}
+
 void AStageManager::AdvanceProduction()
 {
 	if (!ActiveProduction) return;

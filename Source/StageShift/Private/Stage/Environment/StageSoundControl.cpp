@@ -191,6 +191,12 @@ bool AStageSoundControl::HasSound(FName SoundId) const
 	});
 }
 
+FText AStageSoundControl::GetSoundDisplayName(FName SoundId) const
+{
+	const auto* Option = SoundOptions.FindByPredicate([SoundId](const FStageSoundOption& Entry) { return Entry.SoundId == SoundId; });
+	return Option ? Option->DisplayName : FText::GetEmpty();
+}
+
 FName AStageSoundControl::GetSelectedSoundId() const
 {
 	return SoundOptions.IsValidIndex(SelectedSoundIndex) ? SoundOptions[SelectedSoundIndex].SoundId : NAME_None;

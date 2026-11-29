@@ -16,6 +16,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/PackageName.h"
 #include "Slate/SGameLayerManager.h"
+#include "Stage/Core/Data/StageDataAsset.h"
 #include "Stage/Core/StageManager.h"
 #include "UI/SettingsWidget.h"
 #include "UI/StageBriefingWidget.h"
@@ -99,6 +100,8 @@ bool UStagePauseMenuSubsystem::TogglePause(bool bStartButton)
 	if (bTravelling || (Transition && Transition->IsTransitionInProgress())) return true;
 	if (SettingsPanel)
 		CloseSettings();
+	else if (ScriptPanel)
+		CloseScript();
 	else if (PausePanel)
 		Resume();
 	else
@@ -117,9 +120,9 @@ bool UStagePauseMenuSubsystem::OpenPause(APlayerController& Player)
 	UWorld* World = Player.GetWorld();
 	bHub = UWorld::RemovePIEPrefix(World->GetPackage()->GetName()) == HubPackage;
 	ExitLevel = TSoftObjectPtr<UWorld>(FSoftObjectPath(bHub ? MenuLevel : HubLevel));
+	const AStageManager* Stage = nullptr;
 	if (!bHub)
 	{
-		const AStageManager* Stage = nullptr;
 		for (TActorIterator<AStageManager> It(World); It; ++It)
 		{
 			if (!It->ConfiguredProduction && !It->ConfiguredStage) continue;
@@ -143,17 +146,21 @@ bool UStagePauseMenuSubsystem::OpenPause(APlayerController& Player)
 
 	PausedPlayer = &Player;
 	PausedWorld = World;
+	PausedStage = Stage;
 	bOwnsPause = !bWasPaused;
 	bPreviousCursor = Player.bShowMouseCursor;
 	bPreviousUIOnly = GetLocalPlayer()->ViewportClient->IgnoreInput();
 	if (const auto User = GetLocalPlayer()->GetSlateUser()) PreviousFocus = User->GetFocusedWidget();
 	PausePanel = Panel;
-	PausePanel->Configure(bHub);
+	const auto* Scenario = Stage ? Stage->GetCurrentScenario() : nullptr;
+	const auto* Briefing = TrackedBriefing.Get();
+	PausePanel->Configure(bHub, Scenario && !Scenario->SceneBriefing.IsEmpty() && (!Briefing || !Briefing->IsInViewport()));
 	PausePanel->OnCloseRequested.AddUObject(this, &ThisClass::Resume);
 	PausePanel->OnSettings.BindUObject(this, &ThisClass::OpenSettings);
+	PausePanel->OnScript.BindUObject(this, &ThisClass::OpenScript);
 	PausePanel->OnRestart.BindUObject(this, &ThisClass::RestartLevel);
 	PausePanel->OnLeave.BindUObject(this, &ThisClass::LeaveLevel);
-	FocusPanel(*PausePanel, PausePanel->GetInitialFocus());
+	FocusPanel(*PausePanel->GetInitialFocus());
 	return true;
 }
 
@@ -193,7 +200,7 @@ void UStagePauseMenuSubsystem::OpenSettings()
 	}
 	SettingsPanel->OnCloseRequested.AddUObject(this, &ThisClass::CloseSettings);
 	PausePanel->SetSettingsVisible(true);
-	FocusPanel(*SettingsPanel, SettingsPanel->GetInitialFocus());
+	FocusPanel(*SettingsPanel->GetInitialFocus());
 }
 
 void UStagePauseMenuSubsystem::CloseSettings()
@@ -203,15 +210,39 @@ void UStagePauseMenuSubsystem::CloseSettings()
 	SettingsPanel->RemoveFromParent();
 	SettingsPanel = nullptr;
 	PausePanel->SetSettingsVisible(false);
-	FocusPanel(*PausePanel, PausePanel->GetSettingsButton());
+	FocusPanel(*PausePanel->GetSettingsButton());
 }
 
-void UStagePauseMenuSubsystem::FocusPanel(UMenuPanelWidget& Panel, UWidget* Focus)
+void UStagePauseMenuSubsystem::OpenScript()
+{
+	const auto* Stage = PausedStage.Get();
+	const auto* Scenario = Stage ? Stage->GetCurrentScenario() : nullptr;
+	auto* Player = PausedPlayer.Get();
+	if (!PausePanel || ScriptPanel || SettingsPanel || bTravelling || !Player || !Scenario || Scenario->SceneBriefing.IsEmpty()) return;
+
+	auto* Panel = CreateWidget<UStageBriefingWidget>(Player, Stage->BriefingWidgetClass.LoadSynchronous());
+	if (!Panel) return;
+	Panel->SetScriptReference(Scenario->SceneBriefing, Scenario->BriefingProps, FSimpleDelegate::CreateUObject(this, &ThisClass::CloseScript));
+	if (!Panel->AddToPlayerScreen(101)) return;
+	ScriptPanel = Panel;
+	PausePanel->SetVisibility(ESlateVisibility::Collapsed);
+	FocusPanel(*ScriptPanel->GetContinueButton());
+}
+
+void UStagePauseMenuSubsystem::CloseScript()
+{
+	if (!ScriptPanel || !PausePanel) return;
+	ScriptPanel->RemoveFromParent();
+	ScriptPanel = nullptr;
+	PausePanel->SetVisibility(ESlateVisibility::Visible);
+	FocusPanel(*PausePanel->GetScriptButton());
+}
+
+void UStagePauseMenuSubsystem::FocusPanel(UWidget& Target)
 {
 	auto* Player = PausedPlayer.Get();
 	if (!Player) return;
-	UWidget* Target = Focus ? Focus : Panel.GetInitialFocus();
-	const auto FocusWidget = Target->TakeWidget();
+	const auto FocusWidget = Target.TakeWidget();
 	PanelFocus = FocusWidget;
 	FInputModeUIOnly Mode;
 	Mode.SetWidgetToFocus(FocusWidget);
@@ -228,7 +259,7 @@ void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
 	UMenuPanelWidget* MenuPanel = SettingsPanel ? static_cast<UMenuPanelWidget*>(SettingsPanel.Get()) : PausePanel.Get();
 	const auto* Briefing = TrackedBriefing.Get();
 	if (!MenuPanel && (!Briefing || !Briefing->IsInViewport() || Briefing->GetOwningPlayer() != Player->PlayerController.Get())) return;
-	const UUserWidget* Panel = MenuPanel ? static_cast<UUserWidget*>(MenuPanel) : Briefing;
+	const UUserWidget* Panel = ScriptPanel ? static_cast<UUserWidget*>(ScriptPanel.Get()) : MenuPanel ? static_cast<UUserWidget*>(MenuPanel) : Briefing;
 	const auto View = Player->ViewportClient->GetGameViewportWidget();
 	const auto User = Player->GetSlateUser();
 	if (!View || !User) return;
@@ -249,7 +280,7 @@ void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
 		Slate.SetUserFocus(User->GetUserIndex(), Previous, EFocusCause::SetDirectly);
 	else
 	{
-		UWidget* InitialFocus = MenuPanel ? MenuPanel->GetInitialFocus() : Briefing->GetContinueButton();
+		UWidget* InitialFocus = ScriptPanel ? ScriptPanel->GetContinueButton() : MenuPanel ? MenuPanel->GetInitialFocus() : Briefing->GetContinueButton();
 		InitialFocus->SetUserFocus(Player->PlayerController.Get());
 	}
 }
@@ -291,6 +322,11 @@ void UStagePauseMenuSubsystem::OnWorldTearDown(UWorld* World)
 
 void UStagePauseMenuSubsystem::RemovePanels()
 {
+	if (ScriptPanel)
+	{
+		ScriptPanel->RemoveFromParent();
+		ScriptPanel = nullptr;
+	}
 	if (SettingsPanel)
 	{
 		SettingsPanel->OnCloseRequested.RemoveAll(this);
@@ -301,6 +337,7 @@ void UStagePauseMenuSubsystem::RemovePanels()
 	{
 		PausePanel->OnCloseRequested.RemoveAll(this);
 		PausePanel->OnSettings.Unbind();
+		PausePanel->OnScript.Unbind();
 		PausePanel->OnRestart.Unbind();
 		PausePanel->OnLeave.Unbind();
 		PausePanel->RemoveFromParent();
@@ -310,5 +347,6 @@ void UStagePauseMenuSubsystem::RemovePanels()
 	PanelFocus.Reset();
 	PausedPlayer.Reset();
 	PausedWorld.Reset();
+	PausedStage.Reset();
 	bTravelling = false;
 }

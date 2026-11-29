@@ -47,7 +47,8 @@ void UStageSpotlightAction::OnStart_Implementation()
 	FStageCueDefinition Cue;
 	Cue.CueId = CueId;
 	Cue.Kind = EStageCueKind::Lighting;
-	Cue.Title = LOCTEXT("Title", "Направь прожектор");
+	Cue.Title = LOCTEXT("TargetCaption", "Прожектор");
+	Cue.TargetLabel = TargetName;
 	Cue.Details = FText::Format(LOCTEXT("Target", "Цель: {0}"), TargetName);
 	Cue.TimeLimit = TimeLimit;
 	FStageCueTarget& Marker = Cue.Targets.AddDefaulted_GetRef();

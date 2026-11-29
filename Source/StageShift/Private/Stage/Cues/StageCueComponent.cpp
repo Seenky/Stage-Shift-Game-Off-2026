@@ -18,6 +18,7 @@
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "Stage/Cues/StageCueWorldMarker.h"
 #include "Stage/Environment/StageSoundControl.h"
+#include "Stage/Environment/StageTurntableControl.h"
 #include "UI/StageCueWidget.h"
 #include "UI/StagePerformanceHUDWidget.h"
 #include "TimerManager.h"
@@ -27,6 +28,14 @@ namespace
 {
 constexpr double SignalSize = 72.0;
 constexpr double SignalGap = 8.0;
+
+TOptional<EStagePerformanceSymbol> GetMechanismSymbol(const AActor* Actor)
+{
+	if (const auto* Prop = Cast<AStagePhysicsActor>(Actor); Prop && Prop->IsCurtainLever())
+		return EStagePerformanceSymbol::CurtainSlider;
+	if (Cast<AStageTurntableControl>(Actor)) return EStagePerformanceSymbol::TurntableButton;
+	return {};
+}
 
 const UPickUpCommand* FindPickupInTree(const UStageMemberCommand* Command)
 {
@@ -412,12 +421,14 @@ void UStageCueComponent::ShowActorProblem(FName CueId, const FText& Title, const
 	}
 }
 
-void UStageCueComponent::ShowActorSignal(FName CueId, EStageCueKind Kind, AActor* Actor)
+void UStageCueComponent::ShowActorSignal(FName CueId, EStageCueKind Kind, AActor* Actor, const FText& Title, const FText& TargetLabel)
 {
 	if (!IsValid(Actor)) return;
 	FStageCueDefinition Definition;
 	Definition.CueId = CueId;
 	Definition.Kind = Kind;
+	Definition.Title = Title;
+	Definition.TargetLabel = TargetLabel;
 	Definition.Targets.AddDefaulted_GetRef().Type = EStageCueMarkerType::Event;
 	if (!ShowCue(Definition)) return;
 	if (auto* Cue = Cues.FindByPredicate([CueId](const auto& Entry) { return Entry.View.CueId == CueId; }))
@@ -767,6 +778,10 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		const bool bWaitingForSound = bShowPreparation && Kind == EStageCueKind::Sound && Phase == EStageCueWindowPhase::Waiting
 		    && Now < Cue.SoundEarliestAt && !Cue.bDisplayPaused && !Cue.bActionEnded;
 		FStagePerformanceCue Tag{Kind, Number > 0 ? Actor : nullptr, Number, Phase, StartsAt, EndsAt, WindowStart, WindowEnd, PausedProgress, bUpcoming || bWaitingForSound};
+		Tag.Caption = Cue.View.Title;
+		Tag.TargetLabel = Cue.Definition.TargetLabel;
+		if (Kind == EStageCueKind::Props) Tag.ItemIcon = Cue.Definition.Icon.Get();
+		if (Kind == EStageCueKind::Mechanism) Tag.SymbolOverride = GetMechanismSymbol(Actor);
 		if (Kind == EStageCueKind::Props && IsValid(Actor))
 		{
 			const auto* Member = Actor->FindComponentByClass<UStageMemberComponent>();
@@ -799,6 +814,18 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 	for (const FPreparationCue& Preparation : Preparations)
 		if (!Next || Preparation.StepsUntilActivation < Next->StepsUntilActivation) Next = &Preparation;
 	if (Next) Tags.Add(Next->Tag);
+	if (Stage.IsWaitingForCurtainToOpen())
+		if (const UStageDataAsset* Scenario = Stage.GetCurrentScenario(); Scenario && Scenario->bShowPreparationCues)
+			if (const auto* Cue = Scenario->PlayerCues.FindByPredicate([](const FStageCueDefinition& Definition) { return Definition.bPreviewBeforeCurtain; }))
+			{
+				FStagePerformanceCue& Preview = Tags.AddDefaulted_GetRef();
+				Preview.Kind = Cue->Kind;
+				Preview.Phase = EStageCueWindowPhase::Waiting;
+				Preview.bPreparation = true;
+				Preview.Caption = Cue->Title;
+				Preview.TargetLabel = Cue->TargetLabel;
+				if (Cue->Kind == EStageCueKind::Props) Preview.ItemIcon = Cue->Icon.Get();
+			}
 
 	EnsurePerformanceWidgets(&Stage);
 	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) Widget->Refresh(Stage, Tags, CastOrder);
@@ -815,6 +842,8 @@ void UStageCueComponent::UpdateRehearsalHUD()
 		const FStageCueRuntime& Cue = Cues[Visible[0]];
 		View = &Cue.View;
 		Tag.Kind = View->Kind;
+		if (Tag.Kind == EStageCueKind::Props) Tag.ItemIcon = Cue.Definition.Icon.Get();
+		if (Tag.Kind == EStageCueKind::Mechanism) Tag.SymbolOverride = GetMechanismSymbol(Cue.ActorOverride.Get());
 		Tag.Number = View->Number;
 		Tag.bPreparation = View->State == EStageCueState::Upcoming;
 		Tag.Phase = Tag.bPreparation ? EStageCueWindowPhase::Waiting : EStageCueWindowPhase::Open;

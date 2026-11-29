@@ -10,6 +10,7 @@
 #include "Components/TextBlock.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -28,8 +29,6 @@ const FName PhaseParameter(TEXT("Phase"));
 const FName PreparationParameter(TEXT("Preparation"));
 const FName InkParameter(TEXT("Ink"));
 
-enum class EPerformanceSymbol : uint8 { FilledStar = 5, EmptyStar, Applause, Murmur };
-
 void SetSymbol(UImage& Image, float Symbol)
 {
 	if (auto* Material = Image.GetDynamicMaterial()) Material->SetScalarParameterValue(SymbolParameter, Symbol);
@@ -44,6 +43,28 @@ void UpdateFeedback(UWidget& Widget, double Now, double Until)
 
 void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const FText* StatusOverride)
 {
+	const bool bCaptionChanged = !LastCaption.EqualTo(Cue.Caption);
+	if (bCaptionChanged)
+	{
+		LastCaption = Cue.Caption;
+		if (CueCaption)
+		{
+			const auto CaptionVisibility = LastCaption.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible;
+			CueCaption->SetText(LastCaption);
+			CueCaption->SetVisibility(CaptionVisibility);
+			if (CueCaptionFit) CueCaptionFit->SetVisibility(CaptionVisibility);
+		}
+	}
+	const bool bTargetChanged = !LastTargetLabel.EqualTo(Cue.TargetLabel);
+	if (bTargetChanged)
+	{
+		LastTargetLabel = Cue.TargetLabel;
+		if (CueTarget)
+		{
+			CueTarget->SetText(LastTargetLabel);
+			CueTarget->SetVisibility(LastTargetLabel.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+		}
+	}
 	if (LastNumber != Cue.Number)
 	{
 		LastNumber = Cue.Number;
@@ -51,10 +72,18 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const 
 		ActorNumber->SetVisibility(Cue.Number > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 		if (NumberBadge) NumberBadge->SetVisibility(ActorNumber->GetVisibility());
 	}
-	if (CueIcon && LastKind != Cue.Kind)
+	const int32 Symbol = Cue.SymbolOverride.IsSet() ? static_cast<int32>(*Cue.SymbolOverride) : static_cast<int32>(Cue.Kind);
+	if (CueIcon && LastSymbol != Symbol)
 	{
-		LastKind = Cue.Kind;
-		SetSymbol(*CueIcon, static_cast<float>(Cue.Kind));
+		LastSymbol = Symbol;
+		SetSymbol(*CueIcon, static_cast<float>(Symbol));
+	}
+	if (CueItemIcon && LastItemIcon.Get() != Cue.ItemIcon)
+	{
+		LastItemIcon = Cue.ItemIcon;
+		CueItemIcon->SetBrushFromTexture(Cue.ItemIcon);
+		CueItemIcon->SetVisibility(Cue.ItemIcon ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+		if (CueIcon) CueIcon->SetVisibility(Cue.ItemIcon ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
 	}
 	StartsAt = Cue.StartsAt;
 	EndsAt = Cue.EndsAt;
@@ -70,12 +99,13 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const 
 			Material->SetScalarParameterValue(PreparationParameter, Cue.bPreparation ? 1.f : 0.f);
 		}
 	}
-	if (LastPhase != Cue.Phase || bLastPreparation != Cue.bPreparation)
+	const bool bAppearanceChanged = LastPhase != Cue.Phase || bLastPreparation != Cue.bPreparation;
+	const bool bOpen = Cue.Phase == EStageCueWindowPhase::Open;
+	const bool bClosed = Cue.Phase == EStageCueWindowPhase::Closed;
+	if (bAppearanceChanged)
 	{
 		LastPhase = Cue.Phase;
 		bLastPreparation = Cue.bPreparation;
-		const bool bOpen = Cue.Phase == EStageCueWindowPhase::Open;
-		const bool bClosed = Cue.Phase == EStageCueWindowPhase::Closed;
 		const FLinearColor Ink = Cue.bPreparation ? PreparationColor : bClosed ? ClosedColor : OpenColor;
 		if (auto* Material = CueFaceFabric ? CueFaceFabric->GetDynamicMaterial() : nullptr)
 		{
@@ -86,23 +116,37 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const 
 		{
 			Material->SetVectorParameterValue(InkParameter, Ink);
 		}
-		if (ActionPrompt)
-		{
-			UWidget* Status = ActionStatus ? ActionStatus.Get() : ActionPrompt.Get();
-			Status->SetVisibility(Cue.bPreparation || bOpen || bClosed ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-			if (Cue.bPreparation) ActionPrompt->SetText(NSLOCTEXT("StagePerformance", "CuePrepare", "Подготовьтесь"));
-			else if (bOpen) ActionPrompt->SetText(NSLOCTEXT("StagePerformance", "CueNow", "Сейчас"));
-			else if (bClosed) ActionPrompt->SetText(NSLOCTEXT("StagePerformance", "CueLate", "Поздно"));
-			else ActionPrompt->SetText(FText::GetEmpty());
-			ActionPrompt->SetColorAndOpacity(Ink);
-		}
+		if (CueCaption) CueCaption->SetColorAndOpacity(Ink);
+		if (CueTarget) CueTarget->SetColorAndOpacity(Ink);
+		if (ActionPrompt) ActionPrompt->SetColorAndOpacity(Ink);
 		OnCueAppearanceChanged(Cue.bPreparation, bClosed);
 	}
-	if (StatusOverride && ActionPrompt)
+
+	const bool bOverrideChanged = LastStatusOverride.IsSet() != (StatusOverride != nullptr)
+	    || (StatusOverride && !LastStatusOverride->EqualTo(*StatusOverride));
+	if (ActionPrompt && (bAppearanceChanged || bCaptionChanged || bOverrideChanged || bTargetChanged))
 	{
-		ActionPrompt->SetText(*StatusOverride);
+		FText Prompt;
+		if (StatusOverride)
+		{
+			LastStatusOverride = *StatusOverride;
+			Prompt = *StatusOverride;
+		}
+		else
+		{
+			LastStatusOverride.Reset();
+			if (Cue.bPreparation)
+				Prompt = Cue.Caption.IsEmpty() ? NSLOCTEXT("StagePerformance", "CuePrepare", "Подготовьтесь")
+				    : NSLOCTEXT("StagePerformance", "CueSoon", "Скоро");
+			else if (bOpen) Prompt = NSLOCTEXT("StagePerformance", "CueNow", "Сейчас");
+			else if (bClosed) Prompt = NSLOCTEXT("StagePerformance", "CueLate", "Поздно");
+			if (!CueTarget && !Cue.TargetLabel.IsEmpty())
+				Prompt = Prompt.IsEmpty() ? Cue.TargetLabel
+				    : FText::Format(NSLOCTEXT("StagePerformance", "TargetAndStatus", "{0} · {1}"), Cue.TargetLabel, Prompt);
+		}
+		ActionPrompt->SetText(Prompt);
 		UWidget* Status = ActionStatus ? ActionStatus.Get() : ActionPrompt.Get();
-		Status->SetVisibility(ESlateVisibility::HitTestInvisible);
+		Status->SetVisibility(Prompt.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	}
 }
 
@@ -162,7 +206,7 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 		LastStars = Stars;
 		UImage* StarImages[] = {StarOne, StarTwo, StarThree};
 		for (int32 Index = 0; Index < UE_ARRAY_COUNT(StarImages); ++Index)
-			SetSymbol(*StarImages[Index], static_cast<float>(Index < Stars ? EPerformanceSymbol::FilledStar : EPerformanceSymbol::EmptyStar));
+			SetSymbol(*StarImages[Index], static_cast<float>(Index < Stars ? EStagePerformanceSymbol::FilledStar : EStagePerformanceSymbol::EmptyStar));
 	}
 
 	TaggedActors.Reset();
@@ -295,7 +339,7 @@ void UStagePerformanceHUDWidget::ShowAudienceReaction(bool bPositive)
 	AudienceText->SetText(bPositive ? NSLOCTEXT("StagePerformance", "AudienceApplause", "Аплодисменты")
 	    : NSLOCTEXT("StagePerformance", "AudienceMurmur", "Ропот"));
 	AudienceText->SetColorAndOpacity(bPositive ? PositiveColor : NegativeColor);
-	SetSymbol(*AudienceIcon, static_cast<float>(bPositive ? EPerformanceSymbol::Applause : EPerformanceSymbol::Murmur));
+	SetSymbol(*AudienceIcon, static_cast<float>(bPositive ? EStagePerformanceSymbol::Applause : EStagePerformanceSymbol::Murmur));
 	AudienceIcon->SetColorAndOpacity(bPositive ? PositiveColor : NegativeColor);
 }
 

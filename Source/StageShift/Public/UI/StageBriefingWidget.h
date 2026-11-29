@@ -33,6 +33,7 @@ class STAGESHIFT_API UStageBriefingWidget : public UUserWidget
 public:
 	void SetSceneBriefing(AStageManager* InManager, const FText& Text, TConstArrayView<FStageBriefingProp> Props = {});
 	void SetRehearsalBriefing(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnContinue);
+	void SetScriptReference(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnBack);
 	void SetProductionResult(AStageManager* InManager, const FText& Text, int32 Score, int32 Stars, int32 TotalStars);
 	TSubclassOf<UStageBriefingWidget> GetProductionResultClass() const { return ProductionResultClass; }
 	UButton* GetContinueButton() const { return ContinueButton; }
@@ -49,6 +50,7 @@ protected:
 
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextLayoutWidget> BriefingText;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UButton> ContinueButton;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> ContinueLabel;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> ErrorText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> PropInventory;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UPanelWidget> PropCards;
@@ -61,5 +63,5 @@ private:
 	void SetProps(TConstArrayView<FStageBriefingProp> Props);
 	UFUNCTION() void HandleContinue();
 	TWeakObjectPtr<AStageManager> Manager;
-	FSimpleDelegate RehearsalContinue;
+	FSimpleDelegate ContinueOverride;
 };
