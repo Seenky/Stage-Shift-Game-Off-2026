@@ -40,7 +40,8 @@ AStageShiftCharacter::AStageShiftCharacter(const FObjectInitializer& ObjectIniti
 	static ConstructorHelpers::FObjectFinder<UPhysicsAsset> BodyPhysics(TEXT("/Game/MODELS/Character/PA_Character_FullBody"));
 	DefaultAnimationClass = TSoftClassPtr<UStageShiftAnimInstance>(FSoftObjectPath(TEXT("/Game/ANIMATIONS/ABP_Character.ABP_Character_C")));
 	if (BodyMesh.Succeeded()) MeshComponent->SetSkeletalMeshAsset(BodyMesh.Object);
-	if (BodyPhysics.Succeeded()) MeshComponent->SetPhysicsAsset(BodyPhysics.Object);
+	// SetPhysicsAsset refreshes bones on the game thread, but Blueprint defaults can load asynchronously.
+	if (BodyPhysics.Succeeded()) MeshComponent->PhysicsAssetOverride = BodyPhysics.Object;
 
 	ConfigureMovementCollision();
 
