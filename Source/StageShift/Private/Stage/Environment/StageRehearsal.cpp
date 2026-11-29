@@ -192,7 +192,7 @@ bool AStageRehearsal::ShowBriefing()
 	bSavedBriefingCursor = Controller->bShowMouseCursor;
 	Controller->bShowMouseCursor = true;
 	UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Controller, Widget->GetContinueButton(), EMouseLockMode::DoNotLock, true);
-	if (auto* Menus = Controller->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackBriefing(*Widget);
+	if (auto* Menus = Controller->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackModal(*Widget, *Widget->GetContinueButton());
 	return true;
 }
 
@@ -208,8 +208,8 @@ void AStageRehearsal::CloseBriefing(bool bRestoreInput)
 	if (!Briefing) return;
 	if (auto* Controller = Briefing->GetOwningPlayer(); bRestoreInput && IsValid(Controller) && !Controller->IsActorBeingDestroyed())
 	{
-		UWidgetBlueprintLibrary::SetInputMode_GameOnly(Controller, true);
 		Controller->bShowMouseCursor = bSavedBriefingCursor;
+		UStagePauseMenuSubsystem::RestoreGameplayInput(*Controller);
 	}
 	Briefing->RemoveFromParent();
 	Briefing = nullptr;
@@ -231,7 +231,6 @@ void AStageRehearsal::ResetPractice()
 	ReleasePracticeInteraction();
 	SpotlightControl->ReleaseCue(*this, false);
 	bPlayerOnStage = false;
-	bPerformerInBeam = false;
 	bMissedLight = false;
 	SoundControl->CancelWindow();
 	if (IsValid(Performer)) Performer->Destroy();
@@ -305,17 +304,6 @@ void AStageRehearsal::Tick(float DeltaSeconds)
 		if (Curtain->IsOpen()) SetStep(ERehearsalStep::PerformerWalk);
 		break;
 	case ERehearsalStep::PerformerWalk: WalkPerformer(); break;
-	case ERehearsalStep::Lighting:
-		if (SpotlightControl->GetSpotlightState() == EStageSpotlightState::Aiming)
-		{
-			const bool bInBeam = SpotlightControl->IsTargetInBeam();
-			if (bPerformerInBeam != bInBeam)
-			{
-				bPerformerInBeam = bInBeam;
-				Cues->SetCueDetails(RehearsalCueId, PromptDetails());
-			}
-		}
-		break;
 	case ERehearsalStep::LightingDone:
 	case ERehearsalStep::SoundRetry:
 		if (GetWorld()->GetTimeSeconds() >= NextStepAt) StartSound();
@@ -422,7 +410,6 @@ void AStageRehearsal::OnSpotlight(FName CueId, AActor* Target, EStageSpotlightSt
 	if (Step != ERehearsalStep::Lighting || CueId != RehearsalCueId || Target != Performer) return;
 	if (State == EStageSpotlightState::Aiming || State == EStageSpotlightState::Ready)
 	{
-		bPerformerInBeam = false;
 		bMissedLight = State == EStageSpotlightState::Ready && !SpotlightControl->IsTargetInBeam();
 		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
 		return;
@@ -519,14 +506,14 @@ FText AStageRehearsal::PromptDetails() const
 		    ? LOCTEXT("AudienceSeesPlayer", "Ты на виду у зрителей. Вернись за кулисы к пульту.")
 		    : LOCTEXT("StayBackstageForLight", "Оставайся за кулисами. Если зрители тебя увидят, потеряешь очки. Подойди к пульту.");
 	case ERehearsalStep::Lighting:
-		if (bPerformerInBeam) return FText::Format(LOCTEXT("LightConfirm", "Луч на актёре. Нажми {0}, чтобы подтвердить."), InteractionKey());
 		if (bMissedLight) return FText::Format(LOCTEXT("LightMiss", "Луч прошёл мимо актёра. Нажми {0} и попробуй снова."), InteractionKey());
 		if (SpotlightControl->GetSpotlightState() == EStageSpotlightState::Aiming)
 			return InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
-			    ? LOCTEXT("AimStick", "Наведи луч на актёра правым стиком.") : LOCTEXT("AimMouse", "Наведи луч на актёра мышью.");
+			    ? LOCTEXT("AimStickHold", "Наведи луч правым стиком и удерживай его на актёре одну секунду.")
+			    : LOCTEXT("AimMouseHold", "Наведи луч мышью и удерживай его на актёре одну секунду.");
 		return FText::Format(InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
-		    ? LOCTEXT("LightStick", "Нажми {0} у пульта. Наведи луч правым стиком и нажми {0} ещё раз.")
-		    : LOCTEXT("LightMouse", "Нажми {0} у пульта. Наведи луч мышью и нажми {0} ещё раз."), InteractionKey());
+		    ? LOCTEXT("LightStickAutoConfirm", "Нажми {0} у пульта и наведи луч на актёра правым стиком.")
+		    : LOCTEXT("LightMouseAutoConfirm", "Нажми {0} у пульта и наведи луч на актёра мышью."), InteractionKey());
 	case ERehearsalStep::LightingDone: return LOCTEXT("LightDone", "Актёр в луче. Дождись сигнала к стуку.");
 	case ERehearsalStep::Sound: return FText::Format(LOCTEXT("Knock", "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."), InteractionKey());
 	case ERehearsalStep::SoundRetry: return LOCTEXT("SoundRetry", "Пропущен сигнал. Дождись следующей попытки.");

@@ -600,8 +600,7 @@ void UThrowAimComponent::HideThrowTape()
 void UThrowAimComponent::FreezeAim()
 {
 	if (!bAiming || bAimFrozen || bDraggingAim) return;
-	APlayerController* Controller = Character.IsValid() ? Cast<APlayerController>(Character->GetController()) : nullptr;
-	if (Controller && Controller->IsLocalController()) UpdateAim(*Controller, GetWorld()->GetDeltaSeconds());
+	// Keep the aim target from the last displayed frame.
 	bAimFrozen = true;
 	UpdateCatchPreview(nullptr);
 	// The release animation can still move the prop before it leaves the hand.

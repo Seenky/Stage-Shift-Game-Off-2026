@@ -4,6 +4,7 @@
 #include "StagePauseMenuSubsystem.generated.h"
 
 class FStagePauseInput;
+class APlayerController;
 class AStageManager;
 class FSlateApplication;
 class SWidget;
@@ -11,6 +12,7 @@ class UMenuPanelWidget;
 class USettingsWidget;
 class UStageBriefingWidget;
 class UStagePauseWidget;
+class UUserWidget;
 class UWidget;
 
 UCLASS()
@@ -21,7 +23,8 @@ class STAGESHIFT_API UStagePauseMenuSubsystem final : public ULocalPlayerSubsyst
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
-	void TrackBriefing(UStageBriefingWidget& Briefing);
+	static void RestoreGameplayInput(APlayerController& Player, bool bFlushInput = true);
+	void TrackModal(UUserWidget& Panel, UWidget& InitialFocus);
 
 private:
 	friend class FStagePauseInput;
@@ -46,7 +49,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USettingsWidget> SettingsPanel;
 	UPROPERTY(Transient) TObjectPtr<UStageBriefingWidget> ScriptPanel;
 	TWeakObjectPtr<const AStageManager> PausedStage;
-	TWeakObjectPtr<UStageBriefingWidget> TrackedBriefing;
+	TWeakObjectPtr<UUserWidget> TrackedModal;
+	TWeakObjectPtr<UWidget> TrackedModalFocus;
 	TSharedPtr<FStagePauseInput> InputProcessor;
 	TWeakPtr<SWidget> PreviousFocus;
 	TWeakPtr<SWidget> PanelFocus;

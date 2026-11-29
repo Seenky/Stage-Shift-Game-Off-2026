@@ -9,6 +9,7 @@
 #include "UI/MenuExitWidget.h"
 #include "UI/MenuPanelWidget.h"
 #include "UI/SettingsWidget.h"
+#include "UI/StagePauseMenuSubsystem.h"
 #include "Widgets/SViewport.h"
 
 void AMenuPlayerController::BeginPlay()
@@ -16,6 +17,7 @@ void AMenuPlayerController::BeginPlay()
 	Super::BeginPlay();
 	if (!IsLocalController()) return;
 
+	RestoreMenuInput();
 	for (TActorIterator<AButton3D> It(GetWorld()); It; ++It)
 	{
 		if (It->GetNavigationOrder() >= 0) Buttons.Add(*It);
@@ -67,6 +69,7 @@ void AMenuPlayerController::OpenOverlay(EMenuOverlay Panel, AButton3D* Origin)
 	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(Mode);
 	InitialFocus->SetUserFocus(this);
+	if (auto* Menus = GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackModal(*Widget, *InitialFocus);
 }
 
 void AMenuPlayerController::CloseOverlay()
@@ -78,7 +81,11 @@ void AMenuPlayerController::CloseOverlay()
 	ActiveOverlay = nullptr;
 	bEnableClickEvents = bSavedClickEvents;
 	bEnableMouseOverEvents = bSavedMouseOverEvents;
+	RestoreMenuInput();
+}
 
+void AMenuPlayerController::RestoreMenuInput()
+{
 	FInputModeGameAndUI Mode;
 	if (const auto* LocalPlayer = GetLocalPlayer(); LocalPlayer && LocalPlayer->ViewportClient)
 	{

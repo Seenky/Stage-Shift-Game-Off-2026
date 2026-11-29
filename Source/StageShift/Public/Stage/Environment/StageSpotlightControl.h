@@ -97,6 +97,7 @@ private:
 	float LightAlpha = 0.f;
 	float AimingIntensityAlpha = 0.f;
 	double KeepLightUntil = 0.0;
+	TOptional<double> TargetLitSince;
 	bool bAimCommittedForCue = false;
 	FVector2D AimOffset = FVector2D::ZeroVector;
 	TOptional<FVector2D> LastCursorPosition;

@@ -5,11 +5,13 @@
 #include "Camera/CameraActor.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/LocalPlayer.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Stage/Environment/StageRehearsal.h"
 #include "UI/StageLevelTransitionSubsystem.h"
+#include "UI/StagePauseMenuSubsystem.h"
 #include "UI/StageSelectionWidget.h"
 
 AStageSelectionStation::AStageSelectionStation()
@@ -134,6 +136,7 @@ EInteractionResult AStageSelectionStation::OnInteraction_Implementation(const FI
 	Player->bShowMouseCursor = true;
 	UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Player, ActiveWidget, EMouseLockMode::DoNotLock, true);
 	ActiveWidget->FocusSelection();
+	if (auto* Menus = Player->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackModal(*ActiveWidget, *ActiveWidget);
 	if (OpenSound) UGameplayStatics::PlaySound2D(this, OpenSound);
 	return EInteractionResult::Completed;
 }
@@ -186,7 +189,7 @@ void AStageSelectionStation::ReleaseSelection(bool bRestoreView)
 				Player->SetViewTargetWithBlend(Camera, CameraBlendTime, VTBlend_Cubic);
 			}
 			Player->bShowMouseCursor = bWasCursorVisible;
-			UWidgetBlueprintLibrary::SetInputMode_GameOnly(Player, true);
+			UStagePauseMenuSubsystem::RestoreGameplayInput(*Player);
 		}
 	}
 	ActiveWidget->RemoveFromParent();

@@ -72,6 +72,7 @@ EInteractionResult AStageSpotlightControl::OnInteraction_Implementation(const FI
 	{
 		AimOperator = Context.Interactor;
 		LastCursorPosition.Reset();
+		TargetLitSince.Reset();
 		SetState(EStageSpotlightState::Aiming);
 		if (auto* Interaction = Context.Interactor->FindComponentByClass<UInteractionComponent>())
 			ControlLever->PlayHandMotion(*Interaction, EInteractionHandMotion::Hold);
@@ -116,6 +117,7 @@ void AStageSpotlightControl::ApplyCueTarget(FName InCueId, AActor* InTarget)
 {
 	ReleaseAimOperator();
 	bAimCommittedForCue = false;
+	TargetLitSince.Reset();
 	Target = InTarget;
 	CueId = InCueId;
 	SetState(Target.IsValid() ? EStageSpotlightState::Ready : EStageSpotlightState::Idle);
@@ -150,6 +152,7 @@ void AStageSpotlightControl::Tick(float DeltaSeconds)
 		{
 			ReleaseAimOperator();
 			bAimCommittedForCue = false;
+			TargetLitSince.Reset();
 			SetState(Target.IsValid() ? EStageSpotlightState::Ready : EStageSpotlightState::Idle);
 			return;
 		}
@@ -174,26 +177,26 @@ void AStageSpotlightControl::Tick(float DeltaSeconds)
 		}
 		const FVector2D Stick(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), -PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY));
 		const FVector2D Input = MouseDelta * MouseDegreesPerUnit + Stick * StickDegreesPerSecond * DeltaSeconds;
-		if (Input.IsNearlyZero()) return;
-
-		// Screen up points away from the camera across the stage floor.
-		FVector ViewLocation;
-		FRotator ViewRotation;
-		PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
-		const FRotator CameraHeading(0.0, ViewRotation.Yaw, 0.0);
-		const FVector Right = CameraHeading.RotateVector(FVector::RightVector);
-		const FVector Away = CameraHeading.Vector();
-		const FVector WorldDirection = Spotlight->GetForwardVector() + (Right * Input.X + Away * Input.Y) * FMath::DegreesToRadians(1.0);
-		const FRotator RelativeAim = Spotlight->GetAttachParent()->GetComponentQuat().UnrotateVector(WorldDirection).Rotation();
-		AimOffset.X = FMath::FindDeltaAngleDegrees(BaseRotation.Yaw, RelativeAim.Yaw);
-		AimOffset.Y = FMath::FindDeltaAngleDegrees(BaseRotation.Pitch, RelativeAim.Pitch);
-		AimOffset.X = FMath::Clamp(AimOffset.X, FMath::Min(YawLimits.X, YawLimits.Y), FMath::Max(YawLimits.X, YawLimits.Y));
-		AimOffset.Y = FMath::Clamp(AimOffset.Y, FMath::Min(PitchLimits.X, PitchLimits.Y), FMath::Max(PitchLimits.X, PitchLimits.Y));
-		Spotlight->SetRelativeRotation(BaseRotation + FRotator(AimOffset.Y, AimOffset.X, 0));
-		const double TiltForward = FMath::Clamp(AimOffset.Y * 0.75, -32.0, 32.0);
-		const double TiltSide = FMath::Clamp(AimOffset.X * 0.5, -32.0, 32.0);
-		ControlLever->SetTilt(FRotator(TiltForward, 0.0, TiltSide).Quaternion());
-		return;
+		if (!Input.IsNearlyZero())
+		{
+			// Screen up points away from the camera across the stage floor.
+			FVector ViewLocation;
+			FRotator ViewRotation;
+			PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
+			const FRotator CameraHeading(0.0, ViewRotation.Yaw, 0.0);
+			const FVector Right = CameraHeading.RotateVector(FVector::RightVector);
+			const FVector Away = CameraHeading.Vector();
+			const FVector WorldDirection = Spotlight->GetForwardVector() + (Right * Input.X + Away * Input.Y) * FMath::DegreesToRadians(1.0);
+			const FRotator RelativeAim = Spotlight->GetAttachParent()->GetComponentQuat().UnrotateVector(WorldDirection).Rotation();
+			AimOffset.X = FMath::FindDeltaAngleDegrees(BaseRotation.Yaw, RelativeAim.Yaw);
+			AimOffset.Y = FMath::FindDeltaAngleDegrees(BaseRotation.Pitch, RelativeAim.Pitch);
+			AimOffset.X = FMath::Clamp(AimOffset.X, FMath::Min(YawLimits.X, YawLimits.Y), FMath::Max(YawLimits.X, YawLimits.Y));
+			AimOffset.Y = FMath::Clamp(AimOffset.Y, FMath::Min(PitchLimits.X, PitchLimits.Y), FMath::Max(PitchLimits.X, PitchLimits.Y));
+			Spotlight->SetRelativeRotation(BaseRotation + FRotator(AimOffset.Y, AimOffset.X, 0));
+			const double TiltForward = FMath::Clamp(AimOffset.Y * 0.75, -32.0, 32.0);
+			const double TiltSide = FMath::Clamp(AimOffset.X * 0.5, -32.0, 32.0);
+			ControlLever->SetTilt(FRotator(TiltForward, 0.0, TiltSide).Quaternion());
+		}
 	}
 	CheckTarget();
 }
@@ -233,10 +236,23 @@ bool AStageSpotlightControl::IsTargetInBeam() const
 
 void AStageSpotlightControl::CheckTarget()
 {
-	if (!bAimCommittedForCue || State == EStageSpotlightState::Idle || State == EStageSpotlightState::Aiming) return;
-	const bool bLit = Spotlight->Intensity > 0.f && IsTargetInBeam();
-	if (bLit) SetState(EStageSpotlightState::TargetLit);
-	else if (State == EStageSpotlightState::TargetLit) SetState(EStageSpotlightState::TargetLost);
+	const bool bAiming = State == EStageSpotlightState::Aiming;
+	if (State == EStageSpotlightState::Idle || (!bAiming && !bAimCommittedForCue)) return;
+	if (Spotlight->Intensity <= 0.f || !IsTargetInBeam())
+	{
+		TargetLitSince.Reset();
+		if (State == EStageSpotlightState::TargetLit) SetState(EStageSpotlightState::TargetLost);
+		return;
+	}
+	if (State == EStageSpotlightState::TargetLit) return;
+
+	constexpr double TargetHoldDuration = 1.0;
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (!TargetLitSince.IsSet()) TargetLitSince = Now;
+	if (Now - TargetLitSince.GetValue() < TargetHoldDuration) return;
+
+	if (bAiming) CommitAim();
+	else SetState(EStageSpotlightState::TargetLit);
 }
 
 void AStageSpotlightControl::SetState(EStageSpotlightState Value)

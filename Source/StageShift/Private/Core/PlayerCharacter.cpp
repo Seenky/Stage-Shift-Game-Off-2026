@@ -22,6 +22,7 @@
 #include "Stage/Environment/StageSelectionStation.h"
 #include "Stage/Environment/StageSoundControl.h"
 #include "UI/StageInteractionHintWidget.h"
+#include "UI/StagePauseMenuSubsystem.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -60,6 +61,7 @@ void APlayerCharacter::BeginPlay()
 
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()); PlayerController && PlayerController->IsLocalController())
 	{
+		UStagePauseMenuSubsystem::RestoreGameplayInput(*PlayerController, false);
 		// Keep the stereo orientation of the stage camera and measure distance from the worker.
 		PlayerController->SetAudioListenerAttenuationOverride(GetRootComponent(), FVector::ZeroVector);
 		if (!MappingContext) return;
