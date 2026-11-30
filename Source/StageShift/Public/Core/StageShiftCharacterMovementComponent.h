@@ -12,7 +12,7 @@ class STAGESHIFT_API UStageShiftCharacterMovementComponent : public UCharacterMo
 public:
 	virtual float GetMaxSpeed() const override;
 	virtual float GetMaxAcceleration() const override;
-	void SetStageTransitionMovement(bool bEnabled) { bStageTransitionMovement = bEnabled; }
+	void SetStageTransitionMovement(bool bEnabled, float SpeedScale = 1.f);
 
 protected:
 	virtual void InitializeComponent() override;
@@ -21,5 +21,6 @@ protected:
 private:
 	TWeakObjectPtr<class UPhysicsManipulationComponent> Manipulation;
 	bool bStageTransitionMovement = false;
+	float StageTransitionSpeedScale = 1.f;
 	bool SweepCharacterBody(const FVector& Delta, FHitResult& OutHit) const;
 };

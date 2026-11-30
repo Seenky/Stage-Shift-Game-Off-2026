@@ -7,4 +7,4 @@ The crowd chooses flowers when `2 * score > third star threshold`; below and exa
 - Game assets: `/Game/DEV/Stage/Finale` (explicitly cooked).
 - Editable poses: `Models/Characters/Base/Base.blend`, rig Action `CurtainCall_Bow`; see [animation rebuild](../Models/StageFinale/CurtainCallBow.md).
 - Editable props and import: [StageFinale source](../Models/StageFinale/README.md).
-- Dressing room anchors use the `StageDressingRoom` tag and face the stage. Matching `StageDressingDoor` actors animate on the same route. The actor swap occurs inside the masked room, not at the stage mark. Stage and side of the room remain driven by the existing scenario cast bindings.
+- Dressing room anchors use the `StageDressingRoom` tag and face the stage. Matching `StageDressingDoor` actors open the doors in the theatre side walls. The cast enters at a light jog and disappears inside the masked rooms on the return route. The existing scenario cast bindings determine the stage mark and side.

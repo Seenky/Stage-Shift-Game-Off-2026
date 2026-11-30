@@ -16,7 +16,13 @@ void UStageShiftCharacterMovementComponent::InitializeComponent()
 
 float UStageShiftCharacterMovementComponent::GetMaxSpeed() const
 {
-	return Super::GetMaxSpeed() * (Manipulation.IsValid() ? Manipulation->GetDragMovementScale() : 1.0f);
+	return Super::GetMaxSpeed() * StageTransitionSpeedScale * (Manipulation.IsValid() ? Manipulation->GetDragMovementScale() : 1.0f);
+}
+
+void UStageShiftCharacterMovementComponent::SetStageTransitionMovement(bool bEnabled, float SpeedScale)
+{
+	bStageTransitionMovement = bEnabled;
+	StageTransitionSpeedScale = bEnabled ? SpeedScale : 1.f;
 }
 
 float UStageShiftCharacterMovementComponent::GetMaxAcceleration() const

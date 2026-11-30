@@ -4,9 +4,11 @@ Handmade theatre miniatures: a six-panel plush tomato and a three-flower felt bo
 
 | Unreal mesh | Source FBX | Size (X × Y × Z) | Faces (triangles) |
 | --- | --- | --- | --- |
-| `/Game/DEV/Stage/Finale/SM_Finale_Tomato` | `Export/SM_Finale_Tomato.fbx` | 19.48 × 17.33 × 16.75 cm | 4,406 |
-| `/Game/DEV/Stage/Finale/SM_Finale_Bouquet` | `Export/SM_Finale_Bouquet.fbx` | 20.24 × 16.70 × 38.74 cm | 9,472 |
+| `/Game/DEV/Stage/Finale/SM_Finale_Tomato` | `Export/SM_Finale_Tomato.fbx` | 19.27 × 17.72 × 16.86 cm | 1,762 |
+| `/Game/DEV/Stage/Finale/SM_Finale_Bouquet` | `Export/SM_Finale_Bouquet.fbx` | 18.86 × 13.64 × 37.26 cm | 2,872 |
 
-Both use a centered origin and +Z at the stem / bouquet heads. The only UV set in the source FBX is the packed material UV; Unreal creates a lightmap UV on import. Collision is intentionally not generated. Materials use instances of `M_Surface` and the project's existing felt, paper and cord normal/ORM maps.
+Both use a centered origin and +Z at the stem or bouquet heads. Each mesh renders in one material section and uses a 512 × 512 atlas with Base Color, DirectX Normal and ORM. The exported FBX has one packed material UV channel. Unreal adds the lightmap UV channel on import. The curtain-call director handles projectile contacts.
 
-`StageFinaleProps.blend` is the editable source. Its two named collections keep each sewn panel, paper fold, tie, petal and leaf individually editable. The bouquet sits +30 cm on X only in the studio preview, after the FBX export. Recenter the bouquet before a manual export, or regenerate both FBXs from the deterministic construction script `make_finale_props.py`. The studio light/camera collection is never exported. Run `import_finale_props.py` through Unreal Editor Python to import or refresh the two meshes and their materials; it saves only Finale packages.
+`StageFinaleProps.blend` holds the editable components and a preview collection with the published atlas UVs. The bouquet is offset by 30 cm in the preview. The FBXs in `Export` are already centered. Keep the named material regions as separate FBX objects when updating the Painter projects. Combine them into one mesh during Unreal import.
+
+The editable Painter projects live under `Surfacing/Painter`. They use the Stage Shift felt, kraft and hemp stacks. Export the three maps to `Surfacing/Textures` with the Stage Shift Unreal ORM preset. The corresponding instances in Unreal are `MI_Finale_TomatoAtlas` and `MI_Finale_BouquetAtlas`.

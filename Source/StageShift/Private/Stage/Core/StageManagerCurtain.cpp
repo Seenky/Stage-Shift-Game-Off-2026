@@ -40,6 +40,8 @@ namespace
 	const FName DressingDoorTag(TEXT("StageDressingDoor"));
 	constexpr float MarkRadius = 55.f;
 	constexpr double CastEntranceInterval = 0.8;
+	constexpr double DressingEntranceInterval = 0.60;
+	constexpr float DressingEntranceSpeedScale = 1.4f;
 	constexpr double NameDelay = 0.32;
 	constexpr double NameDuration = 2.15;
 	constexpr double NameFade = 0.18;
@@ -317,13 +319,14 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 		{
 			if (const auto* AuthoredStart = PreplacedCastStarts.Find(RoleId)) Move.Destination = *AuthoredStart;
 		}
-		Move.StartAt = Now + (CastMoves.Num() - 1) * (bEntering ? CastEntranceInterval : .18);
 		if (AActor* Room = CastDressingRooms.FindRef(RoleId).Get())
 		{
 			Move.DressingRoom = Room;
 			Move.DressingDoor = FindDressingDoor(*GetWorld(), *Room);
 			CastMoveDeadline = Now + DressingTravelTimeout;
 		}
+		const double EntranceInterval = Move.DressingRoom.IsValid() ? DressingEntranceInterval : CastEntranceInterval;
+		Move.StartAt = Now + (CastMoves.Num() - 1) * (bEntering ? EntranceInterval : .18);
 		if (bEntering)
 			if (const FParkedCast* Parked = ParkedDressingCast.Find(RoleId))
 			{
@@ -347,7 +350,10 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 		if (!Character) continue;
 		// Match the navigation agent's capsule while walking through the scenery.
 		if (auto* Movement = Cast<UStageShiftCharacterMovementComponent>(Character->GetCharacterMovement()))
-			Movement->SetStageTransitionMovement(true);
+		{
+			const float SpeedScale = bEntering && Move.DressingRoom.IsValid() ? DressingEntranceSpeedScale : 1.f;
+			Movement->SetStageTransitionMovement(true, SpeedScale);
+		}
 		auto* Capsule = Character->GetCapsuleComponent();
 		for (const FCastMove& Other : CastMoves)
 		{
