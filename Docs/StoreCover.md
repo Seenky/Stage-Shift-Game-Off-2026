@@ -31,3 +31,7 @@ The cast, scenery, lights, camera and logo are separate Outliner items under **S
 
 - The stagehand has a held one-eye wink and a slight lifted mouth corner on the cover animation only.
 - The cottage flat keeps a 13.5-degree lean toward the stage. Its cover-only width and the left wing placement leave a 28 cm gap between their world bounds. The stagehand hand targets follow the flat. Lizaveta turns toward the audience with her whole body, with a local head lift and no counter-twist.
+
+## Poster composition B
+
+This is the alternate store-cover composition: Lizaveta is about 24% bigger in the camera without scaling her mesh or altering the jump pose. The flat keeps its lean, but shows less of the painted face. The cover stage instance is about 75 cm tall to reduce the apron without crowding the feet. Only cover-level blocking and its grip pose change; the original cover is retained in the previous revision.
