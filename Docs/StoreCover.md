@@ -41,3 +41,5 @@ The finish pass keeps composition B and the original jump pose. A relocated, sof
 ### Backstage floor and right wing
 
 The cover uses its own oak floor mesh, with staggered end joints, slightly varied beveled edges, four oak finishes, and a solid backing under the seams. The quieter worn finish runs by the stagehand and scenery brace. The right wing has secondary folds above and below its existing braided tieback; the sewn edge and rope geometry are unchanged. A raking light reveals the relief without opening up the shadowed backdrop. Both updated props have editable Blender collections and matching FBX exports.
+
+The current tieback uses slimmer, muted flax. The taut wraps and crossed hitch are modeled, and the two free tails are settled separately under gravity against the curtain surface and baked into the Blender mesh. The still does not run a rope simulation in Unreal. The finish is assigned only on the cover-specific detailed wing; curtain folds, sewn piping and stitch meshes remain unchanged.
