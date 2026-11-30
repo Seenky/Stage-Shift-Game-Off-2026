@@ -6,7 +6,7 @@ Open **`Content/Cinematics/StoreCover/L_StageShift_StoreCover`**. This is a stan
 2. In Movie Render Queue, add that sequence with `L_StageShift_StoreCover` as its map and apply `MRQ_StoreCover_1260x1000`.
 3. The preset outputs one PNG frame to `Saved/StageShiftReview/StoreCover/Render`. The camera and both export sizes use the same **63:50** ratio. Export at 630×500 for the smaller listing asset without a crop.
 
-The cast, scenery, lights, camera and logo are separate Outliner items under **Store Cover**. To render without the title, hide the actor **Logo | existing Stage Shift wordmark** in game. The two `AS_StoreCover_*` poses belong exclusively to this level. Do not change the shared character presets or trailer logo material when adjusting this artwork.
+The cast, scenery, lights, camera and logo are separate Outliner items under **Store Cover**. To render without the title, hide the actors in the **Store Cover/Title** folder in game. The two `AS_StoreCover_*` poses belong exclusively to this level. Do not change the shared character presets or shared menu-title materials when adjusting this artwork.
 
 ## Cover-only scenery
 
@@ -18,9 +18,13 @@ The cast, scenery, lights, camera and logo are separate Outliner items under **S
 ## Painted scenery and open side wings
 
 - `Models/StoreCover/Textures/Cover_ScenicPaint_BaseColor.png` is the 1536 × 1024 colour artwork linked by the Blender source and assigned to `MI_Cover_ScenicPaint` in Unreal. It is a generated diffuse-only painting: flat full-bleed matte gouache on aged kraft, ochre villa with a rust-red roof and arched windows on the leading edge, faded blue-gray sky, olive cypresses and undergrowth. No studio lighting, typography, characters or objects are baked in. The geometry supplies all corrugation, depth and shading.
-- The right wing is a floor-length gathered panel with two loaded turns of three-ply hemp, a snug diagonal hitch, and two short braided ends. The braid, its UVs, gathered velvet, edge welts and lock stitches are separate pieces in the Blender collection. The left wing is a darker, nearly flat length of velvet behind the wordmark. Both use `M_Cover_WingVelvet` with project cloth maps and independent wine tints. There is deliberately no top valance.
+- The right wing is a floor-length gathered panel with one continuous three-ply hemp cord with two loaded wraps, turnarounds, a crossed hitch, and two unequal braided ends. The braid, its UVs, gathered velvet, edge welts and lock stitches are separate pieces in the Blender collection. The left wing is a darker, nearly flat length of velvet behind the wordmark. Both use `M_Cover_WingVelvet` with project cloth maps and independent wine tints. There is deliberately no top valance.
+## Physical logo
+
+- The cover reuses the menu's three-dimensional sewn wordmark, mount cords, masks and spool on the left wing. The sign is in world space, with a dedicated warm light and contact shadows; it is not attached to the camera.
+
 ## Offline Path Tracing
 
 - Use `MRQ_StoreCover_PathTracing` for the full 1890 × 1500 still. It is separate from the deferred review preset. Run the editor in D3D12/SM6 with ray tracing, Path Tracing and the GPU skin cache enabled for this render session. The game project's default rendering configuration is unchanged.
 - The Path Tracing pass accumulates spatial samples with an eight-bounce limit and denoising. The camera looks slightly downward, with focus on the stagehand. The cover-only pose has individually solved left and right ground contacts, and bakes the existing shoulder, elbow and wrist corrective bones. The cover variant `SK_Cover_Outfit_001` removes the lopsided torso pull from the sleeve after the armpit transition. The Blender weights and FBX are in `Models/StoreCover/Characters`. It uses the shared skeleton and the original material slots, without changing the shared outfit, player preset or gameplay animations.
-- The standing stagehand keeps both toes on one plane with the lower hand clear of the bent leg. Lizaveta uses a staged moment from the existing backwards-fall animation and a baked surprise expression, kept inside the cover assets.
+- The standing stagehand keeps both toes on one plane with the lower hand clear of the bent leg. Lizaveta uses a staged moment from the existing forward-fall animation and a baked surprise expression, kept inside the cover assets.
