@@ -241,7 +241,7 @@ void AStageCurtainCall::QueueWave(double Age)
 		Item.Release = Age + ThrowGestureLead + I * .13 + SequenceRandom.FRandRange(0.f, .08f);
 		Item.Duration = SequenceRandom.FRandRange(.82f, 1.23f);
 		Item.Height = SequenceRandom.FRandRange(125.f, bFlowers ? 196.f : 165.f);
-		Item.Scale = SequenceRandom.FRandRange(.89f, 1.13f) * (bFlowers ? 1.68 : 1.25);
+		Item.Scale = SequenceRandom.FRandRange(.89f, 1.13f) * (bFlowers ? 3.36 : 1.25);
 		Item.Rotation = FRotator(SequenceRandom.FRandRange(-28.f, 27.f), SequenceRandom.FRandRange(0.f, 360.f), 0.f);
 		Item.Spin = FRotator(SequenceRandom.FRandRange(-320.f, 320.f), SequenceRandom.FRandRange(115.f, 250.f), SequenceRandom.FRandRange(-170.f, 170.f));
 		// Prefer varied columns, including outboard cast visible beside the result card.
