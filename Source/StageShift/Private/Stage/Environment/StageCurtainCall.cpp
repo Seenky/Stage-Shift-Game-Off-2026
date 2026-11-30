@@ -1,6 +1,7 @@
 #include "Stage/Environment/StageCurtainCall.h"
 
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimMontage.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -8,6 +9,7 @@
 #include "Components/RectLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/Physics/DollPhysicsComponent.h"
+#include "Components/Physics/PhysicalMontageComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Core/StageShiftCharacter.h"
 #include "Engine/StaticMesh.h"
@@ -92,6 +94,8 @@ bool AStageCurtainCall::Start(AStageCurtainRail& Rail, AStageAudience& Audience,
 	AddTickPrerequisiteActor(&Audience);
 	OriginalView = Controller->GetViewTarget();
 	SequenceRandom.Initialize(bFlowers ? 41845 : 93213);
+	HitRandom.Initialize(FMath::Rand());
+	FallMontage = LoadObject<UAnimMontage>(nullptr, TEXT("/Game/ANIMATIONS/Actions/Montage/AM_FallBackward.AM_FallBackward"));
 	ShowResults = MoveTemp(OnResultReady);
 	const auto* Stagehand = Cast<AStageShiftCharacter>(Controller->GetPawn());
 	const int32 Count = Roles.Num() + (Stagehand != nullptr);
@@ -237,7 +241,7 @@ void AStageCurtainCall::QueueWave(double Age)
 		Item.Release = Age + ThrowGestureLead + I * .13 + SequenceRandom.FRandRange(0.f, .08f);
 		Item.Duration = SequenceRandom.FRandRange(.82f, 1.23f);
 		Item.Height = SequenceRandom.FRandRange(125.f, bFlowers ? 196.f : 165.f);
-		Item.Scale = SequenceRandom.FRandRange(.79f, 1.17f);
+		Item.Scale = SequenceRandom.FRandRange(.89f, 1.13f) * (bFlowers ? 1.68 : 1.25);
 		Item.Rotation = FRotator(SequenceRandom.FRandRange(-28.f, 27.f), SequenceRandom.FRandRange(0.f, 360.f), 0.f);
 		Item.Spin = FRotator(SequenceRandom.FRandRange(-320.f, 320.f), SequenceRandom.FRandRange(115.f, 250.f), SequenceRandom.FRandRange(-170.f, 170.f));
 		// Prefer varied columns, including outboard cast visible beside the result card.
@@ -245,12 +249,75 @@ void AStageCurtainCall::QueueWave(double Age)
 		Item.Target = Performers[LandingIndex].Mark + TowardAudience * SequenceRandom.FRandRange(47.f, 111.f)
 		    + Right * SequenceRandom.FRandRange(-36.f, 35.f);
 		Item.Target.Z = LineCenter.Z;
-		Item.Target = FindFloor(Item.Target) + FVector(0, 0, bFlowers ? 11. : 7.);
+		Item.Target = FindFloor(Item.Target) + FVector(0, 0, (bFlowers ? 10. : 7.) * Item.Scale);
+		if ((I == 0 || (I == 2 && !bFlowers)) && !Performers[LandingIndex].bFallen)
+			Item.AimIndex = LandingIndex;
 		Item.Fall = TowardAudience * SequenceRandom.FRandRange(-33.f, -15.f) + Right * SequenceRandom.FRandRange(-18.f, 18.f);
 		Audience->QueueCurtainCallThrow(Seat, Item.Target, StartedAt + Item.Release - ThrowGestureLead);
 	}
 	if (ThrownCount == 0) Audience->ReactToCurtainCall(bFlowers);
 	NextWave = Age + SequenceRandom.FRandRange(1.28f, 1.70f);
+}
+
+bool AStageCurtainCall::ResolveImpact(FThrow& Item, const FVector& Position, double Age)
+{
+	const FVector Start = Item.PreviousPosition;
+	const FVector Delta = Position - Start;
+	if (Delta.IsNearlyZero()) return false;
+	FPerformer* HitPerformer = nullptr;
+	FVector HitPoint = Position;
+	double FirstAlong = TNumericLimits<double>::Max();
+	for (FPerformer& Performer : Performers)
+	{
+		auto* Actor = Performer.Actor.Get();
+		if (!Actor || Actor->IsHidden() || !Performer.bBowing || Performer.bFallen) continue;
+		const auto* Mesh = Actor->GetMesh();
+		FVector OnFlight, OnBody;
+		FMath::SegmentDistToSegmentSafe(Start, Position, Mesh->GetBoneLocation(TEXT("pelvis")),
+		    Mesh->GetBoneLocation(TEXT("head")), OnFlight, OnBody);
+		const double Radius = 22. + (bFlowers ? 11. : 8.) * Item.Scale;
+		const double Along = FVector::DotProduct(OnFlight - Start, Delta);
+		if (Along >= FirstAlong || FVector::DistSquared(OnFlight, OnBody) > FMath::Square(Radius)) continue;
+		FirstAlong = Along;
+		HitPoint = OnFlight;
+		HitPerformer = &Performer;
+	}
+	if (!HitPerformer) return false;
+
+	++ContactCount;
+	Item.Origin = HitPoint;
+	Item.Target = HitPoint + TowardAudience * 72. + Right * SequenceRandom.FRandRange(-24., 24.);
+	Item.Target.Z = Frame.Z;
+	Item.Target = FindFloor(Item.Target) + FVector(0., 0., (bFlowers ? 10. : 7.) * Item.Scale);
+	Item.Release = Age;
+	Item.Duration = .40;
+	Item.Height = 12.;
+	Item.bRebounding = true;
+
+	// Leave most of the ensemble standing and never count the cosmetic knockdown toward score.
+	if (Age >= BowStart + .65 && Age >= NextFallAt && FallenCount < 2 && HitRandom.FRand() < (bFlowers ? .18f : .32f))
+	{
+		auto* Actor = HitPerformer->Actor.Get();
+		if (auto* Physics = Actor->FindComponentByClass<UPhysicalMontageComponent>())
+		{
+			Actor->SetActorEnableCollision(true);
+			Actor->GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			if (Physics->StayDown(FallMontage.Get(), -TowardAudience + Right * .27))
+			{
+				HitPerformer->bFallen = true;
+				NextFallAt = Age + 3.2;
+				++FallenCount;
+				UE_LOG(LogTemp, Display, TEXT("CurtainCall: cosmetic fall after contact %d, falls=%d"), ContactCount, FallenCount);
+			}
+			else
+			{
+				Actor->SetActorEnableCollision(false);
+				Actor->GetMesh()->PlayAnimation(Bow, false);
+				Actor->GetMesh()->SetPosition(Bow->GetPlayLength(), false);
+			}
+		}
+	}
+	return true;
 }
 
 void AStageCurtainCall::UpdateThrows(double Age)
@@ -263,6 +330,21 @@ void AStageCurtainCall::UpdateThrows(double Age)
 		{
 			if (const auto* Audience = Spectators.Get()) Item.Origin = Audience->GetCurtainCallHand(Item.Viewer);
 			else Item.Origin = Frame + TowardAudience * 305. + FVector(0, 0, 58.);
+			Item.PreviousPosition = Item.Origin;
+			if (Performers.IsValidIndex(Item.AimIndex))
+			{
+				const FPerformer& Performer = Performers[Item.AimIndex];
+				if (const auto* Actor = Performer.Actor.Get(); Actor && !Performer.bFallen)
+				{
+					constexpr double ContactFraction = .78;
+					const FVector Aim = Actor->GetMesh()->GetBoneLocation(TEXT("spine_02"));
+					Item.Target = Item.Origin + (Aim - Item.Origin) / ContactFraction;
+					Item.Target.Z = Frame.Z;
+					Item.Target = FindFloor(Item.Target) + FVector(0., 0., (bFlowers ? 10. : 7.) * Item.Scale);
+					const double LinearZ = FMath::Lerp(Item.Origin.Z, Item.Target.Z, ContactFraction);
+					Item.Height = FMath::Max(30., (Aim.Z - LinearZ) / (4. * ContactFraction * (1. - ContactFraction)));
+				}
+			}
 			Item.bReleased = true;
 			++ThrownCount;
 		}
@@ -278,6 +360,9 @@ void AStageCurtainCall::UpdateThrows(double Age)
 		const double T = FMath::Clamp(Elapsed / Item.Duration, 0., 1.);
 		double Scale = Item.Scale;
 		FVector Position = FMath::Lerp(Item.Origin, Item.Target, T) + FVector(0, 0, 4. * Item.Height * T * (1. - T));
+		if (!Item.bRebounding && GroundAge <= 0.0 && ResolveImpact(Item, Position, Age))
+			Position = Item.Origin;
+		Item.PreviousPosition = Position;
 		FRotator Rotation = Item.Rotation + Item.Spin * T;
 		FVector Shape = FVector::OneVector;
 		if (GroundAge > 0.0)
