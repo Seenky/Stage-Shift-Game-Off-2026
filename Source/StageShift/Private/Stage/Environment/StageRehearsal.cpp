@@ -1,8 +1,6 @@
 #include "Stage/Environment/StageRehearsal.h"
 
 #include "Animation/AnimInstance.h"
-#include "Blueprint/WidgetBlueprintLibrary.h"
-#include "Components/Button.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/Customization/StageShiftCharacterPreset.h"
 #include "Components/Interaction/InteractionComponent.h"
@@ -21,14 +19,11 @@
 #include "Physics/PhysicsManipulationComponent.h"
 #include "Stage/Cues/StageCueComponent.h"
 #include "Stage/Cues/StageCueWorldMarker.h"
-#include "Stage/Core/Data/StageDataAsset.h"
 #include "Stage/Environment/StageCurtainRail.h"
 #include "Stage/Environment/StageTurntable.h"
 #include "Stage/Environment/StageTurntableControl.h"
 #include "TimerManager.h"
-#include "UI/StageBriefingWidget.h"
 #include "UI/StageInputDeviceSubsystem.h"
-#include "UI/StagePauseMenuSubsystem.h"
 #include "UI/StagePerformanceHUDWidget.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -137,7 +132,6 @@ void AStageRehearsal::OnEnter(AActor*, AActor* Actor)
 void AStageRehearsal::OnExit(AActor*, AActor* Actor)
 {
 	if (Player.Get() != Actor) return;
-	CloseBriefing();
 	ResetPractice();
 	SetStep(ERehearsalStep::Outside);
 	if (InputDevice.IsValid()) InputDevice->OnInputDeviceChanged.RemoveAll(this);
@@ -167,52 +161,7 @@ EInteractionResult AStageRehearsal::OnInteraction_Implementation(const FInteract
 void AStageRehearsal::StartPractice()
 {
 	ResetPractice();
-	SetStep(ShowBriefing() ? ERehearsalStep::Briefing : ERehearsalStep::Move);
-}
-
-bool AStageRehearsal::ShowBriefing()
-{
-	auto* Controller = Player.IsValid() ? Cast<APlayerController>(Player->GetController()) : nullptr;
-	if (!Controller || !Controller->GetLocalPlayer()) return false;
-
-	static const TSoftClassPtr<UStageBriefingWidget> BriefingClass(FSoftObjectPath(TEXT("/Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C")));
-	auto* Widget = CreateWidget<UStageBriefingWidget>(Controller, BriefingClass.LoadSynchronous());
-	if (!ensure(Widget)) return false;
-
-	const FStageBriefingProp Props[] = {{LOCTEXT("BriefingParcel", "Свёрток"), ParcelIcon.LoadSynchronous()}};
-	Widget->SetRehearsalBriefing(LOCTEXT("BriefingScript",
-	    "Перед постановкой прочитай сценарий. Он подсказывает, какой реквизит нужен и когда подать свет или звук.\n\n"
-	    "Найди <Props>подсвеченный свёрток</>, донеси его до метки и брось в ящик. Закрой занавес, поверни сцену и снова открой его.\n\n"
-	    "Оставайся за кулисами. Если зрители увидят тебя, потеряешь очки. Когда актёр дойдёт до двери, "
-	    "<Light>направь на него прожектор</>. Актёр поднимет руку. Это сигнал <Sound>подать стук</>."),
-	    MakeArrayView(Props), FSimpleDelegate::CreateUObject(this, &ThisClass::ContinueBriefing));
-	if (!Widget->AddToPlayerScreen(30)) return false;
-
-	Briefing = Widget;
-	bSavedBriefingCursor = Controller->bShowMouseCursor;
-	Controller->bShowMouseCursor = true;
-	UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Controller, Widget->GetContinueButton(), EMouseLockMode::DoNotLock, true);
-	if (auto* Menus = Controller->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackModal(*Widget, *Widget->GetContinueButton());
-	return true;
-}
-
-void AStageRehearsal::ContinueBriefing()
-{
-	if (Step != ERehearsalStep::Briefing || !Player.IsValid()) return;
-	CloseBriefing();
 	SetStep(ERehearsalStep::Move);
-}
-
-void AStageRehearsal::CloseBriefing(bool bRestoreInput)
-{
-	if (!Briefing) return;
-	if (auto* Controller = Briefing->GetOwningPlayer(); bRestoreInput && IsValid(Controller) && !Controller->IsActorBeingDestroyed())
-	{
-		Controller->bShowMouseCursor = bSavedBriefingCursor;
-		UStagePauseMenuSubsystem::RestoreGameplayInput(*Controller);
-	}
-	Briefing->RemoveFromParent();
-	Briefing = nullptr;
 }
 
 void AStageRehearsal::ReleasePracticeInteraction() const
@@ -594,7 +543,6 @@ void AStageRehearsal::OnInputDeviceChanged(EStageInputDevice)
 void AStageRehearsal::EndPlay(const EEndPlayReason::Type Reason)
 {
 	GetWorldTimerManager().ClearTimer(InitializeTimer);
-	CloseBriefing(false);
 	if (InputDevice.IsValid()) InputDevice->OnInputDeviceChanged.RemoveAll(this);
 	if (IsValid(Room))
 	{

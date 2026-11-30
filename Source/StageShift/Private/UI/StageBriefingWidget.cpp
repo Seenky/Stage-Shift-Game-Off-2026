@@ -37,14 +37,6 @@ void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FTex
 	SetProps(Props);
 }
 
-void UStageBriefingWidget::SetRehearsalBriefing(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnContinue)
-{
-	SetSceneBriefing(nullptr, Text, Props);
-	ContinueOverride = MoveTemp(OnContinue);
-	if (auto* Header = Cast<UTextBlock>(GetWidgetFromName(TEXT("Header"))))
-		Header->SetText(NSLOCTEXT("StageBriefing", "RehearsalHeader", "Перед репетицией"));
-}
-
 void UStageBriefingWidget::SetScriptReference(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnBack)
 {
 	SetSceneBriefing(nullptr, Text, Props);

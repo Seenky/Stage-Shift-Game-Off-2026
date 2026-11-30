@@ -32,7 +32,6 @@ class STAGESHIFT_API UStageBriefingWidget : public UUserWidget
 
 public:
 	void SetSceneBriefing(AStageManager* InManager, const FText& Text, TConstArrayView<FStageBriefingProp> Props = {});
-	void SetRehearsalBriefing(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnContinue);
 	void SetScriptReference(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnBack);
 	void SetProductionResult(AStageManager* InManager, const FText& Text, int32 Score, int32 Stars, int32 TotalStars, const FText& Highlights = FText::GetEmpty());
 	TSubclassOf<UStageBriefingWidget> GetProductionResultClass() const { return ProductionResultClass; }

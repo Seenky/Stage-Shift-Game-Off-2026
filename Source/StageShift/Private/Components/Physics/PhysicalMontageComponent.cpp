@@ -29,6 +29,7 @@ namespace
 	const FName RagdollProfile(TEXT("Ragdoll"));
 	constexpr float RecoveryRetryInterval = 0.2f;
 	constexpr double RecoveryPropBypassDelay = 3.5;
+	constexpr double PlayerDiveRecoveryTimeout = 2.5;
 	constexpr float ShortcutRecoveryDelay = 0.24f;
 	constexpr float ShortcutRecoveryPlayRate = 1.65f;
 
@@ -355,6 +356,12 @@ bool UPhysicalMontageComponent::PreparePhysics(const FPhysicalMontageSettings& S
 	ActiveSettings = Settings;
 	bHasRecoveryTarget = false;
 	RecoveryBlockedSince = -1.0;
+	PreDiveFloorProbe.Reset();
+	if (ActionName == DiveMontageName && Character->IsPlayerControlled() && Character->GetCharacterMovement()->IsMovingOnGround())
+	{
+		const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+		PreDiveFloorProbe = Capsule->GetComponentLocation() - FVector::UpVector * Capsule->GetScaledCapsuleHalfHeight();
+	}
 	bQuickRecovery = false;
 	bAwaitingFallImpact = FallImpactSound && ActionName != DiveMontageName;
 	ActiveInput = Input;
@@ -525,7 +532,8 @@ void UPhysicalMontageComponent::RestorePhysics()
 	if (bCurrentLocationClear)
 		for (AStagePhysicsActor* Prop : BypassedProps) Prop->IgnoreCharacterUntilClear(*Character);
 	const float FloorHeight = bCurrentLocationClear ? RecoveryLocation.Z - Capsule->GetScaledCapsuleHalfHeight() : 0.0f;
-	const bool bOnFloor = bCurrentLocationClear && PelvisLocation.Z - FloorHeight <= Capsule->GetScaledCapsuleHalfHeight();
+	bool bOnFloor = bCurrentLocationClear && PelvisLocation.Z - FloorHeight <= Capsule->GetScaledCapsuleHalfHeight();
+	const bool bDiveTimedOut = PreDiveFloorProbe.IsSet() && Now - RecoveryBlockedSince >= PlayerDiveRecoveryTimeout;
 	bHasRecoveryTarget = false;
 	if (!bCurrentLocationClear)
 	{
@@ -550,6 +558,21 @@ void UPhysicalMontageComponent::RestorePhysics()
 			}
 		}
 	}
+	// If the ragdoll cannot slide clear, stand at a freshly validated floor location.
+	// Do not teleport to a point on the other side of a wall from the radial search.
+	if (!bOnFloor && bDiveTimedOut)
+	{
+		if (bHasRecoveryTarget)
+		{
+			RecoveryLocation = RecoveryTarget;
+			bOnFloor = true;
+		}
+		else
+		{
+			bOnFloor = FindRecoveryLocation(*Capsule, *Movement, RecoveryClearance, PreDiveFloorProbe.GetValue(), RecoveryLocation);
+		}
+		if (bOnFloor) bHasRecoveryTarget = false;
+	}
 	if (!bOnFloor)
 	{
 		GetWorld()->GetTimerManager().SetTimer(RecoveryTimerHandle, this, &ThisClass::RestorePhysics, RecoveryRetryInterval, false);
@@ -567,7 +590,9 @@ void UPhysicalMontageComponent::RestorePhysics()
 	}
 
 	const FPhysicsRecoverySelection Selection = RecoverySelector.IsBound() ? RecoverySelector.Execute(Mesh) : FPhysicsRecoverySelection();
-	UAnimMontage* SelectedRecovery = Selection.Montage ? Selection.Montage : RecoveryMontage.Get();
+	// A blocked get-up can re-enter simulation. After the deadline, avoid another
+	// montage retry once a valid standing location is found.
+	UAnimMontage* SelectedRecovery = bDiveTimedOut ? nullptr : (Selection.Montage ? Selection.Montage : RecoveryMontage.Get());
 	FRotator RecoveryRotation = Capsule->GetComponentRotation();
 	if (SelectedRecovery)
 	{

@@ -19,7 +19,6 @@ class UAnimSequenceBase;
 class UInputAction;
 class UPrimitiveComponent;
 class UStageCueComponent;
-class UStageBriefingWidget;
 class UStageInputDeviceSubsystem;
 class UStageShiftCharacterPreset;
 class UStaticMeshComponent;
@@ -38,7 +37,7 @@ UENUM(BlueprintType)
 enum class ERehearsalStep : uint8
 {
 	Outside, Available, Move, PickUp, Place, Throw, CloseCurtain, Turn, OpenCurtain,
-	PerformerWalk, Sound, Outro, Complete, Lighting, LightingDone, SoundRetry, Briefing
+	PerformerWalk, Sound, Outro, Complete, Lighting, LightingDone, SoundRetry
 };
 
 UCLASS()
@@ -81,7 +80,6 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Rehearsal|Input") TObjectPtr<UInputAction> InteractionAction;
 	UPROPERTY(Transient) TObjectPtr<UStageRehearsalProgress> Progress;
 	UPROPERTY(Transient) TObjectPtr<AStageMemberCharacter> Performer;
-	UPROPERTY(Transient) TObjectPtr<UStageBriefingWidget> Briefing;
 
 	UFUNCTION() void OnEnter(AActor* Zone, AActor* Actor);
 	UFUNCTION() void OnExit(AActor* Zone, AActor* Actor);
@@ -94,9 +92,6 @@ private:
 	void InitializePlayer();
 	void SaveProgress();
 	void StartPractice();
-	bool ShowBriefing();
-	void ContinueBriefing();
-	void CloseBriefing(bool bRestoreInput = true);
 	void ResetPractice();
 	void ResetParcel();
 	void ReleasePracticeInteraction() const;
@@ -123,7 +118,6 @@ private:
 	bool bHitCrate = false;
 	bool bShowingThrowTarget = false;
 	bool bReady = false;
-	bool bSavedBriefingCursor = false;
 	bool bPlayerOnStage = false;
 	bool bMissedLight = false;
 };

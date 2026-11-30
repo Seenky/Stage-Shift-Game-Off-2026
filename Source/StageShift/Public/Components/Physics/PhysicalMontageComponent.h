@@ -200,6 +200,7 @@ private:
 	FTransform MeshRelativeTransform;
 	FVector MontageLaunchVelocity = FVector::ZeroVector;
 	FVector RecoveryTarget = FVector::ZeroVector;
+	TOptional<FVector> PreDiveFloorProbe;
 	bool bHasRecoveryTarget = false;
 	FName ActiveMontageName;
 	FCollisionResponseContainer CurrentCollisionResponses;

@@ -509,6 +509,9 @@ FHitResult UInteractionComponent::ResolveInteractionCandidate(FGameplayTag Actio
 		double Score;
 	};
 
+	// Keep a still-reachable target until another is clearly better aligned.
+	constexpr double FocusSwitchMargin = 0.025;
+	const AActor* PreviousTarget = CandidateHit.GetActor();
 	TArray<FCandidate> Candidates;
 	TSet<UPrimitiveComponent*> Visited;
 	for (const FOverlapResult& Overlap : Overlaps)
@@ -563,15 +566,22 @@ FHitResult UInteractionComponent::ResolveInteractionCandidate(FGameplayTag Actio
 		    GetWorld(), TraceEnd, FMath::Max(CapsuleHalfHeight, CapsuleRadius), CapsuleRadius, FQuat::Identity, Candidates.IsEmpty() ? FColor::Red : FColor::Green, false, 0.0f);
 	}
 
+	const FCandidate* Best = nullptr;
 	for (const FCandidate& Candidate : Candidates)
 	{
+		if (Best && (Candidate.Score > Best->Score + FocusSwitchMargin || !PreviousTarget)) break;
+
+		AActor* Target = Candidate.Hit.GetActor();
+		if (Best && Target != PreviousTarget) continue;
 		FInteractionContext Context;
 		Context.ActionTag = ActionTag;
 		Context.Interactor = GetOwner();
 		Context.Hit = Candidate.Hit;
-		if (IInteractionInterface::Execute_CanInteract(Candidate.Hit.GetActor(), Context)) return Candidate.Hit;
+		if (!IsValid(Target) || !IInteractionInterface::Execute_CanInteract(Target, Context)) continue;
+		if (Target == PreviousTarget) return Candidate.Hit;
+		Best = &Candidate;
 	}
-	return FHitResult();
+	return Best ? Best->Hit : FHitResult();
 }
 
 bool UInteractionComponent::EndInteraction()
