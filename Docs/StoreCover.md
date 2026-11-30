@@ -47,3 +47,9 @@ The current tieback uses slimmer, muted flax. The taut wraps and crossed hitch a
 The physical sign keeps the original lettering, sewn trim, masks and mount cords. The cover uses the original lighter wine tint and a substantially larger sign, placed closer to the camera than the foreground performer. Its lower edge overlaps only the cap silhouette; every letter and the face remain visible. The existing menu sign and cover camera are unchanged.
 
 The cover-specific stagehand pose rests the left elbow on the flat with a relaxed wrist, and places the right hand by the waist. Both upper-arm and forearm lengths and local bone scales are preserved. Sleeve corrective bones are evaluated for the new bend. The wide Fresnel beam and global exposure stay fixed; the title sidelight and scenic rim are reduced, with more separation at the actress.
+
+## Backstage detail pass
+
+The reference dressing is isolated to the cover. It includes a cross-braced oak flight crate with a pinned red star flag, a fly pulley and its canvas counterweight, airborne cue sheets, a held paper scroll, a printed Act II clipboard, curtain bullion and tassel, gaffer tape, and riveted repairs. Edit the modeled accents in `Models/StoreCover/ReferenceFinish/Cover_ReferenceFinish.blend`. The matching FBX files are next to the blend. The optional Blender generators run in the order `make_props.py`, `make_dressing.py`, `make_finish_trims.py`; the last reads the existing detailed curtain to fit the hem. To preserve handwritten edits, re-export the selected collection from the blend rather than rerunning the generators.
+
+Amber bounce and reduced cover-only floor roughness create real Path Tracing reflections. The tiny dust meshes are seeded and static for the held storefront image, not a gameplay VFX system. The camera, held poses, wordmark, and shared gameplay materials are unchanged.
