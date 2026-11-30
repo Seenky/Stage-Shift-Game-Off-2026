@@ -21,10 +21,12 @@ The cast, scenery, lights, camera and logo are separate Outliner items under **S
 - The right wing is a floor-length gathered panel with one continuous three-ply hemp cord with two loaded wraps, turnarounds, a crossed hitch, and two unequal braided ends. The braid, its UVs, gathered velvet, edge welts and lock stitches are separate pieces in the Blender collection. The left wing is a darker, nearly flat length of velvet behind the wordmark. Both use `M_Cover_WingVelvet` with project cloth maps and independent wine tints. There is deliberately no top valance.
 ## Physical logo
 
-- The cover reuses the menu's three-dimensional sewn wordmark, mount cords, masks and spool on the left wing. The enlarged sign occupies the physical foreground, with a dedicated warm light and contact shadows; it is not attached to the camera.
+- The cover reuses the menu's three-dimensional sewn wordmark, mount cords, masks and spool on the left wing. The cover sign is separated from the stagehand silhouette and occupies the physical foreground, with a dedicated warm light and contact shadows; it is not attached to the camera.
 
 ## Offline Path Tracing
 
 - Use `MRQ_StoreCover_PathTracing` for the full 1890 × 1500 still. It is separate from the deferred review preset. Run the editor in D3D12/SM6 with ray tracing, Path Tracing and the GPU skin cache enabled for this render session. The game project's default rendering configuration is unchanged.
 - The Path Tracing pass accumulates spatial samples with an eight-bounce limit and denoising. The camera looks slightly downward, with focus on the stagehand. The cover-only pose has individually solved left and right ground contacts, and bakes the existing shoulder, elbow and wrist corrective bones. The cover variant `SK_Cover_Outfit_001` removes the lopsided torso pull from the sleeve after the armpit transition. The Blender weights and FBX are in `Models/StoreCover/Characters`. It uses the shared skeleton and the original material slots, without changing the shared outfit, player preset or gameplay animations.
-- The standing stagehand keeps both toes on one plane with the lower hand clear of the bent leg. Lizaveta uses a staged moment from the existing forward-fall animation, with the boots repositioned under the hem and a baked surprise expression, kept inside the cover assets.
+- The standing stagehand keeps both toes on one plane with the lower hand clear of the bent leg. Lizaveta uses a staged moment from the existing forward-fall animation, with a rightward screen direction, asymmetric arms, the boots repositioned under the hem, and a baked surprise expression, kept inside the cover assets.
+
+- The stagehand has a held one-eye wink and a slight lifted mouth corner on the cover animation only.
