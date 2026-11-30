@@ -218,6 +218,7 @@ void AStageManager::BeginPlay()
 void AStageManager::EndPlay(const EEndPlayReason::Type Reason)
 {
 	bManagerEndingPlay = true;
+	CancelCurtainCall();
 	AbortProduction(FText::FromString(TEXT("Manager EndPlay")));
 	AbortStage(FText::FromString(TEXT("Manager EndPlay")));
 	RemoveDebugDisplay();

@@ -91,11 +91,13 @@ bool AStageManager::StartProduction(UStageProductionDataAsset* Production, FText
 		Error = FText::FromString(FString::Join(Errors, TEXT("\n")));
 		return false;
 	}
+	CancelCurtainCall();
 	ActiveProduction = Production;
 	ProductionSceneCount = Production->Scenes.Num();
 	ProductionSceneIndex = 0;
 	ProductionRunId = FGuid::NewGuid();
 	ProductionHighlights.Reset();
+	CurtainCallCast.Reset();
 	bProductionAdvancePending = false;
 	RuntimeCast.Reset();
 	AdvanceProduction();
@@ -177,7 +179,11 @@ bool AStageManager::StartProductionScene(FText& Error)
 	const FGuid StartingRun = ProductionRunId;
 	ProductionState = EStageProductionState::Playing;
 	if (!StartStageWithBindings(Scene.Scenario, Roles, Bindings.Targets, Error, true)) return false;
-	if (RuntimeCurtain.IsValid()) CurtainPhase = ECurtainPhase::Playing;
+	if (RuntimeCurtain.IsValid())
+	{
+		CurtainPhase = ECurtainPhase::Playing;
+		for (const FName RoleId : Scene.Scenario->GetRoleOptions()) RememberCurtainCallMember(RoleId, Roles.FindRef(RoleId));
+	}
 	if (ActiveProduction && ProductionRunId == StartingRun) OnProductionPhaseChanged.Broadcast(ProductionState, SceneId, ProductionSceneIndex);
 	return true;
 }
@@ -337,6 +343,7 @@ void AStageManager::TickProduction()
 void AStageManager::FinishProduction(bool bSucceeded, const FText& Reason)
 {
 	if (!ActiveProduction) return;
+	if (!bSucceeded) CancelCurtainCall();
 	CloseSceneBriefing();
 	const FName Key = ActiveProduction->ProductionId;
 	ProductionState = bSucceeded ? EStageProductionState::Completed : EStageProductionState::Failed;

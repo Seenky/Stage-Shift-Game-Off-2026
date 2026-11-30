@@ -441,6 +441,41 @@ void AStageAudience::Tick(float DeltaSeconds)
 	}
 }
 
+void AStageAudience::GetCurtainCallThrowers(const FVector& StageOrigin, const FVector& StageRight, TArray<int32>& OutSeats) const
+{
+	OutSeats.Reset();
+	for (int32 I = 0; I < Viewers.Num(); ++I)
+		if (const auto* Mesh = Viewers[I].Mesh.Get())
+			if (FMath::Abs(FVector::DotProduct(Mesh->GetComponentLocation() - StageOrigin, StageRight)) < 725.)
+				OutSeats.Add(I);
+	if (OutSeats.IsEmpty())
+		for (int32 I = 0; I < Viewers.Num(); ++I)
+			if (Viewers[I].Mesh.IsValid()) OutSeats.Add(I);
+}
+
+void AStageAudience::QueueCurtainCallThrow(int32 Seat, const FVector& Target, double WindupAt)
+{
+	if (Viewers.IsValidIndex(Seat))
+	{
+		Viewers[Seat].ThrowAt = WindupAt;
+		Viewers[Seat].ThrowTarget = Target;
+	}
+}
+
+FVector AStageAudience::GetCurtainCallHand(int32 Seat) const
+{
+	if (Viewers.IsValidIndex(Seat))
+		if (const auto* Mesh = Viewers[Seat].Mesh.Get())
+			return Mesh->GetBoneLocation(TEXT("hand_r")) + FVector(0, 0, 5);
+	return GetActorLocation() + FVector(0, 0, 82);
+}
+
+void AStageAudience::ReactToCurtainCall(bool bFlowers)
+{
+	if (bFlowers) StartApplause();
+	else TryLaugh(0.0);
+}
+
 void AStageAudience::UpdateViewer(FViewer& Viewer, int32 Index, float DeltaSeconds, double Now, const APawn* PointingTarget)
 {
 	UPoseableMeshComponent* Mesh = Viewer.Mesh.Get();
@@ -481,7 +516,7 @@ void AStageAudience::UpdateViewer(FViewer& Viewer, int32 Index, float DeltaSecon
 	Viewer.HeadPitch = NewPitch;
 	// Restore the seated pose once when a gesture ends, then stop refreshing until focus moves.
 	const bool bRecentGesture = bPointing || bWasPointing || Now - Viewer.LaughAt < LaughDuration + .12
-	    || ClapAge < ApplauseDuration + .12;
+	    || ClapAge < ApplauseDuration + .12 || (Now >= Viewer.ThrowAt && Now - Viewer.ThrowAt < .73);
 	if (bSettled && !bRecentGesture) return;
 
 	auto& LocalPose = Mesh->BoneSpaceTransforms;
@@ -494,6 +529,25 @@ void AStageAudience::UpdateViewer(FViewer& Viewer, int32 Index, float DeltaSecon
 	{
 		const double Close = .5 - .5 * FMath::Cos(2.0 * UE_DOUBLE_PI * ClapAge / ClapPeriod);
 		ApplyClappingPose(Pose, Clapping, Close);
+	}
+	const double ThrowAge = Now - Viewer.ThrowAt;
+	if (ThrowAge >= 0.0 && ThrowAge < .67)
+	{
+		const double Load = FMath::SmoothStep(0., .16, ThrowAge);
+		const double Release = FMath::SmoothStep(.13, .30, ThrowAge);
+		const double Weight = Load * (1. - FMath::SmoothStep(.34, .67, ThrowAge));
+		const FVector Toward = Mesh->GetComponentTransform().InverseTransformPosition(Viewer.ThrowTarget).GetSafeNormal2D();
+		const FVector Arm = FMath::Lerp(FVector(-.6, -.38, .94), Toward + FVector(0, 0, .48), Release);
+		TArray<FTransform, TInlineAllocator<128>> Before;
+		Before.Append(LocalPose);
+		Pose.Aim(TEXT("upperarm_r"), TEXT("lowerarm_r"), Arm);
+		Pose.Aim(TEXT("lowerarm_r"), TEXT("hand_r"), Arm + FVector(.05, .03, .25));
+		for (const FName Bone : {FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r"))})
+			if (const int32 Index = Skeleton.FindBoneIndex(Bone); Index != INDEX_NONE)
+			{
+				const FTransform Gesture = LocalPose[Index];
+				LocalPose[Index].Blend(Before[Index], Gesture, Weight);
+			}
 	}
 	const float Chuckle = Laugh * (5.f + 3.f * FMath::Sin(static_cast<float>((Now - Viewer.LaughAt) * 25.0)));
 	Pose.Rotate(SpineBone, FQuat(FVector::UpVector, FMath::DegreesToRadians(NewYaw * Point * .22f))

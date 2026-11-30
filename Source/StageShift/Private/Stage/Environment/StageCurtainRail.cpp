@@ -114,6 +114,22 @@ void AStageCurtainRail::ResetPracticePosition(bool bOpen)
 	ApplyCurtain();
 }
 
+bool AStageCurtainRail::GetCurtainCallOrigin(FVector& OutOrigin) const
+{
+	const auto* Mesh = CurtainMesh.Get();
+	if (!Mesh) return false;
+	OutOrigin = Mesh->GetComponentLocation();
+	return true;
+}
+
+void AStageCurtainRail::SetCurtainCallProgress(float Alpha)
+{
+	if (!StageManager.IsValid()) return;
+	Progress = FMath::Clamp(Alpha, 0.f, 1.f);
+	LeverAudioStop = Progress;
+	ApplyCurtain();
+}
+
 AActor* AStageCurtainRail::GetLever() const
 {
 	return RuntimeLever.Get();

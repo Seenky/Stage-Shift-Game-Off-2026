@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Stage/Core/Data/StageData.h"
 #include "Stage/Core/Data/StageProductionDataAsset.h"
+#include "Stage/Environment/StageCurtainCallTypes.h"
 #include "StageManager.generated.h"
 
 class UStageDataAsset;
@@ -11,6 +12,7 @@ class UStageCueComponent;
 class UStageBriefingWidget;
 class AStageTurntable;
 class AStageCurtainRail;
+class AStageDoor;
 class USoundBase;
 
 struct FStageCastIntroductionLabel
@@ -52,6 +54,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Production|Curtain") FStageOpeningOverdue OnOpeningOverdue;
 	FSimpleMulticastDelegate OnPlayerNoticedByAudience;
 	bool IsCurtainOpeningOverdue() const;
+	bool IsCurtainCallActive() const { return CurtainCall.IsValid(); }
+
+	UPROPERTY(EditAnywhere, Category = "Production|Curtain Call")
+	bool bEnableCurtainCall = true;
 	bool CanMoveCurtain() const;
 	bool CanUseTurntable() const;
 	void NotifyTurntableRotationStarted();
@@ -168,14 +174,20 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	enum class ECurtainPhase : uint8 { Idle, Briefing, Opening, Playing, Closing, Exiting, Rotating, Entering, SettlingCast };
+	enum class ECurtainPhase : uint8 { Idle, Briefing, Opening, Playing, Closing, Exiting, Rotating, Entering, SettlingCast, CurtainCall };
+	enum class ECastTravel : uint8 { Waiting, Approach, OpenDoor, CrossDoor, StageMark, Arrived };
 	struct FCastMove
 	{
 		TWeakObjectPtr<AActor> Actor;
-		TWeakObjectPtr<AActor> Mark;
+		TOptional<FTransform> Destination;
+		TWeakObjectPtr<AActor> DressingRoom;
+		TWeakObjectPtr<AStageDoor> DressingDoor;
 		TArray<TWeakObjectPtr<AActor>> AddedMoveIgnores;
 		bool bRestoreDollPhysics = false;
-		bool bStarted = false;
+		bool bParkedInDressingRoom = false;
+		bool bRestoreActorCollision = true;
+		ECastTravel Travel = ECastTravel::Waiting;
+		double IntroductionAt = -1.;
 		FText IntroductionName;
 		double StartAt = 0.;
 	};
@@ -186,13 +198,31 @@ private:
 	void TickCurtainProduction();
 	bool PrepareCurtainCast(const FStageProductionScene& Scene, FText& Error);
 	void MoveCurtainCast(const FStageProductionScene& Scene, bool bEntering);
+	void ParkCastInDressingRoom(FName RoleId, AActor& Actor);
+	void ReleaseDressingRoomCast(FCastMove& Move, AActor& Actor);
+	void TickCurtainCastMoves(bool bEntering, double Now);
 	void ClearCurtainCastMoves();
 	void FinishCurtainCastMoves(bool bEntering);
+	bool TryStartCurtainCall();
+	void RememberCurtainCallMember(FName RoleId, AActor* Participant);
+	UPROPERTY(Transient)
+	TArray<FStageCurtainCallRole> CurtainCallCast;
+	void CompleteCurtainCall();
+	void CancelCurtainCall();
 	void ShowProductionResult();
+	TWeakObjectPtr<class AStageCurtainCall> CurtainCall;
 	void RecordSceneResult();
 	TWeakObjectPtr<AStageCurtainRail> RuntimeCurtain;
 	TMap<FName, TWeakObjectPtr<AActor>> RuntimeCast;
 	TArray<FCastMove> CastMoves;
+	TMap<FName, FTransform> PreplacedCastStarts;
+	TMap<FName, TWeakObjectPtr<AActor>> CastDressingRooms;
+	struct FParkedCast
+	{
+		bool bActorCollision = true;
+		bool bDollPhysics = false;
+	};
+	TMap<FName, FParkedCast> ParkedDressingCast;
 	ECurtainPhase CurtainPhase = ECurtainPhase::Idle;
 	double OpeningDeadline = -1.;
 	double NextOpeningPenaltyAt = -1.;

@@ -60,6 +60,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Stage|Audience")
 	void ReactWithLaughter();
 
+	void GetCurtainCallThrowers(const FVector& StageOrigin, const FVector& StageRight, TArray<int32>& OutSeats) const;
+	void QueueCurtainCallThrow(int32 Seat, const FVector& Target, double WindupAt);
+	FVector GetCurtainCallHand(int32 Seat) const;
+	void ReactToCurtainCall(bool bFlowers);
+
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void PostRegisterAllComponents() override;
@@ -122,6 +127,8 @@ private:
 		float HeadPitch = 0.f;
 		float PointAlpha = 0.f;
 		double LaughAt = -10.0;
+		double ThrowAt = -10.0;
+		FVector ThrowTarget = FVector::ZeroVector;
 		bool bPointWithLeftArm = false;
 	};
 

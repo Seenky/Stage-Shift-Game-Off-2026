@@ -28,6 +28,8 @@ public:
 	void SetStageManager(AStageManager* Manager);
 	void SetPracticeControlEnabled(bool bEnabled) { bPracticeControlEnabled = bEnabled; }
 	void ResetPracticePosition(bool bOpen);
+	bool GetCurtainCallOrigin(FVector& OutOrigin) const;
+	void SetCurtainCallProgress(float Alpha);
 	bool CanDragLever() const;
 	AActor* GetLever() const;
 	const UMeshComponent* GetControlVisual() const;

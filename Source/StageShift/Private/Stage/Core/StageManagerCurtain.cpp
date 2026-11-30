@@ -10,14 +10,17 @@
 #include "Core/StageShiftCharacter.h"
 #include "Core/StageShiftCharacterMovementComponent.h"
 #include "Engine/World.h"
+#include "Engine/TargetPoint.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "Physics/PhysicsManipulationComponent.h"
 #include "Sound/SoundBase.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "Stage/Cues/StageCueComponent.h"
 #include "Stage/Environment/StageCurtainRail.h"
+#include "Stage/Environment/StageDoor.h"
 #include "Stage/Environment/StageTurntable.h"
 #include "Stage/Environment/StageTurntableControl.h"
 #include "UObject/Package.h"
@@ -28,6 +31,13 @@ namespace
 	const FName TurntableSignal(TEXT("Turntable"));
 	constexpr float RehearsalSeconds = 30.f;
 	constexpr float CastWalkTimeout = 8.f;
+	constexpr double DressingTravelTimeout = 18.;
+	constexpr double DressingApproachDistance = 140.;
+	constexpr double DressingInteriorDistance = 74.;
+	constexpr float DoorArrivalRadius = 24.f;
+	constexpr float StoppedCastMarkRadius = 120.f;
+	const FName DressingRoomTag(TEXT("StageDressingRoom"));
+	const FName DressingDoorTag(TEXT("StageDressingDoor"));
 	constexpr float MarkRadius = 55.f;
 	constexpr double CastEntranceInterval = 0.8;
 	constexpr double NameDelay = 0.32;
@@ -47,6 +57,49 @@ namespace
 		const FRotator Rotation = Mark.GetActorRotation();
 		return Cast<ACharacter>(Performer) ? FRotator(0.0, Rotation.Yaw, 0.0) : Rotation;
 	}
+	AActor* FindDressingRoom(UWorld& World, const FVector& Nearby)
+	{
+		AActor* Room = nullptr;
+		double Distance = TNumericLimits<double>::Max();
+		for (TActorIterator<ATargetPoint> It(&World); It; ++It)
+			if (It->ActorHasTag(DressingRoomTag))
+			{
+				const double Candidate = FVector::DistSquared2D(It->GetActorLocation(), Nearby);
+				if (Candidate >= Distance) continue;
+				Distance = Candidate;
+				Room = *It;
+			}
+		return Room;
+	}
+
+	AStageDoor* FindDressingDoor(UWorld& World, const AActor& Room)
+	{
+		for (TActorIterator<AStageDoor> It(&World); It; ++It)
+			if (It->ActorHasTag(DressingDoorTag) && FVector::DistSquared2D(It->GetActorLocation(), Room.GetActorLocation()) < FMath::Square(120.))
+				return *It;
+		return nullptr;
+	}
+
+	FVector DressingWaypoint(const AActor& Room, bool bInside)
+	{
+		return Room.GetActorLocation() + Room.GetActorForwardVector() * (bInside ? -DressingInteriorDistance : DressingApproachDistance);
+	}
+
+	void SetDressingDoor(AStageDoor& Door, bool bOpen)
+	{
+		static const FGameplayTag Open = FGameplayTag::RequestGameplayTag(TEXT("Interaction.Door.Open"));
+		static const FGameplayTag Close = FGameplayTag::RequestGameplayTag(TEXT("Interaction.Door.Close"));
+		FInteractionContext Context;
+		Context.InteractionPhase = EInteractionPhase::Start;
+		Context.ActionTag = bOpen ? Open : Close;
+		Door.OnInteraction_Implementation(Context);
+	}
+
+	bool IsAtCastWaypoint(const AActor& Actor, const FVector& Location, float Radius)
+	{
+		return FVector::DistSquared2D(Actor.GetActorLocation(), Location) <= FMath::Square(Radius);
+	}
+
 }
 
 AActor* AStageManager::ResolveLevelActor(const FSoftObjectPath& Reference) const
@@ -147,25 +200,56 @@ void AStageManager::HandleCurtainEnd(bool bOpen)
 
 bool AStageManager::PrepareCurtainCast(const FStageProductionScene& Scene, FText& Error)
 {
+	PreplacedCastStarts.Reset();
+	CastDressingRooms.Reset();
+	ParkedDressingCast.Reset();
 	const auto* Bindings = ProductionBindings.Find(Scene.SceneId);
 	if (!Bindings) return true;
+	const auto SceneBindings = ResolveProductionBindings(Scene);
+	TMap<const AActor*, int32> RoomQueues;
 	for (const auto& [RoleId, Placement] : Bindings->Cast)
 	{
-		if (!Placement.ActorClass) continue;
+		AActor* Performer = Placement.ActorClass ? nullptr : SceneBindings.Roles.FindRef(RoleId).Get();
 		const AActor* Backstage = ResolveLevelActor(Placement.BackstageMark.ToSoftObjectPath());
 		if (!Backstage)
 		{
 			Error = FText::FromString(TEXT("Missing backstage mark for ") + RoleId.ToString());
 			return false;
 		}
-		const AActor* DefaultPerformer = Placement.ActorClass->GetDefaultObject<AActor>();
-		const FTransform SpawnTransform(CastRotation(*Backstage, DefaultPerformer), CastLocation(*Backstage, DefaultPerformer));
-		AActor* Performer = GetWorld()->SpawnActorDeferred<AActor>(Placement.ActorClass, SpawnTransform, nullptr, nullptr,
+		const AActor* Reference = Performer ? Performer : Placement.ActorClass ? Placement.ActorClass->GetDefaultObject<AActor>() : nullptr;
+		if (!Reference) continue;
+		AActor* Room = FindDressingRoom(*GetWorld(), Performer ? Performer->GetActorLocation() : Backstage->GetActorLocation());
+		FTransform SpawnTransform(CastRotation(*Backstage, Reference), CastLocation(*Backstage, Reference));
+		const auto* Character = Cast<ACharacter>(Reference);
+		const double CapsuleHeight = Character ? Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 0.;
+		if (Room)
+		{
+			const int32 Slot = RoomQueues.FindOrAdd(Room)++;
+			const double Offset = Slot == 0 ? 0. : ((Slot % 2) ? 1. : -1.) * ((Slot + 1) / 2) * 46.;
+			const FVector Position = DressingWaypoint(*Room, true) + Room->GetActorRightVector() * Offset + FVector(0., 0., CapsuleHeight);
+			SpawnTransform = FTransform(Room->GetActorQuat(), Position);
+			CastDressingRooms.Add(RoleId, Room);
+		}
+		if (Performer)
+		{
+			// Scene 1 uses placed cast bindings instead of class/mark pairs. Preserve each actor's authored acting position.
+			PreplacedCastStarts.Add(RoleId, FTransform(Performer->GetActorQuat(), Performer->GetActorLocation() - FVector(0., 0., CapsuleHeight)));
+			if (Room)
+			{
+				ParkCastInDressingRoom(RoleId, *Performer);
+				Performer->SetActorTransform(SpawnTransform, false, nullptr, ETeleportType::TeleportPhysics);
+				if (auto* StageCharacter = Cast<AStageShiftCharacter>(Performer); StageCharacter && Placement.AppearancePreset)
+					StageCharacter->SetAppearancePreset(Placement.AppearancePreset);
+			}
+			continue;
+		}
+		Performer = GetWorld()->SpawnActorDeferred<AActor>(Placement.ActorClass, SpawnTransform, nullptr, nullptr,
 		    ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		if (Performer)
 		{
-			if (auto* Character = Cast<AStageShiftCharacter>(Performer); Character && Placement.AppearancePreset)
-				Character->SetAppearancePreset(Placement.AppearancePreset);
+			if (auto* StageCharacter = Cast<AStageShiftCharacter>(Performer); StageCharacter && Placement.AppearancePreset)
+				StageCharacter->SetAppearancePreset(Placement.AppearancePreset);
+			if (Room) Performer->SetActorHiddenInGame(true);
 			Performer->FinishSpawning(SpawnTransform);
 		}
 		if (!IsValid(Performer) || !Performer->FindComponentByClass<UStageMemberComponent>())
@@ -175,9 +259,40 @@ bool AStageManager::PrepareCurtainCast(const FStageProductionScene& Scene, FText
 			return false;
 		}
 		if (auto* Pawn = Cast<APawn>(Performer); Pawn && !Pawn->GetController()) Pawn->SpawnDefaultController();
+		if (Room)
+		{
+			// BeginPlay and possession can initialize movement independently of the deferred spawn.
+			ParkCastInDressingRoom(RoleId, *Performer);
+			if (const auto* SpawnedCharacter = Cast<ACharacter>(Performer))
+				SpawnTransform.AddToTranslation(FVector(0., 0., SpawnedCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - CapsuleHeight));
+			Performer->SetActorTransform(SpawnTransform, false, nullptr, ETeleportType::TeleportPhysics);
+		}
 		RuntimeCast.Add(RoleId, Performer);
 	}
 	return true;
+}
+
+void AStageManager::ParkCastInDressingRoom(FName RoleId, AActor& Actor)
+{
+	Actor.SetActorHiddenInGame(true);
+	FParkedCast& Parked = ParkedDressingCast.FindOrAdd(RoleId);
+	Parked.bActorCollision = Actor.GetActorEnableCollision();
+	Actor.SetActorEnableCollision(false);
+	if (auto* Character = Cast<ACharacter>(&Actor)) Character->GetCharacterMovement()->DisableMovement();
+	if (auto* Doll = Actor.FindComponentByClass<UDollPhysicsComponent>())
+	{
+		Parked.bDollPhysics = Doll->bEnabled;
+		Doll->bEnabled = false;
+	}
+}
+
+void AStageManager::ReleaseDressingRoomCast(FCastMove& Move, AActor& Actor)
+{
+	if (!Move.bParkedInDressingRoom) return;
+	Move.bParkedInDressingRoom = false;
+	Actor.SetActorEnableCollision(Move.bRestoreActorCollision);
+	if (auto* Character = Cast<ACharacter>(&Actor)) Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	Actor.SetActorHiddenInGame(false);
 }
 
 void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEntering)
@@ -197,15 +312,27 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 		auto* Mark = Placement ? ResolveLevelActor((bEntering ? Placement->StageMark : Placement->BackstageMark).ToSoftObjectPath()) : nullptr;
 		FCastMove& Move = CastMoves.AddDefaulted_GetRef();
 		Move.Actor = Actor;
-		Move.Mark = Mark;
-		Move.StartAt = Now;
+		if (Mark) Move.Destination = FTransform(CastRotation(*Mark, Actor), Mark->GetActorLocation());
+		else if (bEntering)
+		{
+			if (const auto* AuthoredStart = PreplacedCastStarts.Find(RoleId)) Move.Destination = *AuthoredStart;
+		}
+		Move.StartAt = Now + (CastMoves.Num() - 1) * (bEntering ? CastEntranceInterval : .18);
+		if (AActor* Room = CastDressingRooms.FindRef(RoleId).Get())
+		{
+			Move.DressingRoom = Room;
+			Move.DressingDoor = FindDressingDoor(*GetWorld(), *Room);
+			CastMoveDeadline = Now + DressingTravelTimeout;
+		}
 		if (bEntering)
-			if (const FText* Name = Scene.Scenario->CastIntroductionNames.Find(RoleId))
+			if (const FParkedCast* Parked = ParkedDressingCast.Find(RoleId))
 			{
-				Move.IntroductionName = *Name;
-				Move.StartAt += (CastMoves.Num() - 1) * CastEntranceInterval;
-				CastIntroductionEnd = Move.StartAt + NameDelay + NameDuration;
+				Move.bParkedInDressingRoom = true;
+				Move.bRestoreActorCollision = Parked->bActorCollision;
+				Move.bRestoreDollPhysics = Parked->bDollPhysics;
 			}
+		if (bEntering)
+			if (const FText* Name = Scene.Scenario->CastIntroductionNames.Find(RoleId)) Move.IntroductionName = *Name;
 		if (!bEntering)
 		{
 			if (auto* Physics = Actor->FindComponentByClass<UPhysicalMontageComponent>()) Physics->EndStageFall();
@@ -240,9 +367,12 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 
 void AStageManager::ClearCurtainCastMoves()
 {
-	for (const FCastMove& Move : CastMoves)
+	TSet<AStageDoor*> Doors;
+	for (FCastMove& Move : CastMoves)
 	{
-		const auto* Character = Cast<ACharacter>(Move.Actor.Get());
+		if (AStageDoor* Door = Move.DressingDoor.Get()) Doors.Add(Door);
+		auto* Character = Cast<ACharacter>(Move.Actor.Get());
+		if (Character) ReleaseDressingRoomCast(Move, *Character);
 		if (!Character) continue;
 		if (auto* Controller = Character->GetController<AAIController>()) Controller->StopMovement();
 		if (auto* Movement = Cast<UStageShiftCharacterMovementComponent>(Character->GetCharacterMovement()))
@@ -252,6 +382,7 @@ void AStageManager::ClearCurtainCastMoves()
 		if (Move.bRestoreDollPhysics)
 			if (auto* Doll = Character->FindComponentByClass<UDollPhysicsComponent>()) Doll->bEnabled = true;
 	}
+	for (AStageDoor* Door : Doors) SetDressingDoor(*Door, false);
 	CastMoves.Reset();
 }
 
@@ -261,7 +392,8 @@ void AStageManager::GetCastIntroductionLabels(TArray<FStageCastIntroductionLabel
 	const double Now = GetWorld()->GetTimeSeconds();
 	for (const FCastMove& Move : CastMoves)
 	{
-		const double Age = Now - Move.StartAt - NameDelay;
+		if (Move.IntroductionAt < 0.) continue;
+		const double Age = Now - Move.IntroductionAt - NameDelay;
 		if (Move.IntroductionName.IsEmpty() || Age < 0.0 || Age >= NameDuration || !Move.Actor.IsValid()) continue;
 		const float Opacity = FMath::Clamp(static_cast<float>(FMath::Min(Age, NameDuration - Age) / NameFade), 0.f, 1.f);
 		OutLabels.Add({Move.Actor.Get(), Move.IntroductionName, Opacity});
@@ -278,11 +410,16 @@ void AStageManager::FinishCurtainCastMoves(bool bEntering)
 		if (auto* Controller = Pawn ? Pawn->GetController<AAIController>() : nullptr) Controller->StopMovement();
 		if (bEntering)
 		{
-			if (const AActor* Mark = Move.Mark.Get())
+			if (Move.Destination.IsSet())
 			{
-				if (FVector::DistSquared2D(Actor->GetActorLocation(), Mark->GetActorLocation()) > FMath::Square(MarkRadius))
-					Actor->SetActorLocation(CastLocation(*Mark, Actor), false, nullptr, ETeleportType::TeleportPhysics);
-				Actor->SetActorRotation(CastRotation(*Mark, Actor));
+				const FTransform& Destination = Move.Destination.GetValue();
+				if (!Move.DressingRoom.IsValid() && !IsAtCastWaypoint(*Actor, Destination.GetLocation(), MarkRadius))
+				{
+					const auto* Character = Cast<ACharacter>(Actor);
+					const double Height = Character ? Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 0.;
+					Actor->SetActorLocation(Destination.GetLocation() + FVector(0., 0., Height), false, nullptr, ETeleportType::TeleportPhysics);
+				}
+				Actor->SetActorRotation(Destination.GetRotation());
 			}
 		}
 		else Actor->Destroy();
@@ -310,7 +447,7 @@ void AStageManager::FinishCurtainCastMoves(bool bEntering)
 	++ProductionSceneIndex;
 	if (!ActiveProduction->Scenes.IsValidIndex(ProductionSceneIndex))
 	{
-		FinishProduction(true, FText::GetEmpty());
+		if (!TryStartCurtainCall()) FinishProduction(true, FText::GetEmpty());
 		return;
 	}
 	const auto* Platform = ResolveTurntable();
@@ -379,27 +516,113 @@ void AStageManager::TickCurtainProduction()
 		break;
 	case ECurtainPhase::Exiting:
 	case ECurtainPhase::Entering:
-		for (FCastMove& Move : CastMoves)
-		{
-			AActor* Actor = Move.Actor.Get();
-			const AActor* Mark = Move.Mark.Get();
-			if (Move.bStarted || !Actor || !Mark || Now < Move.StartAt) continue;
-			const auto* Physics = Actor->FindComponentByClass<UPhysicalMontageComponent>();
-			if (Physics && Physics->IsPhysicsMontageActive()) continue;
-			const auto* Pawn = Cast<APawn>(Actor);
-			if (auto* Controller = Pawn ? Pawn->GetController<AAIController>() : nullptr)
-				Controller->MoveToLocation(Mark->GetActorLocation(), MarkRadius, false, true, true, false, nullptr, false);
-			Move.bStarted = true;
-		}
-		if (Now >= CastMoveDeadline || (Now >= CastIntroductionEnd && !CastMoves.ContainsByPredicate([](const FCastMove& Move)
-		{
-			const AActor* Actor = Move.Actor.Get();
-			const AActor* Mark = Move.Mark.Get();
-			return Actor && Mark && FVector::DistSquared2D(Actor->GetActorLocation(), Mark->GetActorLocation()) > FMath::Square(MarkRadius);
-		})))
-			FinishCurtainCastMoves(CurtainPhase == ECurtainPhase::Entering);
+		TickCurtainCastMoves(CurtainPhase == ECurtainPhase::Entering, Now);
 		break;
 	default:
 		break;
+	}
+}
+
+void AStageManager::TickCurtainCastMoves(bool bEntering, double Now)
+{
+	for (FCastMove& Move : CastMoves)
+	{
+		auto* Pawn = Cast<APawn>(Move.Actor.Get());
+		if (!Pawn || Now < Move.StartAt || Move.Travel == ECastTravel::Arrived) continue;
+		const FVector Destination = Move.Destination.IsSet() ? Move.Destination->GetLocation() : Pawn->GetActorLocation();
+		auto* Controller = Pawn->GetController<AAIController>();
+		if (!Controller) continue;
+		const auto* Physics = Pawn->FindComponentByClass<UPhysicalMontageComponent>();
+		if (Physics && Physics->IsPhysicsMontageActive()) continue;
+		const AActor* Room = Move.DressingRoom.Get();
+
+		const auto WalkTo = [Controller](const FVector& Location, float Radius, bool bFindPath = true)
+		{
+			Controller->MoveToLocation(Location, Radius, false, bFindPath, bFindPath, false, nullptr, false);
+		};
+		const auto Introduce = [&]()
+		{
+			if (Move.IntroductionName.IsEmpty() || Move.IntroductionAt >= 0.) return;
+			Move.IntroductionAt = Now;
+			CastIntroductionEnd = FMath::Max(CastIntroductionEnd, Now + NameDelay + NameDuration);
+		};
+
+		switch (Move.Travel)
+		{
+		case ECastTravel::Waiting:
+			if (!Room)
+			{
+				if (bEntering) Introduce();
+				WalkTo(Destination, MarkRadius);
+				Move.Travel = ECastTravel::StageMark;
+			}
+			else if (bEntering)
+			{
+				if (auto* Door = Move.DressingDoor.Get()) SetDressingDoor(*Door, true);
+				Move.Travel = ECastTravel::OpenDoor;
+			}
+			else
+			{
+				WalkTo(DressingWaypoint(*Room, false), DoorArrivalRadius);
+				Move.Travel = ECastTravel::Approach;
+			}
+			break;
+		case ECastTravel::Approach:
+			if (Room && IsAtCastWaypoint(*Pawn, DressingWaypoint(*Room, false), DoorArrivalRadius * 1.5f))
+			{
+				if (auto* Door = Move.DressingDoor.Get()) SetDressingDoor(*Door, true);
+				Move.Travel = ECastTravel::OpenDoor;
+			}
+			break;
+		case ECastTravel::OpenDoor:
+			if (Room && (!Move.DressingDoor.IsValid() || Move.DressingDoor->IsFullyOpen()))
+			{
+				if (bEntering) ReleaseDressingRoomCast(Move, *Pawn);
+				WalkTo(DressingWaypoint(*Room, !bEntering), DoorArrivalRadius, false);
+				Move.Travel = ECastTravel::CrossDoor;
+			}
+			break;
+		case ECastTravel::CrossDoor:
+			if (Room && IsAtCastWaypoint(*Pawn, DressingWaypoint(*Room, !bEntering), DoorArrivalRadius * 1.5f))
+			{
+				if (bEntering)
+				{
+					Introduce();
+					WalkTo(Destination, MarkRadius);
+					Move.Travel = ECastTravel::StageMark;
+				}
+				else
+				{
+					// Swap the cast only after they cross the doorway into the masked room.
+					Pawn->SetActorHiddenInGame(true);
+					Move.Travel = ECastTravel::Arrived;
+				}
+			}
+			break;
+		case ECastTravel::StageMark:
+			if (IsAtCastWaypoint(*Pawn, Destination, MarkRadius) ||
+			    (Room && Controller->GetMoveStatus() == EPathFollowingStatus::Idle &&
+			        IsAtCastWaypoint(*Pawn, Destination, StoppedCastMarkRadius)))
+				Move.Travel = ECastTravel::Arrived;
+			break;
+		default: break;
+		}
+	}
+	const bool bEveryoneArrived = !CastMoves.ContainsByPredicate([](const FCastMove& Move)
+	{
+		return Move.Actor.IsValid() && Move.Travel != ECastTravel::Arrived;
+	});
+	if (bEveryoneArrived && Now >= CastIntroductionEnd)
+		FinishCurtainCastMoves(bEntering);
+	else if (Now >= CastMoveDeadline)
+	{
+		if (bEntering)
+			for (FCastMove& Move : CastMoves)
+				if (Move.Actor.IsValid() && Move.Travel != ECastTravel::Arrived) Move.Actor->SetActorHiddenInGame(false);
+		for (const FCastMove& Move : CastMoves)
+			if (AActor* Actor = Move.Actor.Get(); Actor && Move.Travel != ECastTravel::Arrived)
+				UE_LOG(LogStageShiftStage, Warning, TEXT("Stalled cast %s (%s), travel phase %d, at %s, destination %s."), *GetNameSafe(Actor), *GetNameSafe(Actor->GetClass()), static_cast<int32>(Move.Travel), *Actor->GetActorLocation().ToCompactString(), *Move.Destination.Get(FTransform::Identity).GetLocation().ToCompactString());
+		UE_LOG(LogStageShiftStage, Warning, TEXT("Cast transition exceeded its dressing-room walk budget (scene %d, entering %d)."), ProductionSceneIndex, bEntering);
+		FinishCurtainCastMoves(bEntering);
 	}
 }

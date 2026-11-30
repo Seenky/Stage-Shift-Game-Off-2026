@@ -183,8 +183,8 @@ void UStagePerformanceHUDWidget::SetSource(AStageManager& Stage)
 void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues, TConstArrayView<FName> CastOrder)
 {
 	const EStageProductionState State = Stage.GetProductionState();
-	const bool bVisible = State == EStageProductionState::Preparing || State == EStageProductionState::Playing
-	    || Stage.GetState() != EStageState::Idle;
+	const bool bVisible = !Stage.IsCurtainCallActive() && (State == EStageProductionState::Preparing || State == EStageProductionState::Playing
+	    || Stage.GetState() != EStageState::Idle);
 	SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (!bVisible)
 	{

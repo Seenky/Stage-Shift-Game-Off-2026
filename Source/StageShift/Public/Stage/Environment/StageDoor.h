@@ -19,6 +19,7 @@ public:
 	virtual EInteractionResult OnInteraction_Implementation(const FInteractionContext& InteractionContext) override;
 
 	virtual void Tick(float DeltaTime) override;
+	bool IsFullyOpen() const { return DoorMoveAlpha >= 1.f; }
 
 #if WITH_EDITOR
 	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& PropertyChangedEvent) override;

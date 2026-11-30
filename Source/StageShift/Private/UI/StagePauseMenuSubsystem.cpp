@@ -138,6 +138,7 @@ bool UStagePauseMenuSubsystem::OpenPause(APlayerController& Player)
 			break;
 		}
 		if (!Stage) return false;
+		if (Stage->IsCurtainCallActive()) return true;
 		if (!Stage->ResultReturnLevel.IsNull()) ExitLevel = Stage->ResultReturnLevel;
 	}
 
