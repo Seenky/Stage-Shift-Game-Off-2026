@@ -44,4 +44,4 @@ The cover uses its own oak floor mesh, with staggered end joints, slightly varie
 
 The current tieback uses slimmer, muted flax. The taut wraps and crossed hitch are modeled, and the two free tails are settled separately under gravity against the curtain surface and baked into the Blender mesh. The still does not run a rope simulation in Unreal. The finish is assigned only on the cover-specific detailed wing; curtain folds, sewn piping and stitch meshes remain unchanged.
 
-The physical sign keeps the original lettering, sewn trim, masks and mount cords. Its cover-only fabric tint is darker burgundy, with a restricted warm sidelight. The assembly is slightly offset and tilted to clear the stagehand's cap in the 63:50 frame; neither the menu sign nor the cover camera is changed.
+The physical sign keeps the original lettering, sewn trim, masks and mount cords. The cover uses the original lighter wine tint and a substantially larger sign, set behind the foreground performer. Its edge can sit behind the cap, but all letters remain above or to the left of the cap in the camera view. The existing menu sign and cover camera are unchanged.
