@@ -750,16 +750,35 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 	{
 		return Tags.ContainsByPredicate([&Cue](const FStagePerformanceCue& Tag) { return Tag.Kind == Cue.Kind && Tag.Number == Cue.Number; });
 	};
-	const auto MakeAlternative = [](const FStagePerformanceCue& Tag, const FStageSpotlightPreparation& Preparation, bool bLightReady)
+	const auto MakeAlternative = [&Stage, &CastOrder](const FStageSpotlightPreparation& Preparation,
+	    const FText& DeliveryTargetLabel, bool bCanAim, bool bLightReady, bool bPreview = false)
 	{
 		FStagePerformanceCue Alternative;
-		Alternative.Kind = Preparation.bReplacesProp ? EStageCueKind::Lighting : Tag.Kind;
-		Alternative.Caption = Preparation.AlternativeCaption;
-		Alternative.TargetLabel = bLightReady ? NSLOCTEXT("StageCues", "PrepLightReady", "Свет готов") : Preparation.AlternativeLabel;
 		Alternative.StatusLabel = NSLOCTEXT("StageCues", "ChoiceOr", "ИЛИ");
 		Alternative.Phase = EStageCueWindowPhase::Waiting;
 		Alternative.bPreparation = true;
-		Alternative.ItemIcon = Preparation.AlternativeIcon.Get();
+		if (Preparation.bReplacesProp || ((bCanAim || bPreview) && !bLightReady))
+		{
+			Alternative.Kind = EStageCueKind::Lighting;
+			Alternative.Caption = NSLOCTEXT("StageCues", "PreparedLightTitle", "Свет");
+			Alternative.TargetLabel = Preparation.AlternativeLabel;
+			if (bCanAim && !bLightReady)
+				if (AActor* Target = Stage.GetParticipant(Preparation.FocusRoleId); IsValid(Target))
+				{
+					const int32 CastIndex = CastOrder.IndexOfByKey(Preparation.FocusRoleId);
+					Alternative.Number = CastIndex != INDEX_NONE ? CastIndex + 1 : 0;
+					Alternative.Actor = Target;
+					Alternative.bShowPreparationTarget = true;
+				}
+		}
+		else
+		{
+			// After pre-aiming (or once the offer closes), the other prop is the next action.
+			Alternative.Kind = EStageCueKind::Props;
+			Alternative.Caption = Preparation.AlternativeCaption;
+			Alternative.TargetLabel = DeliveryTargetLabel;
+			Alternative.ItemIcon = Preparation.AlternativeIcon.Get();
+		}
 		return Alternative;
 	};
 	for (int32 Index : GetVisibleIndices(true, false))
@@ -897,14 +916,13 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 			const bool bLightReady = Stage.HasPreparedSpotlight();
 			if (bLightReady && Preparation->bReplacesProp)
 			{
-				Tag = MakeAlternative(Tag, *Preparation, false);
-				Tag.Caption = NSLOCTEXT("StageCues", "PreparedLightTitle", "Свет");
+				Tag = MakeAlternative(*Preparation, Cue.Definition.TargetLabel, false, true);
 				Tag.TargetLabel = Preparation->FocusLabel;
 				Tag.StatusLabel = NSLOCTEXT("StageCues", "PreparedLightReady", "Готов");
 			}
 			else if (!Preparation->AlternativeCaption.IsEmpty())
 			{
-				Alternative = MakeAlternative(Tag, *Preparation, bLightReady);
+				Alternative = MakeAlternative(*Preparation, Cue.Definition.TargetLabel, Stage.IsSpotlightPreparationOpen(), bLightReady);
 			}
 			else if (Stage.IsSpotlightPreparationOpen() && !Preparation->AlternativeLabel.IsEmpty())
 			{
@@ -958,7 +976,7 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 				const auto& Preparation = Scenario->SpotlightPreparation;
 				if (Cue->CueId == Preparation.PreviewCueId && !Preparation.AlternativeCaption.IsEmpty() && Tags.Num() == 1 && Tags.Num() < Limit)
 				{
-					const FStagePerformanceCue Alternative = MakeAlternative(Preview, Preparation, false);
+					const FStagePerformanceCue Alternative = MakeAlternative(Preparation, Cue->TargetLabel, false, false, true);
 					Tags.Add(Alternative);
 				}
 			}

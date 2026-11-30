@@ -235,7 +235,7 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 			Tag->SetVisibility(ESlateVisibility::HitTestInvisible);
 			for (AStagePhysicsActor* Prop : Cue.PickupTargets) PickupTargets.AddUnique(Prop);
 		}
-		if (Cue.bPreparation || !IsValid(Cue.Actor) || TaggedActors.Contains(Cue.Actor)) continue;
+		if ((Cue.bPreparation && !Cue.bShowPreparationTarget) || !IsValid(Cue.Actor) || TaggedActors.Contains(Cue.Actor)) continue;
 		if (auto* Tag = GetTag(*ActorLayer, ActorTagClass, TaggedActors.Num()))
 		{
 			Tag->Present(Cue);

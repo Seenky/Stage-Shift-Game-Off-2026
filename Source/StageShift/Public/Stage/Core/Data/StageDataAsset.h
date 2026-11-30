@@ -36,7 +36,7 @@ struct FStageSpotlightPreparation
 	UPROPERTY(EditAnywhere, Category = "Preparation", meta = (ToolTip = "Close the offer on routes that can no longer reach this step.")) FName UseStepId;
 	UPROPERTY(EditAnywhere, Category = "Preparation") FName PreviewCueId;
 	UPROPERTY(EditAnywhere, Category = "Preparation") FText FocusLabel;
-	UPROPERTY(EditAnywhere, Category = "Preparation") FText AlternativeLabel;
+	UPROPERTY(EditAnywhere, Category = "Preparation", meta = (ToolTip = "Short instruction naming the spotlight target.")) FText AlternativeLabel;
 	UPROPERTY(EditAnywhere, Category = "Preparation") FText AlternativeCaption;
 	UPROPERTY(EditAnywhere, Category = "Preparation") TObjectPtr<UTexture2D> AlternativeIcon;
 	UPROPERTY(EditAnywhere, Category = "Preparation") bool bReplacesProp = true;

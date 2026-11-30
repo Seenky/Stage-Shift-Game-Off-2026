@@ -42,6 +42,7 @@ struct FStagePerformanceCue
 	UTexture2D* ItemIcon = nullptr;
 	TOptional<EStagePerformanceSymbol> SymbolOverride;
 	FText StatusLabel;
+	bool bShowPreparationTarget = false;
 };
 
 UCLASS(Abstract)
