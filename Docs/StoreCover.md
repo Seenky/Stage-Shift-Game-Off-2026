@@ -37,3 +37,7 @@ The cast, scenery, lights, camera and logo are separate Outliner items under **S
 This is the alternate store-cover composition: Lizaveta is about 24% bigger in the camera without scaling her mesh or altering the jump pose. The flat keeps its lean, but shows less of the painted face. The cover stage instance is about 75 cm tall to reduce the apron without crowding the feet. Only cover-level blocking and its grip pose change; the original cover is retained in the previous revision.
 
 The finish pass keeps composition B and the original jump pose. A relocated, softer stage bounce removes the hard patch on the hair without changing the hair mesh. The cover floor and sign use matte instance overrides. The Blender source and both FBX exports retain their pivots and slots; corrugation tips, lip wear, and per-board grain offsets are authored on the actual meshes.
+
+### Backstage floor and right wing
+
+The cover uses its own oak floor mesh, with staggered end joints, slightly varied beveled edges, four oak finishes, and a solid backing under the seams. The quieter worn finish runs by the stagehand and scenery brace. The right wing has secondary folds above and below its existing braided tieback; the sewn edge and rope geometry are unchanged. A raking light reveals the relief without opening up the shadowed backdrop. Both updated props have editable Blender collections and matching FBX exports.
