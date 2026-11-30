@@ -24,6 +24,33 @@ struct FStageBriefingProp
 	TObjectPtr<UTexture2D> Icon;
 };
 
+USTRUCT(BlueprintType)
+struct FStageSpotlightPreparation
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Preparation") FName ControlId;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FName FocusRoleId;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FName OfferStepId;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FName CloseStepId;
+	UPROPERTY(EditAnywhere, Category = "Preparation", meta = (ToolTip = "Close the offer on routes that can no longer reach this step.")) FName UseStepId;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FName PreviewCueId;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FText FocusLabel;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FText AlternativeLabel;
+	UPROPERTY(EditAnywhere, Category = "Preparation") FText AlternativeCaption;
+	UPROPERTY(EditAnywhere, Category = "Preparation") TObjectPtr<UTexture2D> AlternativeIcon;
+	UPROPERTY(EditAnywhere, Category = "Preparation") bool bReplacesProp = true;
+};
+
+USTRUCT()
+struct FStagePerformanceOutcome
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Results") FName StepId;
+	UPROPERTY(EditAnywhere, Category = "Results") FText Text;
+};
+
 UCLASS()
 
 class STAGESHIFT_API UStageDataAsset : public UPrimaryDataAsset
@@ -37,11 +64,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Briefing", meta = (TitleProperty = "Name"))
 	TArray<FStageBriefingProp> BriefingProps;
 
+	UPROPERTY(EditAnywhere, Category = "Preparation", meta = (ToolTip = "Introduce the named roles as the cast enters after the curtain opens."))
+	TMap<FName, FText> CastIntroductionNames;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player Cues", meta = (ToolTip = "Show advance world signals that say GET READY. Active prompts and their timers are still shown."))
 	bool bShowPreparationCues = true;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player Cues", meta = (TitleProperty = "CueId"))
 	TArray<FStageCueDefinition> PlayerCues;
+
+	UPROPERTY(EditAnywhere, Category = "Preparation")
+	FStageSpotlightPreparation SpotlightPreparation;
+
+	UPROPERTY(EditAnywhere, Category = "Results") FText ResultSceneName;
+	UPROPERTY(EditAnywhere, Category = "Results") FText DefaultResult;
+	UPROPERTY(EditAnywhere, Category = "Results", meta = (TitleProperty = "StepId", ToolTip = "The first completed step listed here supplies the scene's highlight."))
+	TArray<FStagePerformanceOutcome> ResultOutcomes;
 
 	UPROPERTY(EditAnywhere, Category = "Graph Parameters") FInstancedPropertyBag Parameters;
 

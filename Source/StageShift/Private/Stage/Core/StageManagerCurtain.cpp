@@ -29,6 +29,11 @@ namespace
 	constexpr float RehearsalSeconds = 30.f;
 	constexpr float CastWalkTimeout = 8.f;
 	constexpr float MarkRadius = 55.f;
+	constexpr double CastEntranceInterval = 0.8;
+	constexpr double NameDelay = 0.32;
+	constexpr double NameDuration = 2.15;
+	constexpr double NameFade = 0.18;
+	constexpr double CastSettleTime = 0.65;
 
 	FVector CastLocation(const AActor& Mark, const AActor* Performer)
 	{
@@ -64,6 +69,13 @@ bool AStageManager::IsWaitingForCurtainToOpen() const
 	return CurtainPhase == ECurtainPhase::Opening && RuntimeCurtain.IsValid() && !RuntimeCurtain->IsOpen();
 }
 
+bool AStageManager::IsIntroducingCast() const
+{
+	if (CurtainPhase == ECurtainPhase::SettlingCast) return true;
+	const auto* Scenario = GetCurrentScenario();
+	return CurtainPhase == ECurtainPhase::Entering && Scenario && !Scenario->CastIntroductionNames.IsEmpty();
+}
+
 bool AStageManager::CanMoveCurtain() const
 {
 	return ActiveProduction && (CurtainPhase == ECurtainPhase::Opening ||
@@ -82,7 +94,7 @@ void AStageManager::BeginCurtainOpening(bool bFirstScene)
 	CurtainPhase = ECurtainPhase::Opening;
 	OpeningDeadline = bFirstScene ? GetWorld()->GetTimeSeconds() + RehearsalSeconds : -1.;
 	NextOpeningPenaltyAt = -1.;
-	SetCurtainSignal(true);
+	bOpeningSignalPending = true;
 }
 
 void AStageManager::SetCurtainSignal(bool bVisible)
@@ -173,6 +185,8 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 	CurtainPhase = bEntering ? ECurtainPhase::Entering : ECurtainPhase::Exiting;
 	CastMoveDeadline = GetWorld()->GetTimeSeconds() + CastWalkTimeout;
 	ClearCurtainCastMoves();
+	const double Now = GetWorld()->GetTimeSeconds();
+	CastIntroductionEnd = Now;
 	const auto Actual = ResolveProductionBindings(Scene);
 	const auto* Bindings = ProductionBindings.Find(Scene.SceneId);
 	for (FName RoleId : Scene.Scenario->GetRoleOptions())
@@ -181,7 +195,17 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 		if (!IsValid(Actor)) continue;
 		const auto* Placement = Bindings ? Bindings->Cast.Find(RoleId) : nullptr;
 		auto* Mark = Placement ? ResolveLevelActor((bEntering ? Placement->StageMark : Placement->BackstageMark).ToSoftObjectPath()) : nullptr;
-		CastMoves.Add({Actor, Mark});
+		FCastMove& Move = CastMoves.AddDefaulted_GetRef();
+		Move.Actor = Actor;
+		Move.Mark = Mark;
+		Move.StartAt = Now;
+		if (bEntering)
+			if (const FText* Name = Scene.Scenario->CastIntroductionNames.Find(RoleId))
+			{
+				Move.IntroductionName = *Name;
+				Move.StartAt += (CastMoves.Num() - 1) * CastEntranceInterval;
+				CastIntroductionEnd = Move.StartAt + NameDelay + NameDuration;
+			}
 		if (!bEntering)
 		{
 			if (auto* Physics = Actor->FindComponentByClass<UPhysicalMontageComponent>()) Physics->EndStageFall();
@@ -231,6 +255,19 @@ void AStageManager::ClearCurtainCastMoves()
 	CastMoves.Reset();
 }
 
+void AStageManager::GetCastIntroductionLabels(TArray<FStageCastIntroductionLabel>& OutLabels) const
+{
+	if (CurtainPhase != ECurtainPhase::Entering || !GetWorld()) return;
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (const FCastMove& Move : CastMoves)
+	{
+		const double Age = Now - Move.StartAt - NameDelay;
+		if (Move.IntroductionName.IsEmpty() || Age < 0.0 || Age >= NameDuration || !Move.Actor.IsValid()) continue;
+		const float Opacity = FMath::Clamp(static_cast<float>(FMath::Min(Age, NameDuration - Age) / NameFade), 0.f, 1.f);
+		OutLabels.Add({Move.Actor.Get(), Move.IntroductionName, Opacity});
+	}
+}
+
 void AStageManager::FinishCurtainCastMoves(bool bEntering)
 {
 	for (const auto& Move : CastMoves)
@@ -254,7 +291,12 @@ void AStageManager::FinishCurtainCastMoves(bool bEntering)
 	if (bEntering)
 	{
 		const UStageDataAsset* Scenario = ActiveProduction->Scenes[ProductionSceneIndex].Scenario;
-		if (Scenario && !Scenario->SceneBriefing.IsEmpty())
+		if (Scenario && !Scenario->CastIntroductionNames.IsEmpty())
+		{
+			CurtainPhase = ECurtainPhase::SettlingCast;
+			CastIntroductionEnd = GetWorld()->GetTimeSeconds() + CastSettleTime;
+		}
+		else if (Scenario && !Scenario->SceneBriefing.IsEmpty())
 		{
 			CurtainPhase = ECurtainPhase::Briefing;
 			FText Error;
@@ -299,6 +341,11 @@ void AStageManager::TickCurtainProduction()
 			}
 			break;
 		}
+		if (bOpeningSignalPending && IsValid(Curtain->GetLever()))
+		{
+			bOpeningSignalPending = false;
+			SetCurtainSignal(true);
+		}
 		if (OpeningDeadline >= 0. && Now >= OpeningDeadline)
 		{
 			if (NextOpeningPenaltyAt < 0.)
@@ -315,9 +362,20 @@ void AStageManager::TickCurtainProduction()
 			}
 		}
 		break;
+	case ECurtainPhase::SettlingCast:
+		if (Now >= CastIntroductionEnd)
+		{
+			FText Error;
+			if (!StartProductionScene(Error)) FinishProduction(false, Error);
+		}
+		break;
 	case ECurtainPhase::Rotating:
 		if (const auto* Platform = ResolveTurntable(); Platform && Platform->GetCurrentSector() == ExpectedSector && Platform->IsNavigationReady())
-			MoveCurtainCast(ActiveProduction->Scenes[ProductionSceneIndex], true);
+		{
+			const auto& Scene = ActiveProduction->Scenes[ProductionSceneIndex];
+			if (Scene.Scenario->CastIntroductionNames.IsEmpty()) MoveCurtainCast(Scene, true);
+			else BeginCurtainOpening(false);
+		}
 		break;
 	case ECurtainPhase::Exiting:
 	case ECurtainPhase::Entering:
@@ -325,7 +383,7 @@ void AStageManager::TickCurtainProduction()
 		{
 			AActor* Actor = Move.Actor.Get();
 			const AActor* Mark = Move.Mark.Get();
-			if (Move.bStarted || !Actor || !Mark) continue;
+			if (Move.bStarted || !Actor || !Mark || Now < Move.StartAt) continue;
 			const auto* Physics = Actor->FindComponentByClass<UPhysicalMontageComponent>();
 			if (Physics && Physics->IsPhysicsMontageActive()) continue;
 			const auto* Pawn = Cast<APawn>(Actor);
@@ -333,12 +391,12 @@ void AStageManager::TickCurtainProduction()
 				Controller->MoveToLocation(Mark->GetActorLocation(), MarkRadius, false, true, true, false, nullptr, false);
 			Move.bStarted = true;
 		}
-		if (Now >= CastMoveDeadline || !CastMoves.ContainsByPredicate([](const FCastMove& Move)
+		if (Now >= CastMoveDeadline || (Now >= CastIntroductionEnd && !CastMoves.ContainsByPredicate([](const FCastMove& Move)
 		{
 			const AActor* Actor = Move.Actor.Get();
 			const AActor* Mark = Move.Mark.Get();
 			return Actor && Mark && FVector::DistSquared2D(Actor->GetActorLocation(), Mark->GetActorLocation()) > FMath::Square(MarkRadius);
-		}))
+		})))
 			FinishCurtainCastMoves(CurtainPhase == ECurtainPhase::Entering);
 		break;
 	default:

@@ -2,6 +2,7 @@
 #include "Components/Dialogue/DialogueComponent.h"
 #include "Components/Stage/StageMemberComponent.h"
 #include "Engine/World.h"
+#include "Stage/Commands/PickUpCommand.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "Stage/Core/Data/StageRecoveryRulesDataAsset.h"
 #include "Stage/Core/Data/StageCommandParameters.h"
@@ -11,6 +12,7 @@
 #include "StatusesInfo.h"
 #include "UObject/Package.h"
 #include "Stage/Cues/StageCueComponent.h"
+#include "Stage/Environment/StageSpotlightControl.h"
 #include "Stage/Environment/StageTurntable.h"
 
 DEFINE_LOG_CATEGORY(LogStageShiftStage);
@@ -487,7 +489,9 @@ void AStageManager::AdvanceStage()
 				PreviousStepResults = MoveTemp(CurrentStepResults);
 				CurrentStepResults.Reset();
 				CurrentStepIndex = NextStepIndex;
-				PlayerCues->NotifyStepStarted(PreparedSteps[CurrentStepIndex].StepId);
+				const FName StepId = PreparedSteps[CurrentStepIndex].StepId;
+				UpdateSpotlightPreparation(StepId);
+				PlayerCues->NotifyStepStarted(StepId);
 				const auto& Assignments = PreparedSteps[CurrentStepIndex].Commands;
 				for (const auto& Assignment : Assignments)
 					CurrentStepResults.Add(Assignment.GetEffectiveRoleId(), EStageCommandResult::None);
@@ -505,6 +509,7 @@ void AStageManager::BeginFinale()
 	UpdateTiming();
 	State = EStageState::Finalizing;
 	FinalizingStartedAt = GetWorld()->GetTimeSeconds();
+	UpdateSpotlightPreparation(NAME_None);
 	PlayerCues->NotifyStepStarted(NAME_None);
 	AddDiagnostic(TEXT("Finale started"));
 	bIssuingCommands = true;
@@ -567,6 +572,7 @@ void AStageManager::FinishStageIfReady()
 	const FGuid ProductionAtFinish = ProductionRunId;
 	const bool bCloseLastSceneOnTimeout = bFinaleTimedOut && RuntimeCurtain.IsValid() && ActiveProduction
 	    && ProductionSceneIndex == ActiveProduction->Scenes.Num() - 1;
+	if (IsProductionActive() && (!bFailed || bCloseLastSceneOnTimeout)) RecordSceneResult();
 	StageElapsedTime = GetStageElapsedTime();
 	CleanupStage();
 	if (StageId.IsValid())
@@ -583,6 +589,7 @@ void AStageManager::FinishStageIfReady()
 
 void AStageManager::CleanupStage()
 {
+	UpdateSpotlightPreparation(NAME_None);
 	PlayerCues->ResetCues();
 	for (auto& Entry : RootExecutions)
 		if (IsValid(Entry.Command)) Entry.Command->OnFinished.RemoveDynamic(this, &AStageManager::HandleRootFinished);
@@ -608,6 +615,37 @@ void AStageManager::CleanupStage()
 	bAdvanceRequested = false;
 	bFinaleTimedOut = false;
 	State = EStageState::Idle;
+}
+
+void AStageManager::UpdateSpotlightPreparation(FName StepId)
+{
+	if (!ActiveStage) return;
+	const auto& Preparation = ActiveStage->SpotlightPreparation;
+	TSet<FName> StepsToUse;
+	if (StepId.IsNone() || Preparation.CloseStepId == StepId ||
+	    (PreparingSpotlight.IsValid() && !Preparation.UseStepId.IsNone() && !ActiveStage->GetStepRange(StepId, Preparation.UseStepId, StepsToUse)))
+	{
+		if (auto* Spotlight = PreparingSpotlight.Get()) Spotlight->CloseAimPreparation();
+		PreparingSpotlight.Reset();
+		return;
+	}
+	if (Preparation.OfferStepId != StepId) return;
+	auto* Spotlight = Cast<AStageSpotlightControl>(GetTarget(Preparation.ControlId));
+	if (!IsValid(Spotlight)) return;
+	PreparingSpotlight = Spotlight;
+	Spotlight->OfferAimPreparation(GetParticipant(Preparation.FocusRoleId));
+}
+
+bool AStageManager::HasPreparedSpotlight() const
+{
+	const auto* Spotlight = PreparingSpotlight.Get();
+	return Spotlight && ActiveStage && Spotlight->HasPreparedAim(GetParticipant(ActiveStage->SpotlightPreparation.FocusRoleId));
+}
+
+bool AStageManager::IsSpotlightPreparationOpen() const
+{
+	const auto* Spotlight = PreparingSpotlight.Get();
+	return Spotlight && Spotlight->IsPreparingAim();
 }
 
 void AStageManager::HandleRootFinished(UStageMemberCommand* Command, EStageCommandResult Result)
@@ -772,13 +810,24 @@ void AStageManager::AccountCommandResult(UStageMemberCommand* Command, EStageCom
 		MaxLatenessSeconds = FMath::Max(MaxLatenessSeconds, CurrentLatenessSeconds);
 		CurrentLatenessLevel = ResolveLatenessLevel(CurrentLatenessSeconds);
 	}
-	if (Result != EStageCommandResult::Succeeded || Command->IsComposite() || !Command->HasStartedMainAction()) return;
-	const int32 EarnedScore = Command->GetEarnedScore();
-	if (EarnedScore <= 0) return;
-	float Multiplier = 1.0f;
-	if (Entry->CommandType == EStageCommandType::Scenario)
-		if (const float* Value = ScoreMultipliers.Find(ResolveLatenessLevel(GetCommandLateness(Command)))) Multiplier = *Value;
-	AddScore(FMath::RoundToInt(static_cast<double>(EarnedScore) * Multiplier));
+	const bool bSucceeded = Result == EStageCommandResult::Succeeded && !Command->IsComposite() && Command->HasStartedMainAction();
+	int32 Points = 0;
+	if (bSucceeded && Command->GetEarnedScore() > 0)
+	{
+		float Multiplier = 1.0f;
+		if (Entry->CommandType == EStageCommandType::Scenario)
+			if (const float* Value = ScoreMultipliers.Find(ResolveLatenessLevel(GetCommandLateness(Command)))) Multiplier = *Value;
+		Points = FMath::RoundToInt(static_cast<double>(Command->GetEarnedScore()) * Multiplier);
+	}
+	const auto* Pickup = State == EStageState::Running && Entry->CommandType == EStageCommandType::Scenario
+	    ? Cast<UPickUpCommand>(Command) : nullptr;
+	const bool bRated = Pickup && !Pickup->GetRatedCueId().IsNone() && Command->HasStartedMainAction();
+	const bool bPrecise = bRated && bSucceeded && Pickup->WasPrecise();
+	if (bPrecise) Points = static_cast<int32>(FMath::Min<int64>(static_cast<int64>(Points) + Pickup->GetPrecisionBonus(), MAX_int32));
+	const int32 PreviousScore = Score;
+	if (Points != 0) AddScore(Points);
+	if (bRated && PlayerCues && (bSucceeded || Result == EStageCommandResult::Failed))
+		PlayerCues->ReportRatedCueResult(Pickup->GetRatedCueId(), bSucceeded, bPrecise, Score - PreviousScore);
 }
 
 void AStageManager::ReceiveStageEvent(const FStageEvent& Event)

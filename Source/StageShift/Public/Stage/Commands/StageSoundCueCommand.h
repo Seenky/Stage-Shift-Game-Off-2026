@@ -14,7 +14,7 @@ class STAGESHIFT_API UStageSoundCueCommand : public UStageMemberCommand
 public:
 	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
 	virtual void ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const override;
-	virtual int32 GetEarnedScore() const override { return bPlayedOnTime ? Super::GetEarnedScore() : 0; }
+	virtual int32 GetEarnedScore() const override;
 
 protected:
 	virtual void OnPreStart_Implementation(const FStageExecutionContext& InContext) override;
@@ -36,6 +36,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Sound")
 	FStageSoundTiming Timing;
 
+	UPROPERTY(EditAnywhere, Category = "Sound", meta = (ClampMin = "0"))
+	int32 PrecisionBonus = 0;
+
 	UPROPERTY(EditAnywhere, Category = "Scenario", meta = (GetOptions = "GetTargetOptions"))
 	FName RequiredPropId;
 
@@ -53,4 +56,5 @@ private:
 
 	float NeededTime = 0.0f;
 	bool bPlayedOnTime = false;
+	bool bPrecise = false;
 };

@@ -71,9 +71,16 @@ void UStageBriefingWidget::SetProps(TConstArrayView<FStageBriefingProp> Props)
 	PropInventory->SetVisibility(PropCards->HasAnyChildren() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
 
-void UStageBriefingWidget::SetProductionResult(AStageManager* InManager, const FText& Text, int32 Score, int32 Stars, int32 TotalStars)
+void UStageBriefingWidget::SetProductionResult(AStageManager* InManager, const FText& Text, int32 Score, int32 Stars, int32 TotalStars, const FText& Highlights)
 {
 	SetSceneBriefing(InManager, Text);
+	if (ResultHighlights)
+	{
+		ResultHighlights->SetText(Highlights);
+		ResultHighlights->SetVisibility(Highlights.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	}
+	if (ResultHighlightsPanel)
+		ResultHighlightsPanel->SetVisibility(Highlights.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	if (auto* Header = Cast<UTextBlock>(GetWidgetFromName(TEXT("Header"))))
 		Header->SetText(NSLOCTEXT("StageBriefing", "ResultHeader", "Итог спектакля"));
 	OnProductionResultPresented(Score, Stars, TotalStars);

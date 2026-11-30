@@ -266,6 +266,7 @@ void AStageSoundControl::RefreshSelector()
 void AStageSoundControl::SetTiming(float OpenedAt)
 {
 	Window.OpenedAt = OpenedAt;
+	Window.PrecisionWindow.Reset();
 	if (WindowTiming.bUntimed)
 	{
 		Window.EarliestAt = Window.LatestAt = Window.ExpiresAt = 0.f;
@@ -274,6 +275,9 @@ void AStageSoundControl::SetTiming(float OpenedAt)
 	const float ExpectedAt = Window.OpenedAt + FMath::Max(0.f, WindowTiming.ExpectedDelay);
 	Window.EarliestAt = FMath::Max(Window.OpenedAt, ExpectedAt - FMath::Max(0.f, WindowTiming.EarlyTolerance));
 	Window.LatestAt = ExpectedAt + FMath::Max(0.f, WindowTiming.LateTolerance);
+	if (WindowTiming.PrecisionTolerance > 0.f)
+		Window.PrecisionWindow.Emplace(FMath::Max(Window.EarliestAt, ExpectedAt - WindowTiming.PrecisionTolerance),
+		    FMath::Min(Window.LatestAt, ExpectedAt + WindowTiming.PrecisionTolerance));
 	Window.ExpiresAt = Window.OpenedAt + WindowTiming.GetDuration();
 	GetWorld()->GetTimerManager().SetTimer(WindowTimer, this, &ThisClass::ExpireWindow, Window.ExpiresAt - Window.OpenedAt, false);
 }

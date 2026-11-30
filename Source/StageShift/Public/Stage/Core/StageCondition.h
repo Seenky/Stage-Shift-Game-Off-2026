@@ -72,6 +72,17 @@ public:
 	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
 };
 
+UCLASS(meta = (DisplayName = "Spotlight Prepared"))
+class STAGESHIFT_API UStageSpotlightPreparedCondition : public UStageCondition
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, Category = "Condition") bool bExpected = true;
+	virtual bool Evaluate_Implementation(AStageManager* Manager) const override;
+	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
+};
+
 UCLASS()
 class STAGESHIFT_API UStageBranch : public UObject
 {

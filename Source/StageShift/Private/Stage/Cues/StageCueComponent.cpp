@@ -276,6 +276,9 @@ bool UStageCueComponent::ShowCueInternal(const FStageCueDefinition& Definition, 
 	Cue->PropThrowWindow.Reset();
 	Cue->SoundEarliestAt = Cue->SoundLatestAt = Cue->SoundFeedbackUntil = 0.0;
 	Cue->SoundFeedback = FText::GetEmpty();
+	Cue->SoundPrecisionWindow.Reset();
+	Cue->RatedResult = FText::GetEmpty();
+	Cue->RatedPoints = 0;
 	Cue->bSoundWindowClosed = false;
 	Cue->bSoundSucceeded = false;
 	Cue->bKeepSignalVisible = false;
@@ -349,13 +352,14 @@ void UStageCueComponent::SetSoundWindow(FName CueId, const FStageSoundWindow& Wi
 	{
 		Cue->SoundEarliestAt = Window.EarliestAt;
 		Cue->SoundLatestAt = Window.LatestAt;
+		Cue->SoundPrecisionWindow = Window.PrecisionWindow;
 		SetCueTimeRemaining(CueId, FMath::Max(0.0f, Window.ExpiresAt - Window.OpenedAt));
 		if (Cue->View.bHasDeadline) Cue->Deadline = Window.ExpiresAt;
 		Refresh();
 	}
 }
 
-void UStageCueComponent::ReportSoundResult(FName CueId, EStageSoundResult Result, bool bWindowActive)
+void UStageCueComponent::ReportSoundResult(FName CueId, EStageSoundResult Result, bool bWindowActive, bool bPrecise)
 {
 	if (!GetWorld()) return;
 	auto* Cue = Cues.FindByPredicate([CueId](const auto& Entry) { return Entry.View.CueId == CueId; });
@@ -372,7 +376,26 @@ void UStageCueComponent::ReportSoundResult(FName CueId, EStageSoundResult Result
 	Cue->bSoundWindowClosed = !bWindowActive;
 	Cue->bSoundSucceeded = Result == EStageSoundResult::OnTime;
 	Cue->SoundFeedbackUntil = GetWorld()->GetTimeSeconds() + (bWindowActive ? 0.6 : 0.9);
+	if (Cue->bSoundSucceeded && Cue->SoundPrecisionWindow.IsSet())
+	{
+		ReportRatedCueResult(CueId, true, bPrecise, 0);
+		return;
+	}
 	UpdatePresentation();
+}
+
+void UStageCueComponent::ReportRatedCueResult(FName CueId, bool bSucceeded, bool bPrecise, int32 Points)
+{
+	if (auto* Cue = Cues.FindByPredicate([CueId](const FStageCueRuntime& Entry) { return Entry.View.CueId == CueId; }))
+	{
+		Cue->RatedResult = !bSucceeded ? NSLOCTEXT("StageCues", "DeliveryMissed", "Пропуск")
+		    : bPrecise ? NSLOCTEXT("StageCues", "DeliveryPrecise", "Точно") : NSLOCTEXT("StageCues", "DeliveryOnTime", "В срок");
+		Cue->RatedPoints = Points;
+		Cue->View.State = EStageCueState::Completed;
+		Cue->View.bHasDeadline = false;
+		Cue->CompletedAt = GetWorld()->GetTimeSeconds();
+		UpdatePresentation();
+	}
 }
 
 void UStageCueComponent::ReportProblem(FName CueId, const FText& Details)
@@ -451,7 +474,7 @@ void UStageCueComponent::NotifyStepStarted(FName StepId)
 	const double Now = GetWorld()->GetTimeSeconds();
 	Cues.RemoveAll([&](const FStageCueRuntime& Cue)
 	{
-		if (Cue.Definition.Kind == EStageCueKind::Sound && Cue.View.State == EStageCueState::Upcoming)
+		if (Cue.View.State == EStageCueState::Upcoming)
 		{
 			TSet<FName> StepsToActivation;
 			return StepId.IsNone() || !DefinitionSource->GetStepRange(StepId, Cue.Definition.ActivateAtStepId, StepsToActivation);
@@ -471,7 +494,9 @@ void UStageCueComponent::NotifyStepStarted(FName StepId)
 	}
 	for (const FStageCueDefinition& Definition : DefinitionSource->PlayerCues)
 	{
-		if (Definition.HideAtStepId == StepId) DismissCue(Definition.CueId);
+		if (Definition.HideAtStepId == StepId && !Cues.ContainsByPredicate([&Definition](const FStageCueRuntime& Cue)
+		    { return Cue.View.CueId == Definition.CueId && !Cue.RatedResult.IsEmpty(); }))
+			DismissCue(Definition.CueId);
 		if (Definition.ShowAtStepId == StepId) ShowCue(Definition);
 		if (Definition.ActivateAtStepId == StepId) ActivateCue(Definition.CueId);
 	}
@@ -566,10 +591,14 @@ TArray<int32> UStageCueComponent::GetVisibleIndices(bool bSignalsOnly, bool bDed
 		}
 		if (bSignalsOnly && !Cue.bKeepUntilStepEnds && !bPreparing)
 		{
-			if (View.State != EStageCueState::Active && View.State != EStageCueState::Problem) continue;
-			const bool bShowExpired = !bDeduplicateKinds && View.bOverdue && Now < Cue.Deadline + 0.65;
-			if (!Cue.bKeepSignalVisible && !bShowExpired && Now >= Cue.SoundFeedbackUntil
-			    && (View.bHasDeadline ? Now >= Cue.Deadline : Now - Cue.SignalStartedAt >= UntimedSignalDuration)) continue;
+			const bool bShowRatedResult = !bDeduplicateKinds && !Cue.RatedResult.IsEmpty() && Now - Cue.CompletedAt < CompletedDisplayTime;
+			if (!bShowRatedResult)
+			{
+				if (View.State != EStageCueState::Active && View.State != EStageCueState::Problem) continue;
+				const bool bShowExpired = !bDeduplicateKinds && View.bOverdue && Now < Cue.Deadline + 0.65;
+				if (!Cue.bKeepSignalVisible && !bShowExpired && Now >= Cue.SoundFeedbackUntil
+				    && (View.bHasDeadline ? Now >= Cue.Deadline : Now - Cue.SignalStartedAt >= UntimedSignalDuration)) continue;
+			}
 		}
 		Indices.Add(Index);
 	}
@@ -707,6 +736,7 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 	{
 		FStagePerformanceCue Tag;
 		int32 StepsUntilActivation;
+		TOptional<FStagePerformanceCue> Alternative;
 	};
 	TArray<FStagePerformanceCue, TInlineAllocator<6>> Tags;
 	TArray<FPreparationCue, TInlineAllocator<3>> Preparations;
@@ -715,21 +745,45 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 	const bool bCanPreview = Stage.GetState() == EStageState::Running && bShowPreparation;
 	const double Now = GetWorld()->GetTimeSeconds();
 	const int32 Limit = FMath::Clamp(MaxCards, 1, 5);
+	bool bShowingChoice = false;
 	const auto HasActiveCard = [&Tags](const FStagePerformanceCue& Cue)
 	{
 		return Tags.ContainsByPredicate([&Cue](const FStagePerformanceCue& Tag) { return Tag.Kind == Cue.Kind && Tag.Number == Cue.Number; });
+	};
+	const auto MakeAlternative = [](const FStagePerformanceCue& Tag, const FStageSpotlightPreparation& Preparation, bool bLightReady)
+	{
+		FStagePerformanceCue Alternative;
+		Alternative.Kind = Preparation.bReplacesProp ? EStageCueKind::Lighting : Tag.Kind;
+		Alternative.Caption = Preparation.AlternativeCaption;
+		Alternative.TargetLabel = bLightReady ? NSLOCTEXT("StageCues", "PrepLightReady", "Свет готов") : Preparation.AlternativeLabel;
+		Alternative.StatusLabel = NSLOCTEXT("StageCues", "ChoiceOr", "ИЛИ");
+		Alternative.Phase = EStageCueWindowPhase::Waiting;
+		Alternative.bPreparation = true;
+		Alternative.ItemIcon = Preparation.AlternativeIcon.Get();
+		return Alternative;
 	};
 	for (int32 Index : GetVisibleIndices(true, false))
 	{
 		auto& Cue = Cues[Index];
 		const EStageCueKind Kind = Cue.Definition.Kind;
-		const bool bSoundCompleted = Cue.bSoundWindowClosed && Cue.bSoundSucceeded;
+		const bool bSoundCompleted = Cue.RatedResult.IsEmpty() && Cue.bSoundWindowClosed && Cue.bSoundSucceeded;
 		if (bSoundCompleted && !Cue.bKeepUntilStepEnds) continue;
 
 		const auto* Recipient = Cue.Definition.Targets.FindByPredicate([](const FStageCueTarget& Target)
 		    { return Target.Type == EStageCueMarkerType::Recipient; });
 		AActor* Actor = Recipient ? Stage.GetParticipant(Recipient->BindingId) : nullptr;
 		if (!Actor && !Cue.Definition.SubjectRoleId.IsNone()) Actor = Stage.GetParticipant(Cue.Definition.SubjectRoleId);
+		AStageSoundControl* SoundConsole = nullptr;
+		if (!Actor && Kind == EStageCueKind::Sound)
+		{
+			for (const FStageCueTarget& Target : Cue.Definition.Targets)
+			{
+				if (Target.Type != EStageCueMarkerType::Object) continue;
+				SoundConsole = Cast<AStageSoundControl>(ResolveTarget(Target, Cue));
+				if (SoundConsole) break;
+			}
+			Actor = SoundConsole;
+		}
 		if (!Actor)
 			if (const UStageMemberComponent* Performer = Cue.Performer.Get()) Actor = Performer->GetOwner();
 		if (!Actor) Actor = Cue.ActorOverride.Get();
@@ -751,6 +805,11 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		{
 			WindowStart = ElapsedFractionAt(Cue, Cue.SoundEarliestAt);
 			WindowEnd = ElapsedFractionAt(Cue, Cue.SoundLatestAt);
+			if (Cue.SoundPrecisionWindow.IsSet())
+			{
+				WindowStart = ElapsedFractionAt(Cue, Cue.SoundPrecisionWindow->GetLowerBoundValue());
+				WindowEnd = ElapsedFractionAt(Cue, Cue.SoundPrecisionWindow->GetUpperBoundValue());
+			}
 			if (Phase != EStageCueWindowPhase::Closed && Now < Cue.SoundEarliestAt) Phase = EStageCueWindowPhase::Waiting;
 		}
 		else if (Kind == EStageCueKind::Props && IsValid(Actor))
@@ -780,9 +839,23 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		FStagePerformanceCue Tag{Kind, Number > 0 ? Actor : nullptr, Number, Phase, StartsAt, EndsAt, WindowStart, WindowEnd, PausedProgress, bUpcoming || bWaitingForSound};
 		Tag.Caption = Cue.View.Title;
 		Tag.TargetLabel = Cue.Definition.TargetLabel;
+		if (SoundConsole && Tag.TargetLabel.IsEmpty())
+			Tag.TargetLabel = NSLOCTEXT("StageCues", "SoundConsoleTarget", "Пульт звука");
+		if (Kind == EStageCueKind::Sound && Cue.SoundPrecisionWindow.IsSet() && Phase == EStageCueWindowPhase::Open)
+			Tag.StatusLabel = Cue.SoundPrecisionWindow->Contains(Now) ? NSLOCTEXT("StageCues", "DeliveryPrecise", "Точно")
+			    : NSLOCTEXT("StageCues", "DeliveryOnTime", "В срок");
 		if (Kind == EStageCueKind::Props) Tag.ItemIcon = Cue.Definition.Icon.Get();
 		if (Kind == EStageCueKind::Mechanism) Tag.SymbolOverride = GetMechanismSymbol(Actor);
-		if (Kind == EStageCueKind::Props && IsValid(Actor))
+		if (!Cue.RatedResult.IsEmpty())
+		{
+			Tag.Actor = nullptr;
+			Tag.Number = 0;
+			Tag.Phase = EStageCueWindowPhase::Hidden;
+			Tag.StatusLabel = Cue.RatedResult;
+			Tag.TargetLabel = Cue.RatedPoints > 0
+			    ? FText::Format(NSLOCTEXT("StageCues", "DeliveryPoints", "+{0} очков"), FText::AsNumber(Cue.RatedPoints)) : FText::GetEmpty();
+		}
+		else if (Kind == EStageCueKind::Props && IsValid(Actor))
 		{
 			const auto* Member = Actor->FindComponentByClass<UStageMemberComponent>();
 			const auto* ActivePickup = !bUpcoming && Member ? Member->GetActivePickUpCommand() : nullptr;
@@ -793,6 +866,21 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 				if (Pickup)
 					for (FName Id : Pickup->GetPickupTargets())
 						if (auto* Prop = Cast<AStagePhysicsActor>(Stage.GetTarget(Id)); IsValid(Prop)) Tag.PickupTargets.AddUnique(Prop);
+				if (Phase == EStageCueWindowPhase::Open && ActivePickup && ActivePickup->GetRatedCueId() == Cue.Definition.CueId)
+					if (const TOptional<double> PrecisionEndsAt = ActivePickup->GetPrecisionEndsAt(); PrecisionEndsAt.IsSet())
+					{
+						const auto Window = ActivePickup->GetPropThrowWindow();
+						const bool bPrecisionWindow = Now < *PrecisionEndsAt;
+						Tag.StartsAt = bPrecisionWindow ? Window->GetLowerBoundValue() : *PrecisionEndsAt;
+						Tag.EndsAt = bPrecisionWindow ? *PrecisionEndsAt : Window->GetUpperBoundValue();
+						Tag.WindowStart = 0.f;
+						Tag.WindowEnd = 1.f;
+						const FText Seconds = FText::AsNumber(FMath::CeilToInt(Tag.EndsAt - Now));
+						Tag.StatusLabel = FText::Format(bPrecisionWindow ? NSLOCTEXT("StageCues", "DeliveryPrecisionTimer", "Точно {0} с")
+						    : NSLOCTEXT("StageCues", "DeliveryRegularTimer", "В срок {0} с"), Seconds);
+						const int64 Points = static_cast<int64>(ActivePickup->ScoreValue) + (bPrecisionWindow ? ActivePickup->GetPrecisionBonus() : 0);
+						Tag.TargetLabel = FText::Format(NSLOCTEXT("StageCues", "DeliveryTargetPoints", "{0} · +{1}"), Tag.TargetLabel, FText::AsNumber(Points));
+					}
 			}
 		}
 		if (!bUpcoming && bWaitingForSound)
@@ -800,21 +888,63 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 			Preparations.Add({Tag, 0});
 			continue;
 		}
+		TOptional<FStagePerformanceCue> Alternative;
+		const auto* Preparation = ActiveStage ? &ActiveStage->SpotlightPreparation : nullptr;
+		if (Preparation && Cue.Definition.CueId == Preparation->PreviewCueId && Cue.RatedResult.IsEmpty() &&
+		    (Preparation->bReplacesProp ? bUpcoming && Stage.IsSpotlightPreparationOpen()
+		                               : bUpcoming || Phase == EStageCueWindowPhase::Waiting || Phase == EStageCueWindowPhase::Open))
+		{
+			const bool bLightReady = Stage.HasPreparedSpotlight();
+			if (bLightReady && Preparation->bReplacesProp)
+			{
+				Tag = MakeAlternative(Tag, *Preparation, false);
+				Tag.Caption = NSLOCTEXT("StageCues", "PreparedLightTitle", "Свет");
+				Tag.TargetLabel = Preparation->FocusLabel;
+				Tag.StatusLabel = NSLOCTEXT("StageCues", "PreparedLightReady", "Готов");
+			}
+			else if (!Preparation->AlternativeCaption.IsEmpty())
+			{
+				Alternative = MakeAlternative(Tag, *Preparation, bLightReady);
+			}
+			else if (Stage.IsSpotlightPreparationOpen() && !Preparation->AlternativeLabel.IsEmpty())
+			{
+				Tag.TargetLabel = Preparation->AlternativeLabel;
+			}
+		}
+		if (bUpcoming && Preparation && Preparation->bReplacesProp && Cue.Definition.CueId == Preparation->PreviewCueId &&
+		    ActiveStage->Steps.IsValidIndex(CurrentStep) && ActiveStage->Steps[CurrentStep].StepId == Preparation->UseStepId &&
+		    !Stage.IsSpotlightPreparationOpen())
+			continue;
 		if (!bUpcoming)
 		{
-			if (Tags.Num() < Limit && !HasActiveCard(Tag)) Tags.Add(Tag);
+			if (Tags.Num() < Limit && !HasActiveCard(Tag))
+			{
+				Tags.Add(Tag);
+				if (Alternative.IsSet() && Tags.Num() < Limit)
+				{
+					Tags.Add(Alternative.GetValue());
+					bShowingChoice = true;
+				}
+			}
 			continue;
 		}
 		if (!bCanPreview || !ActiveStage->Steps.IsValidIndex(CurrentStep)) continue;
 		TSet<FName> StepsToActivation;
 		if (ActiveStage->GetStepRange(ActiveStage->Steps[CurrentStep].StepId, Cue.Definition.ActivateAtStepId, StepsToActivation))
-			Preparations.Add({Tag, StepsToActivation.Num()});
+			Preparations.Add({Tag, StepsToActivation.Num(), MoveTemp(Alternative)});
 	}
 	const FPreparationCue* Next = nullptr;
 	for (const FPreparationCue& Preparation : Preparations)
 		if (!Next || Preparation.StepsUntilActivation < Next->StepsUntilActivation) Next = &Preparation;
-	if (Next) Tags.Add(Next->Tag);
-	if (Stage.IsWaitingForCurtainToOpen())
+	if (Next && Tags.Num() < Limit && !bShowingChoice)
+	{
+		if (!Next->Alternative.IsSet() || !Tags.ContainsByPredicate([](const FStagePerformanceCue& Tag) { return Tag.bPreparation; }))
+		{
+			Tags.Add(Next->Tag);
+			if (Next->Alternative.IsSet() && Tags.Num() < Limit) Tags.Add(Next->Alternative.GetValue());
+		}
+	}
+	if (Stage.IsWaitingForCurtainToOpen() || Stage.IsIntroducingCast())
 		if (const UStageDataAsset* Scenario = Stage.GetCurrentScenario(); Scenario && Scenario->bShowPreparationCues)
 			if (const auto* Cue = Scenario->PlayerCues.FindByPredicate([](const FStageCueDefinition& Definition) { return Definition.bPreviewBeforeCurtain; }))
 			{
@@ -825,6 +955,12 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 				Preview.Caption = Cue->Title;
 				Preview.TargetLabel = Cue->TargetLabel;
 				if (Cue->Kind == EStageCueKind::Props) Preview.ItemIcon = Cue->Icon.Get();
+				const auto& Preparation = Scenario->SpotlightPreparation;
+				if (Cue->CueId == Preparation.PreviewCueId && !Preparation.AlternativeCaption.IsEmpty() && Tags.Num() == 1 && Tags.Num() < Limit)
+				{
+					const FStagePerformanceCue Alternative = MakeAlternative(Preview, Preparation, false);
+					Tags.Add(Alternative);
+				}
 			}
 
 	EnsurePerformanceWidgets(&Stage);

@@ -12,6 +12,13 @@ class UStageBriefingWidget;
 class AStageTurntable;
 class AStageCurtainRail;
 class USoundBase;
+
+struct FStageCastIntroductionLabel
+{
+	AActor* Actor = nullptr;
+	FText Name;
+	float Opacity = 1.f;
+};
 DECLARE_LOG_CATEGORY_EXTERN(LogStageShiftStage, Log, All);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FStageFinishedById, FName, StageKey, bool, bSucceeded, FText, Reason);
@@ -67,6 +74,7 @@ public:
 	const UStageProductionDataAsset* GetActiveProduction() const { return ActiveProduction; }
 	const UStageDataAsset* GetCurrentScenario() const;
 	bool IsWaitingForCurtainToOpen() const;
+	bool IsIntroducingCast() const;
 
 	UFUNCTION(BlueprintPure, Category = "Production") FText GetPreparationPrompt() const;
 	UFUNCTION(BlueprintPure, Category = "Production") TArray<FString> GetPreparationErrors() const;
@@ -138,6 +146,9 @@ public:
 
 	UStageDataAsset* GetActiveStage() const { return ActiveStage; }
 	const FStageStep* FindPreparedStep(FName StepId) const;
+	bool HasPreparedSpotlight() const;
+	bool IsSpotlightPreparationOpen() const;
+	void GetCastIntroductionLabels(TArray<FStageCastIntroductionLabel>& OutLabels) const;
 	int32 GetCurrentStepIndex() const { return CurrentStepIndex; }
 	UFUNCTION(BlueprintPure, Category = "Stage")
 
@@ -157,7 +168,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	enum class ECurtainPhase : uint8 { Idle, Briefing, Opening, Playing, Closing, Exiting, Rotating, Entering };
+	enum class ECurtainPhase : uint8 { Idle, Briefing, Opening, Playing, Closing, Exiting, Rotating, Entering, SettlingCast };
 	struct FCastMove
 	{
 		TWeakObjectPtr<AActor> Actor;
@@ -165,6 +176,8 @@ private:
 		TArray<TWeakObjectPtr<AActor>> AddedMoveIgnores;
 		bool bRestoreDollPhysics = false;
 		bool bStarted = false;
+		FText IntroductionName;
+		double StartAt = 0.;
 	};
 	AActor* ResolveLevelActor(const FSoftObjectPath& Reference) const;
 	void BeginCurtainOpening(bool bFirstScene);
@@ -176,6 +189,7 @@ private:
 	void ClearCurtainCastMoves();
 	void FinishCurtainCastMoves(bool bEntering);
 	void ShowProductionResult();
+	void RecordSceneResult();
 	TWeakObjectPtr<AStageCurtainRail> RuntimeCurtain;
 	TMap<FName, TWeakObjectPtr<AActor>> RuntimeCast;
 	TArray<FCastMove> CastMoves;
@@ -183,6 +197,8 @@ private:
 	double OpeningDeadline = -1.;
 	double NextOpeningPenaltyAt = -1.;
 	double CastMoveDeadline = 0.;
+	double CastIntroductionEnd = 0.;
+	bool bOpeningSignalPending = false;
 	int32 ExpectedSector = INDEX_NONE;
 	bool QueueSceneBriefing(const FText& Text, FText& Error, const UStageDataAsset* Scenario = nullptr);
 	void RefreshSceneBriefing();
@@ -221,6 +237,7 @@ private:
 	bool bManagerEndingPlay = false;
 	bool bProductionAdvancePending = false;
 	FGuid ProductionRunId;
+	TArray<FText> ProductionHighlights;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<AActor>> ActiveTargetBindings;
 	mutable bool bUseValidationTargets = false;
 	mutable TMap<FName, TObjectPtr<AActor>> ValidationTargets;
@@ -236,6 +253,7 @@ private:
 	void FailStage(const FText& Reason);
 	void FinishStageIfReady();
 	void CleanupStage();
+	void UpdateSpotlightPreparation(FName StepId);
 	void UpdateTiming();
 	void UpdateDebugDisplay();
 	void RemoveDebugDisplay();
@@ -261,6 +279,7 @@ private:
 	EStageState State = EStageState::Idle;
 	UPROPERTY(Transient)
 	TObjectPtr<UStageDataAsset> ActiveStage;
+	TWeakObjectPtr<class AStageSpotlightControl> PreparingSpotlight;
 	int32 Score = 0;
 	float StageElapsedTime = 0.0f;
 	int32 CurrentStepIndex = INDEX_NONE;

@@ -8,6 +8,9 @@
 void UStageSoundCueCommand::ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const
 {
 	Super::ValidateDefinition(Data, Path, Errors);
+	if (PrecisionBonus < 0 || !FMath::IsFinite(Timing.PrecisionTolerance) || Timing.PrecisionTolerance < 0.f ||
+	    (PrecisionBonus > 0 && (SoundId.IsNone() || Timing.bUntimed || Timing.PrecisionTolerance <= 0.f)))
+		Errors.Add(Path + TEXT(" / Precision scoring requires a named, timed sound and a positive precision tolerance"));
 	if (!Data || SoundControlId.IsNone() || !Data->TargetIds.Contains(SoundControlId))
 		Errors.Add(Path + TEXT(" / Sound Control Id must be a declared target"));
 	if (Data && !RequiredPropId.IsNone() && !Data->TargetIds.Contains(RequiredPropId))
@@ -38,6 +41,7 @@ void UStageSoundCueCommand::ValidateContext(const FStageExecutionContext& InCont
 void UStageSoundCueCommand::OnPreStart_Implementation(const FStageExecutionContext& InContext)
 {
 	bPlayedOnTime = false;
+	bPrecise = false;
 	const auto* Control = Cast<AStageSoundControl>(ResolveTarget(InContext, SoundControlId));
 	NeededTime = !SoundId.IsNone() ? Timing.GetDuration() : Control ? Control->GetWindowDuration() : 0.0f;
 }
@@ -66,5 +70,15 @@ UStageAction* UStageSoundCueCommand::CreateMainAction_Implementation(const FStag
 void UStageSoundCueCommand::OnMainActionResult_Implementation(UStageAction* Action, EStageActionResult ActionResult)
 {
 	Super::OnMainActionResult_Implementation(Action, ActionResult);
-	if (const auto* Sound = Cast<UStageSoundCueAction>(Action); Sound && Sound->WasPlayedOnTime()) bPlayedOnTime = true;
+	if (const auto* Sound = Cast<UStageSoundCueAction>(Action); Sound && Sound->WasPlayedOnTime())
+	{
+		bPlayedOnTime = true;
+		bPrecise |= Sound->WasPrecise();
+	}
+}
+
+int32 UStageSoundCueCommand::GetEarnedScore() const
+{
+	if (!bPlayedOnTime) return 0;
+	return static_cast<int32>(FMath::Min<int64>(static_cast<int64>(ScoreValue) + (bPrecise ? PrecisionBonus : 0), MAX_int32));
 }

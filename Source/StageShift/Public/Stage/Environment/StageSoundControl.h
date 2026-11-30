@@ -41,6 +41,7 @@ struct FStageSoundTiming
 	UPROPERTY(EditAnywhere, Category = "Stage|Sound", meta = (ClampMin = "0.1", Units = "s")) float RetryDelay = 0.65f;
 	UPROPERTY(EditAnywhere, Category = "Stage|Sound") bool bRetryLate = false;
 	UPROPERTY(EditAnywhere, Category = "Stage|Sound") bool bUntimed = false;
+	UPROPERTY(EditAnywhere, Category = "Stage|Sound", meta = (ClampMin = "0.0", Units = "s", ToolTip = "Half-width of the precision window around the expected beat. Zero disables precision.")) float PrecisionTolerance = 0.f;
 
 	float GetDuration() const;
 };
@@ -60,6 +61,8 @@ struct FStageSoundWindow
 	UPROPERTY(BlueprintReadOnly, Category = "Stage|Sound") float ExpiresAt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Stage|Sound") int32 Attempt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Stage|Sound") bool bActive = false;
+
+	TOptional<TRange<double>> PrecisionWindow;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FStageSoundResultEvent, const FStageSoundWindow&, Window, EStageSoundResult, Result);

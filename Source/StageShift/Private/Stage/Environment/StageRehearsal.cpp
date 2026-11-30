@@ -306,14 +306,13 @@ void AStageRehearsal::Tick(float DeltaSeconds)
 		break;
 	case ERehearsalStep::PerformerWalk: WalkPerformer(); break;
 	case ERehearsalStep::Lighting:
-		if (SpotlightControl->GetSpotlightState() == EStageSpotlightState::Aiming)
+		if (bPerformerInBeam && GetWorld()->GetTimeSeconds() >= NextStepAt && SpotlightControl->IsTargetInBeam())
 		{
-			const bool bInBeam = SpotlightControl->IsTargetInBeam();
-			if (bPerformerInBeam != bInBeam)
-			{
-				bPerformerInBeam = bInBeam;
-				Cues->SetCueDetails(RehearsalCueId, PromptDetails());
-			}
+			SetStep(ERehearsalStep::LightingDone);
+			Cues->SetCueDetails(RehearsalCueId, PromptDetails());
+			Cues->ResolveCue(RehearsalCueId);
+			SpotlightControl->ReleaseCue(*this, true);
+			NextStepAt = GetWorld()->GetTimeSeconds() + 1.1;
 		}
 		break;
 	case ERehearsalStep::LightingDone:
@@ -420,20 +419,10 @@ void AStageRehearsal::WalkPerformer()
 void AStageRehearsal::OnSpotlight(FName CueId, AActor* Target, EStageSpotlightState State)
 {
 	if (Step != ERehearsalStep::Lighting || CueId != RehearsalCueId || Target != Performer) return;
-	if (State == EStageSpotlightState::Aiming || State == EStageSpotlightState::Ready)
-	{
-		bPerformerInBeam = false;
-		bMissedLight = State == EStageSpotlightState::Ready && !SpotlightControl->IsTargetInBeam();
-		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
-		return;
-	}
-	if (State != EStageSpotlightState::TargetLit) return;
-
-	SetStep(ERehearsalStep::LightingDone);
+	bPerformerInBeam = State == EStageSpotlightState::TargetLit;
+	bMissedLight = State == EStageSpotlightState::Ready && !SpotlightControl->IsTargetInBeam();
+	if (bPerformerInBeam) NextStepAt = GetWorld()->GetTimeSeconds() + AStageSpotlightControl::DefaultHoldSeconds;
 	Cues->SetCueDetails(RehearsalCueId, PromptDetails());
-	Cues->ResolveCue(RehearsalCueId);
-	SpotlightControl->ReleaseCue(*this, true);
-	NextStepAt = GetWorld()->GetTimeSeconds() + 1.1;
 }
 
 void AStageRehearsal::StartSound()
@@ -519,14 +508,14 @@ FText AStageRehearsal::PromptDetails() const
 		    ? LOCTEXT("AudienceSeesPlayer", "Ты на виду у зрителей. Вернись за кулисы к пульту.")
 		    : LOCTEXT("StayBackstageForLight", "Оставайся за кулисами. Если зрители тебя увидят, потеряешь очки. Подойди к пульту.");
 	case ERehearsalStep::Lighting:
-		if (bPerformerInBeam) return FText::Format(LOCTEXT("LightConfirm", "Луч на актёре. Нажми {0}, чтобы подтвердить."), InteractionKey());
+		if (bPerformerInBeam) return LOCTEXT("LightHold", "Подержи луч на актёре.");
 		if (bMissedLight) return FText::Format(LOCTEXT("LightMiss", "Луч прошёл мимо актёра. Нажми {0} и попробуй снова."), InteractionKey());
 		if (SpotlightControl->GetSpotlightState() == EStageSpotlightState::Aiming)
 			return InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
 			    ? LOCTEXT("AimStick", "Наведи луч на актёра правым стиком.") : LOCTEXT("AimMouse", "Наведи луч на актёра мышью.");
 		return FText::Format(InputDevice.IsValid() && InputDevice->GetInputDevice() != EStageInputDevice::KeyboardMouse
-		    ? LOCTEXT("LightStick", "Нажми {0} у пульта. Наведи луч правым стиком и нажми {0} ещё раз.")
-		    : LOCTEXT("LightMouse", "Нажми {0} у пульта. Наведи луч мышью и нажми {0} ещё раз."), InteractionKey());
+		    ? LOCTEXT("LightStick", "Нажми {0} у пульта. Наведи луч правым стиком и подержи на актёре.")
+		    : LOCTEXT("LightMouse", "Нажми {0} у пульта. Наведи луч мышью и подержи на актёре."), InteractionKey());
 	case ERehearsalStep::LightingDone: return LOCTEXT("LightDone", "Актёр в луче. Дождись сигнала к стуку.");
 	case ERehearsalStep::Sound: return FText::Format(LOCTEXT("Knock", "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."), InteractionKey());
 	case ERehearsalStep::SoundRetry: return LOCTEXT("SoundRetry", "Пропущен сигнал. Дождись следующей попытки.");

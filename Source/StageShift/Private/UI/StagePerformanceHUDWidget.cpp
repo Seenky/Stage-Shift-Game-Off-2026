@@ -163,6 +163,15 @@ void UStagePerformanceTagWidget::NativeTick(const FGeometry& Geometry, float Del
 	}
 }
 
+void UStagePerformanceTagWidget::PresentName(const FText& Name)
+{
+	if (!LastCaption.EqualTo(Name))
+	{
+		LastCaption = Name;
+		ActorNumber->SetText(Name);
+	}
+}
+
 void UStagePerformanceHUDWidget::SetSource(AStageManager& Stage)
 {
 	Source = &Stage;
@@ -222,7 +231,7 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 		if (auto* Tag = GetTag(*CueTags, CueTagClass, CueCount))
 		{
 			++CueCount;
-			Tag->Present(Cue);
+			Tag->Present(Cue, Cue.StatusLabel.IsEmpty() ? nullptr : &Cue.StatusLabel);
 			Tag->SetVisibility(ESlateVisibility::HitTestInvisible);
 			for (AStagePhysicsActor* Prop : Cue.PickupTargets) PickupTargets.AddUnique(Prop);
 		}
@@ -423,6 +432,67 @@ void UStagePerformanceHUDWidget::PositionActorTags(const FGeometry& Geometry)
 	}
 }
 
+void UStagePerformanceHUDWidget::PositionCastIntroductions(const FGeometry& Geometry, float DeltaSeconds)
+{
+	if (!CastIntroductionLayer || !GetOwningPlayer()) return;
+	TArray<FStageCastIntroductionLabel> Labels;
+	if (const auto* Stage = Source.Get()) Stage->GetCastIntroductionLabels(Labels);
+	for (auto It = CastIntroductionPositions.CreateIterator(); It; ++It)
+		if (!Labels.ContainsByPredicate([Actor = It.Key().Get()](const FStageCastIntroductionLabel& Label) { return Label.Actor == Actor; }))
+			It.RemoveCurrent();
+	const FVector2D ViewSize = Geometry.GetLocalSize();
+	const FBox2D Viewport(FVector2D::ZeroVector, ViewSize);
+	TArray<FBox2D, TInlineAllocator<4>> Occupied;
+	const double FollowAlpha = 1.0 - FMath::Exp(-22.0 * DeltaSeconds);
+	const double MaxHeightStep = 320.0 * FMath::Min(DeltaSeconds, 1.0f / 30.0f);
+	int32 Visible = 0;
+	for (const auto& Label : Labels)
+	{
+		const auto* Character = Cast<ACharacter>(Label.Actor);
+		if (!IsValid(Label.Actor) || Label.Actor->IsHidden()) continue;
+		const FVector Head = Character ? Character->GetActorLocation() + FVector(0., 0., Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight())
+		    : Label.Actor->GetActorLocation();
+		FVector2D Position;
+		if (!UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), Head, Position, true) || !Viewport.IsInsideOrOn(Position)) continue;
+		auto* Tag = GetTag(*CastIntroductionLayer, CastIntroductionTagClass, Visible++);
+		if (!Tag) continue;
+		Tag->PresentName(Label.Name);
+		Tag->SetVisibility(ESlateVisibility::HitTestInvisible);
+		Tag->SetRenderOpacity(Label.Opacity);
+		Tag->ForceLayoutPrepass();
+		const FVector2D Half = Tag->GetDesiredSize() * 0.5;
+		const FVector2D Min = FVector2D(14., 80.) + Half;
+		const FVector2D Max = ViewSize - FVector2D(14., 48.) - Half;
+		const FVector2D Preferred = (Position - FVector2D(0., Half.Y + 10.)).ComponentMax(Min).ComponentMin(Max);
+		// Keep the name above its actor. Overlap changes its height without switching sides.
+		const auto FindClearHeight = [&](bool bAbove)
+		{
+			double Y = Preferred.Y;
+			for (int32 Pass = 0; Pass < Occupied.Num(); ++Pass)
+			{
+				for (const FBox2D& Other : Occupied)
+				{
+					const FVector2D Center(Preferred.X, Y);
+					if (!Other.ExpandBy(8.).Intersect(FBox2D(Center - Half, Center + Half))) continue;
+					Y = bAbove ? Other.Min.Y - Half.Y - 9. : Other.Max.Y + Half.Y + 9.;
+				}
+			}
+			return Y;
+		};
+		const double Above = FindClearHeight(true);
+		const FVector2D Candidate(Preferred.X, FMath::Clamp(Above >= Min.Y ? Above : FindClearHeight(false), Min.Y, Max.Y));
+		FVector2D& Smoothed = CastIntroductionPositions.FindOrAdd(Label.Actor, Candidate);
+		const FVector2D Next = FMath::Lerp(Smoothed, Candidate, FollowAlpha);
+		Smoothed.X = Next.X;
+		Smoothed.Y += FMath::Clamp(Next.Y - Smoothed.Y, -MaxHeightStep, MaxHeightStep);
+		Smoothed = Smoothed.ComponentMax(Min).ComponentMin(Max);
+		Occupied.Emplace(Smoothed - Half, Smoothed + Half);
+		CastChecked<UCanvasPanelSlot>(Tag->Slot)->SetPosition(Smoothed);
+	}
+	for (int32 Index = Visible; Index < CastIntroductionLayer->GetChildrenCount(); ++Index)
+		CastIntroductionLayer->GetChildAt(Index)->SetVisibility(ESlateVisibility::Collapsed);
+}
+
 void UStagePerformanceHUDWidget::NativeTick(const FGeometry& Geometry, float DeltaSeconds)
 {
 	Super::NativeTick(Geometry, DeltaSeconds);
@@ -430,6 +500,7 @@ void UStagePerformanceHUDWidget::NativeTick(const FGeometry& Geometry, float Del
 	UpdateFeedback(*ScoreFeedback, Now, DeltaUntil);
 	UpdateFeedback(*AudienceFeedback, Now, AudienceUntil);
 	PositionActorTags(Geometry);
+	PositionCastIntroductions(Geometry, DeltaSeconds);
 }
 
 void UStagePerformanceHUDWidget::NativeDestruct()

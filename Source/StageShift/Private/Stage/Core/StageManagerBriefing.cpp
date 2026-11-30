@@ -36,7 +36,9 @@ void AStageManager::RefreshSceneBriefing()
 	}
 	auto* Widget = CreateWidget<UStageBriefingWidget>(Player, WidgetClass);
 	if (!Widget) return;
-	if (bShowingProductionResult) Widget->SetProductionResult(this, PendingSceneBriefing, GetScore(), GetStarCount(), StarThresholds.Num());
+	if (bShowingProductionResult)
+		Widget->SetProductionResult(this, PendingSceneBriefing, GetScore(), GetStarCount(), StarThresholds.Num(),
+		    FText::Join(FText::FromString(TEXT("\n")), ProductionHighlights));
 	else
 	{
 		const auto* Scenario = PendingBriefingScenario.Get();
@@ -115,4 +117,26 @@ void AStageManager::ShowProductionResult()
 		bShowingProductionResult = false;
 		AddDiagnostic(Error.ToString());
 	}
+}
+
+void AStageManager::RecordSceneResult()
+{
+	if (!ActiveStage || ActiveStage->ResultSceneName.IsEmpty()) return;
+	TSet<int32> Played;
+	TSet<int32> Incomplete;
+	for (const auto& Entry : RootExecutions)
+	{
+		if (Entry.CommandType != EStageCommandType::Scenario) continue;
+		if (Entry.Result == EStageCommandResult::Succeeded) Played.Add(Entry.SourceIndex);
+		else Incomplete.Add(Entry.SourceIndex);
+	}
+	FText Highlight = ActiveStage->DefaultResult;
+	for (const auto& Outcome : ActiveStage->ResultOutcomes)
+	{
+		const int32 Index = ActiveStage->FindStepIndex(Outcome.StepId);
+		if (!Played.Contains(Index) || Incomplete.Contains(Index)) continue;
+		Highlight = Outcome.Text;
+		break;
+	}
+	ProductionHighlights.Add(FText::Format(NSLOCTEXT("StageBriefing", "SceneHighlight", "{0} — {1}"), ActiveStage->ResultSceneName, Highlight));
 }

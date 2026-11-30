@@ -101,13 +101,17 @@ void UStageSoundCueAction::PlayWindup()
 void UStageSoundCueAction::HandleSoundResult(const FStageSoundWindow& Window, EStageSoundResult Result)
 {
 	if (Window.Id != WindowId) return;
-	if (Result == EStageSoundResult::OnTime) bPlayedOnTime = true;
+	if (Result == EStageSoundResult::OnTime)
+	{
+		bPlayedOnTime = true;
+		bPrecise = GetWorld() && Window.PrecisionWindow.IsSet() && Window.PrecisionWindow->Contains(GetWorld()->GetTimeSeconds());
+	}
 	if (const auto* Manager = Context.Manager.Get(); bCueShown && Manager && Manager->PlayerCues)
 	{
 		if (Result == EStageSoundResult::Ready) Manager->PlayerCues->SetSoundWindow(CueId, Window);
 		else if (Result != EStageSoundResult::Cancelled)
 		{
-			Manager->PlayerCues->ReportSoundResult(CueId, Result, Window.bActive);
+			Manager->PlayerCues->ReportSoundResult(CueId, Result, Window.bActive, bPrecise);
 		}
 	}
 	if (Result == EStageSoundResult::Ready)

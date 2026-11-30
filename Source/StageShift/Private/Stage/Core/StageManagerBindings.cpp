@@ -1,4 +1,5 @@
 #include "Stage/Core/StageManager.h"
+#include "Stage/Environment/StageSpotlightControl.h"
 #include "Stage/Environment/StageCurtainRail.h"
 #include "Camera/CameraComponent.h"
 #include "Core/MainCameraActor.h"
@@ -95,6 +96,8 @@ bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FN
 	}
 	for (FName Target : Data->TargetIds)
 		if (!GetTarget(Target)) Errors.Add(Prefix + TEXT(" / Target[") + Target.ToString() + TEXT("] / missing current-world actor"));
+	if (!Data->SpotlightPreparation.ControlId.IsNone() && !Cast<AStageSpotlightControl>(GetTarget(Data->SpotlightPreparation.ControlId)))
+		Errors.Add(Prefix + TEXT(" / Spotlight preparation requires a spotlight control"));
 	TSet<const UStageMemberCommand*> Visited;
 	TFunction<void(const UStageMemberCommand*, FName, const FString&)> Check;
 	Check = [&](const UStageMemberCommand* Command, FName RoleId, const FString& Path)

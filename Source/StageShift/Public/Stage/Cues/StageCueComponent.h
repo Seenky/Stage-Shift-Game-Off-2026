@@ -61,7 +61,8 @@ public:
 	void NotifyStepStarted(FName StepId);
 	void ResetCues();
 	void SetSoundWindow(FName CueId, const FStageSoundWindow& Window);
-	void ReportSoundResult(FName CueId, EStageSoundResult Result, bool bWindowActive);
+	void ReportSoundResult(FName CueId, EStageSoundResult Result, bool bWindowActive, bool bPrecise = false);
+	void ReportRatedCueResult(FName CueId, bool bSucceeded, bool bPrecise, int32 Points);
 	void DismissLightingPreparation(FName RoleId);
 
 protected:

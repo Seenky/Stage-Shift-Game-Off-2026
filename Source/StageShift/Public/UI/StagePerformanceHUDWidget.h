@@ -41,6 +41,7 @@ struct FStagePerformanceCue
 	FText TargetLabel;
 	UTexture2D* ItemIcon = nullptr;
 	TOptional<EStagePerformanceSymbol> SymbolOverride;
+	FText StatusLabel;
 };
 
 UCLASS(Abstract)
@@ -50,6 +51,7 @@ class STAGESHIFT_API UStagePerformanceTagWidget : public UUserWidget
 
 public:
 	void Present(const FStagePerformanceCue& Cue, const FText* StatusOverride = nullptr);
+	void PresentName(const FText& Name);
 
 protected:
 	virtual void NativeTick(const FGeometry& Geometry, float DeltaSeconds) override;
@@ -101,6 +103,7 @@ protected:
 	virtual void NativeDestruct() override;
 
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UCanvasPanel> ActorLayer;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCanvasPanel> CastIntroductionLayer;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UPanelWidget> CueTags;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> SceneText;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> ScoreText;
@@ -116,6 +119,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> RehearsalDetails;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CueTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> ActorTagClass;
+	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CastIntroductionTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor PositiveColor = FLinearColor(0.63f, 0.9f, 0.61f);
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor NegativeColor = FLinearColor(1.0f, 0.47f, 0.31f);
 
@@ -124,6 +128,7 @@ private:
 	UFUNCTION() void HandleAudienceMurmur();
 	void ShowAudienceReaction(bool bPositive);
 	void PositionActorTags(const FGeometry& Geometry);
+	void PositionCastIntroductions(const FGeometry& Geometry, float DeltaSeconds);
 	void UpdatePickupCueOutline(TConstArrayView<AStagePhysicsActor*> Props = {});
 	UStagePerformanceTagWidget* GetTag(UPanelWidget& Panel, TSubclassOf<UStagePerformanceTagWidget> TagClass, int32 Index);
 
@@ -132,6 +137,7 @@ private:
 	TSet<TWeakObjectPtr<AStagePhysicsActor>> HighlightedPickups;
 	TArray<TWeakObjectPtr<AActor>, TInlineAllocator<5>> TaggedActors;
 	TArray<TWeakObjectPtr<AActor>, TInlineAllocator<4>> CastMembers;
+	TMap<TWeakObjectPtr<AActor>, FVector2D> CastIntroductionPositions;
 	int32 LastScene = INDEX_NONE;
 	int32 LastSceneCount = INDEX_NONE;
 	int32 LastScore = 0;

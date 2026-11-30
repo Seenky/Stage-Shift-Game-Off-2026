@@ -11,10 +11,12 @@ class STAGESHIFT_API UStageSpotlightCommand : public UStageMemberCommand
 public:
 	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
 	virtual void ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const override;
+	virtual int32 GetEarnedScore() const override;
 
 protected:
 	virtual float GetNeededTime_Implementation() const override;
 	virtual UStageAction* CreateMainAction_Implementation(const FStageExecutionContext& InContext) override;
+	virtual void OnMainActionResult_Implementation(UStageAction* Action, EStageActionResult ActionResult) override;
 
 private:
 	UPROPERTY(EditAnywhere, Category = "Scenario", meta = (GetOptions = "GetTargetOptions"))
@@ -28,4 +30,12 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = "Scenario", meta = (ClampMin = "0.1", Units = "s"))
 	float TimeLimit = 8.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lighting", meta = (ClampMin = "0.0", Units = "s"))
+	float HoldDuration = 0.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lighting", meta = (ClampMin = "0"))
+	int32 PreparedAimBonus = 0;
+
+	bool bUsedPreparedAim = false;
 };

@@ -67,9 +67,14 @@ bool AStageSpotlightControl::IsInOperatorRange(const APawn& Pawn) const
 EInteractionResult AStageSpotlightControl::OnInteraction_Implementation(const FInteractionContext& Context)
 {
 	if (Context.InteractionPhase != EInteractionPhase::Start || !CanInteract_Implementation(Context)) return EInteractionResult::Rejected;
-	if (State == EStageSpotlightState::Aiming) CommitAim();
+	if (AimOperator.IsValid())
+	{
+		ReleaseAimOperator();
+		SetState(EStageSpotlightState::Ready);
+	}
 	else
 	{
+		bAimCommittedForCue = false;
 		AimOperator = Context.Interactor;
 		LastCursorPosition.Reset();
 		SetState(EStageSpotlightState::Aiming);
@@ -89,17 +94,39 @@ FName AStageSpotlightControl::GetInteractionAnimationId_Implementation() const
 void AStageSpotlightControl::SetCueTarget(FName InCueId, AActor* InTarget)
 {
 	if (CueOwner.IsValid()) return;
+	bPreparingAim = false;
 	KeepLightUntil = 0.0;
 	ApplyCueTarget(InCueId, InTarget);
 }
 
-bool AStageSpotlightControl::ClaimCue(UObject& Requester, FName InCueId, AActor* InTarget)
+void AStageSpotlightControl::OfferAimPreparation(AActor* Focus)
+{
+	if (CueOwner.IsValid() || !IsValid(Focus) || Focus->GetWorld() != GetWorld()) return;
+	bPreparingAim = true;
+	ApplyCueTarget(NAME_None, Focus);
+}
+
+void AStageSpotlightControl::CloseAimPreparation()
+{
+	if (!bPreparingAim) return;
+	SetCueTarget(NAME_None, nullptr);
+}
+
+bool AStageSpotlightControl::HasPreparedAim(const AActor* Focus) const
+{
+	return bPreparingAim && bAimCommittedForCue && Focus && Target.Get() == Focus && IsTargetInBeam();
+}
+
+bool AStageSpotlightControl::ClaimCue(UObject& Requester, FName InCueId, AActor* InTarget, bool bUsePreparedAim)
 {
 	if (CueOwner.IsValid() || IsActorBeingDestroyed() || !IsValid(InTarget) || InTarget->IsActorBeingDestroyed() ||
 	    InTarget->GetWorld() != GetWorld()) return false;
+	const bool bPrepared = bUsePreparedAim && HasPreparedAim(InTarget);
+	bPreparingAim = false;
 	CueOwner = &Requester;
 	KeepLightUntil = 0.0;
 	ApplyCueTarget(InCueId, InTarget);
+	bAimCommittedForCue = bPrepared;
 	return true;
 }
 
@@ -123,7 +150,7 @@ void AStageSpotlightControl::ApplyCueTarget(FName InCueId, AActor* InTarget)
 
 void AStageSpotlightControl::CommitAim()
 {
-	if (State != EStageSpotlightState::Aiming) return;
+	if (!AimOperator.IsValid()) return;
 	ReleaseAimOperator();
 	bAimCommittedForCue = Target.IsValid();
 	SetState(Target.IsValid() ? EStageSpotlightState::Ready : EStageSpotlightState::Idle);
@@ -136,13 +163,14 @@ void AStageSpotlightControl::ReleaseAimOperator()
 		if (auto* Interaction = Operator->FindComponentByClass<UInteractionComponent>())
 			ControlLever->ReleaseHandGrip(*Interaction);
 	AimOperator.Reset();
+	PreparationAimSince.Reset();
 }
 
 void AStageSpotlightControl::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateLightIntensity(DeltaSeconds);
-	if (State == EStageSpotlightState::Aiming)
+	if (AimOperator.IsValid() || State == EStageSpotlightState::Aiming)
 	{
 		const auto* Pawn = Cast<APawn>(AimOperator.Get());
 		auto* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
@@ -174,26 +202,26 @@ void AStageSpotlightControl::Tick(float DeltaSeconds)
 		}
 		const FVector2D Stick(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), -PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY));
 		const FVector2D Input = MouseDelta * MouseDegreesPerUnit + Stick * StickDegreesPerSecond * DeltaSeconds;
-		if (Input.IsNearlyZero()) return;
-
-		// Screen up points away from the camera across the stage floor.
-		FVector ViewLocation;
-		FRotator ViewRotation;
-		PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
-		const FRotator CameraHeading(0.0, ViewRotation.Yaw, 0.0);
-		const FVector Right = CameraHeading.RotateVector(FVector::RightVector);
-		const FVector Away = CameraHeading.Vector();
-		const FVector WorldDirection = Spotlight->GetForwardVector() + (Right * Input.X + Away * Input.Y) * FMath::DegreesToRadians(1.0);
-		const FRotator RelativeAim = Spotlight->GetAttachParent()->GetComponentQuat().UnrotateVector(WorldDirection).Rotation();
-		AimOffset.X = FMath::FindDeltaAngleDegrees(BaseRotation.Yaw, RelativeAim.Yaw);
-		AimOffset.Y = FMath::FindDeltaAngleDegrees(BaseRotation.Pitch, RelativeAim.Pitch);
-		AimOffset.X = FMath::Clamp(AimOffset.X, FMath::Min(YawLimits.X, YawLimits.Y), FMath::Max(YawLimits.X, YawLimits.Y));
-		AimOffset.Y = FMath::Clamp(AimOffset.Y, FMath::Min(PitchLimits.X, PitchLimits.Y), FMath::Max(PitchLimits.X, PitchLimits.Y));
-		Spotlight->SetRelativeRotation(BaseRotation + FRotator(AimOffset.Y, AimOffset.X, 0));
-		const double TiltForward = FMath::Clamp(AimOffset.Y * 0.75, -32.0, 32.0);
-		const double TiltSide = FMath::Clamp(AimOffset.X * 0.5, -32.0, 32.0);
-		ControlLever->SetTilt(FRotator(TiltForward, 0.0, TiltSide).Quaternion());
-		return;
+		if (!Input.IsNearlyZero())
+		{
+			// Screen up points away from the camera across the stage floor.
+			FVector ViewLocation;
+			FRotator ViewRotation;
+			PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
+			const FRotator CameraHeading(0.0, ViewRotation.Yaw, 0.0);
+			const FVector Right = CameraHeading.RotateVector(FVector::RightVector);
+			const FVector Away = CameraHeading.Vector();
+			const FVector WorldDirection = Spotlight->GetForwardVector() + (Right * Input.X + Away * Input.Y) * FMath::DegreesToRadians(1.0);
+			const FRotator RelativeAim = Spotlight->GetAttachParent()->GetComponentQuat().UnrotateVector(WorldDirection).Rotation();
+			AimOffset.X = FMath::FindDeltaAngleDegrees(BaseRotation.Yaw, RelativeAim.Yaw);
+			AimOffset.Y = FMath::FindDeltaAngleDegrees(BaseRotation.Pitch, RelativeAim.Pitch);
+			AimOffset.X = FMath::Clamp(AimOffset.X, FMath::Min(YawLimits.X, YawLimits.Y), FMath::Max(YawLimits.X, YawLimits.Y));
+			AimOffset.Y = FMath::Clamp(AimOffset.Y, FMath::Min(PitchLimits.X, PitchLimits.Y), FMath::Max(PitchLimits.X, PitchLimits.Y));
+			Spotlight->SetRelativeRotation(BaseRotation + FRotator(AimOffset.Y, AimOffset.X, 0));
+			const double TiltForward = FMath::Clamp(AimOffset.Y * 0.75, -32.0, 32.0);
+			const double TiltSide = FMath::Clamp(AimOffset.X * 0.5, -32.0, 32.0);
+			ControlLever->SetTilt(FRotator(TiltForward, 0.0, TiltSide).Quaternion());
+		}
 	}
 	CheckTarget();
 }
@@ -203,12 +231,12 @@ void AStageSpotlightControl::UpdateLightIntensity(float DeltaSeconds)
 	constexpr float FadeInDuration = 0.25f;
 	constexpr float FadeOutDuration = 0.45f;
 	constexpr float AimingFadeDuration = 0.25f;
-	const bool bShouldLight = State == EStageSpotlightState::Aiming || (bAimCommittedForCue && Target.IsValid())
+	const bool bShouldLight = AimOperator.IsValid() || (!bPreparingAim && bAimCommittedForCue && Target.IsValid())
 	    || GetWorld()->GetTimeSeconds() < KeepLightUntil;
 	LightAlpha = FMath::FInterpConstantTo(LightAlpha, bShouldLight ? 1.f : 0.f, DeltaSeconds,
 	    1.f / (bShouldLight ? FadeInDuration : FadeOutDuration));
 
-	const float TargetAlpha = State == EStageSpotlightState::Aiming ? 1.f : 0.f;
+	const float TargetAlpha = AimOperator.IsValid() ? 1.f : 0.f;
 	AimingIntensityAlpha = FMath::FInterpConstantTo(AimingIntensityAlpha, TargetAlpha, DeltaSeconds, 1.f / AimingFadeDuration);
 	const float Multiplier = FMath::Lerp(1.f, AimingIntensityMultiplier, FMath::SmoothStep(0.f, 1.f, AimingIntensityAlpha));
 	const float Intensity = BaseIntensity * FMath::SmoothStep(0.f, 1.f, LightAlpha) * Multiplier;
@@ -233,10 +261,23 @@ bool AStageSpotlightControl::IsTargetInBeam() const
 
 void AStageSpotlightControl::CheckTarget()
 {
-	if (!bAimCommittedForCue || State == EStageSpotlightState::Idle || State == EStageSpotlightState::Aiming) return;
+	const bool bAiming = AimOperator.IsValid();
+	if (!Target.IsValid() || (!bAiming && !bAimCommittedForCue)) return;
 	const bool bLit = Spotlight->Intensity > 0.f && IsTargetInBeam();
+	if (bPreparingAim)
+	{
+		if (!bAiming || !bLit)
+		{
+			PreparationAimSince.Reset();
+			return;
+		}
+		const double Now = GetWorld()->GetTimeSeconds();
+		if (!PreparationAimSince.IsSet()) PreparationAimSince = Now;
+		if (Now - *PreparationAimSince >= DefaultHoldSeconds) CommitAim();
+		return;
+	}
 	if (bLit) SetState(EStageSpotlightState::TargetLit);
-	else if (State == EStageSpotlightState::TargetLit) SetState(EStageSpotlightState::TargetLost);
+	else if (State == EStageSpotlightState::TargetLit) SetState(bAiming ? EStageSpotlightState::Aiming : EStageSpotlightState::TargetLost);
 }
 
 void AStageSpotlightControl::SetState(EStageSpotlightState Value)

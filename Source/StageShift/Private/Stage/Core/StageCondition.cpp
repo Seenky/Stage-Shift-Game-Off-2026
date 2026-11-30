@@ -97,3 +97,13 @@ void UStageRoleHasStatusCondition::ValidateDefinition(const UStageDataAsset* Dat
 {
 	if (!Data || !Data->GetRoleOptions().Contains(RoleId) || !Status.IsValid()) Errors.Add(Path + TEXT(" / Role Has Status needs a declared role and a valid status"));
 }
+
+bool UStageSpotlightPreparedCondition::Evaluate_Implementation(AStageManager* Manager) const
+{
+	return IsValid(Manager) && Manager->HasPreparedSpotlight() == bExpected;
+}
+
+void UStageSpotlightPreparedCondition::ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const
+{
+	if (!Data || Data->SpotlightPreparation.ControlId.IsNone()) Errors.Add(Path + TEXT(" / Spotlight Prepared needs a configured spotlight preparation"));
+}

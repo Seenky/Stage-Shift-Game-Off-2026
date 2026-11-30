@@ -29,7 +29,7 @@ blender --background Hub_Theatre.blend --python Surfacing/HubTheatre/export_sour
 `LVL_Hub` использует модули из `Surfacing/HubTheatre/FBX` и экземпляры `M_Surface` из `/Game/LVL/Hub/Theatre/HubTheatre/Materials`. Для художественного ревью открывайте `Hub_Theatre.blend` с упакованными картами из `Surfacing/HubTheatre/Textures`. Четыре проекта [HubTheatre в Painter](Surfacing/HubTheatre/Painter) используют UV этой же сцены.
 
 - Все 25 активных наборов экспортируются в 2048 × 2048. Пресеты Flat Shaded `0.20` и Hand Painted `1.0` с Baked Lighting `0.40` включены во всех наборах. Поверх стилизации отдельные слои задают рисунок картона, направленные волокна дерева и вышивку.
-- Веточки на вывеске собраны из встроенной альфы Painter `Ornament Leaf` в наборе `Hub_SelectorSign`. У зелёной панели свой UV-атлас.
+- Зелёная панель вывески использует отдельный набор `Hub_SelectorSign` со своим UV-атласом.
 - [Референсы и кадры Blender](Surfacing/HubTheatre/References) показывают общую композицию, вывеску, панель управления и проработку материалов.
 
 Исходники предыдущей ревизии для запекания сохранены в `FBX` и `Surfacing/Painter`. Её опубликованные FBX из `Surfacing/Runtime` и скрипт импорта перенесены в архив очистки. Для текущей ревизии используйте `Surfacing/HubTheatre` и проверяйте путь импорта на нужном ассете в Unreal.

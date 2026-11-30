@@ -18,6 +18,7 @@ public:
 	    FName InCueId);
 	void SetupSound(FName InSoundId, AActor* InSoundTarget, const FStageSoundTiming& InTiming);
 	bool WasPlayedOnTime() const { return bPlayedOnTime; }
+	bool WasPrecise() const { return bPrecise; }
 
 protected:
 	virtual void OnStart_Implementation() override;
@@ -44,6 +45,7 @@ private:
 	bool bCueShown = false;
 	bool bRequireOnTime = false;
 	bool bPlayedOnTime = false;
+	bool bPrecise = false;
 	FTimerHandle WindupTimer;
 	FTimerHandle EndTimer;
 };

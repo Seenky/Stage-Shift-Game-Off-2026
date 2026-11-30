@@ -24,6 +24,8 @@ class STAGESHIFT_API AStageSpotlightControl : public AActor, public IInteraction
 	GENERATED_BODY()
 
 public:
+	static constexpr float DefaultHoldSeconds = 0.65f;
+
 	AStageSpotlightControl();
 	virtual const UMeshComponent* GetInteractionMesh() const override;
 	virtual bool CanInteract_Implementation(const FInteractionContext& Context) const override;
@@ -34,8 +36,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Stage|Light")
 	void SetCueTarget(FName InCueId, AActor* InTarget);
 
-	bool ClaimCue(UObject& Requester, FName InCueId, AActor* InTarget);
+	bool ClaimCue(UObject& Requester, FName InCueId, AActor* InTarget, bool bUsePreparedAim = false);
 	void ReleaseCue(const UObject& Requester, bool bSucceeded);
+	void OfferAimPreparation(AActor* Focus);
+	void CloseAimPreparation();
+	bool HasPreparedAim(const AActor* Focus) const;
+	bool IsPreparingAim() const { return bPreparingAim; }
 
 	UFUNCTION(BlueprintCallable, Category = "Stage|Light")
 	void CommitAim();
@@ -98,8 +104,10 @@ private:
 	float AimingIntensityAlpha = 0.f;
 	double KeepLightUntil = 0.0;
 	bool bAimCommittedForCue = false;
+	bool bPreparingAim = false;
 	FVector2D AimOffset = FVector2D::ZeroVector;
 	TOptional<FVector2D> LastCursorPosition;
+	TOptional<double> PreparationAimSince;
 	TWeakObjectPtr<AActor> AimOperator;
 	TWeakObjectPtr<AActor> Target;
 	TWeakObjectPtr<UObject> CueOwner;

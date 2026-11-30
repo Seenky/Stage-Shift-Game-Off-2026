@@ -18,6 +18,10 @@ public:
 	virtual TOptional<TRange<double>> GetPropThrowWindow() const override { return PropThrowWindow; }
 	float GetMaxDistance() const { return MaxDistance; }
 	TConstArrayView<FName> GetPickupTargets() const;
+	FName GetRatedCueId() const { return RatedCueId; }
+	int32 GetPrecisionBonus() const { return PrecisionBonus; }
+	bool WasPrecise() const { return bPrecisePickup; }
+	TOptional<double> GetPrecisionEndsAt() const;
 	void PlayWrongPropLine();
 	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
 	virtual void ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const override;
@@ -28,6 +32,7 @@ protected:
 	virtual float GetNeededTime_Implementation() const override;
 	virtual bool IsResultAchieved_Implementation(const FStageExecutionContext& InContext) const override;
 	virtual UStageAction* CreateMainAction_Implementation(const FStageExecutionContext& InContext) override;
+	virtual void OnMainActionResult_Implementation(UStageAction* Action, EStageActionResult ActionResult) override;
 
 private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scenario", meta = (AllowPrivateAccess, GetOptions = "GetTargetOptions"))
@@ -55,7 +60,15 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Throw Window", meta = (ClampMin = "0.01", Units = "s", ToolTip = "Minimum delay after an unsuccessful pickup attempt during the window."))
 	float PickUpPeriodTime = 0.2f;
 
+	UPROPERTY(EditAnywhere, Category = "Delivery Rating", meta = (ToolTip = "Existing player cue to show the timing and result. Leave empty for an unrated pickup."))
+	FName RatedCueId;
+	UPROPERTY(EditAnywhere, Category = "Delivery Rating", meta = (ClampMin = "0.0", Units = "s"))
+	float PrecisionWindowDuration = 0.0f;
+	UPROPERTY(EditAnywhere, Category = "Delivery Rating", meta = (ClampMin = "0"))
+	int32 PrecisionBonus = 0;
+
 	TOptional<TRange<double>> PropThrowWindow;
 	float NeededTime = 0.0f;
 	bool bWrongPropLineTriggered = false;
+	bool bPrecisePickup = false;
 };

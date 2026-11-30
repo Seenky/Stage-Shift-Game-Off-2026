@@ -19,6 +19,8 @@ void UStageSpotlightCommand::ValidateDefinition(const UStageDataAsset* Data, con
 		Errors.Add(Path + TEXT(" / Target Role Id must be a declared role"));
 	if (!FMath::IsFinite(TimeLimit) || TimeLimit < 0.1f)
 		Errors.Add(Path + TEXT(" / Spotlight Time Limit must be at least 0.1 seconds"));
+	if (!FMath::IsFinite(HoldDuration) || HoldDuration < 0.0f || HoldDuration >= TimeLimit || PreparedAimBonus < 0)
+		Errors.Add(Path + TEXT(" / Spotlight hold must fit inside its time limit; the preparation bonus must be nonnegative"));
 }
 
 void UStageSpotlightCommand::ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const
@@ -38,8 +40,19 @@ UStageAction* UStageSpotlightCommand::CreateMainAction_Implementation(const FSta
 	    !FMath::IsFinite(TimeLimit) || TimeLimit < 0.1f) return nullptr;
 
 	auto* Action = NewObject<UStageSpotlightAction>(Member);
-	Action->Setup(Spotlight, FocusActor, TargetRoleId, TargetDisplayName.IsEmpty() ? FText::FromName(TargetRoleId) : TargetDisplayName, TimeLimit,
+	Action->Setup(Spotlight, FocusActor, TargetRoleId, TargetDisplayName.IsEmpty() ? FText::FromName(TargetRoleId) : TargetDisplayName, TimeLimit, HoldDuration,
 	    FName(TEXT("StageSpotlightCommand"), GetUniqueID()));
 	Action->SetExecutionBudget(TimeLimit + 1.0f);
 	return Action;
+}
+
+void UStageSpotlightCommand::OnMainActionResult_Implementation(UStageAction* Action, EStageActionResult ActionResult)
+{
+	const auto* Light = Cast<UStageSpotlightAction>(Action);
+	bUsedPreparedAim = ActionResult == EStageActionResult::Succeeded && Light && Light->UsedPreparedAim();
+}
+
+int32 UStageSpotlightCommand::GetEarnedScore() const
+{
+	return static_cast<int32>(FMath::Min<int64>(static_cast<int64>(ScoreValue) + (bUsedPreparedAim ? PreparedAimBonus : 0), MAX_int32));
 }

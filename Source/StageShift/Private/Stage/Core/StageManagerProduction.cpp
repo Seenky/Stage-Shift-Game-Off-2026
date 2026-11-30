@@ -95,6 +95,7 @@ bool AStageManager::StartProduction(UStageProductionDataAsset* Production, FText
 	ProductionSceneCount = Production->Scenes.Num();
 	ProductionSceneIndex = 0;
 	ProductionRunId = FGuid::NewGuid();
+	ProductionHighlights.Reset();
 	bProductionAdvancePending = false;
 	RuntimeCast.Reset();
 	AdvanceProduction();
@@ -276,6 +277,13 @@ bool AStageManager::ConfirmProductionPreparation(FText& Error)
 	{
 		Error = FText::FromString(FString::Join(Errors, TEXT("\n")));
 		return false;
+	}
+	const auto* Scenario = GetCurrentScenario();
+	if (RuntimeCurtain.IsValid() && Scenario && !Scenario->CastIntroductionNames.IsEmpty())
+	{
+		MoveCurtainCast(ActiveProduction->Scenes[ProductionSceneIndex], true);
+		Error = FText::GetEmpty();
+		return true;
 	}
 	if (!StartProductionScene(Error))
 	{

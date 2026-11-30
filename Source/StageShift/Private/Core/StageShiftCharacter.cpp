@@ -347,7 +347,7 @@ void AStageShiftCharacter::ConsiderStumble(const FHitResult& Impact)
 	    || !Obstacle->IsSimulatingPhysics(Impact.BoneName))
 		return;
 	const FVector Velocity = GetVelocity();
-	if (Velocity.SizeSquared2D() < FMath::Square(150.0)) return;
+	if (Velocity.SizeSquared2D() < FMath::Square(175.0)) return;
 
 	const FVector ToHit = (Impact.ImpactPoint - GetActorLocation()).GetSafeNormal2D();
 	if (FVector::DotProduct(Velocity.GetSafeNormal2D(), ToHit) < 0.45) return;

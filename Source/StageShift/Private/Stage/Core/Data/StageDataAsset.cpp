@@ -136,6 +136,28 @@ bool UStageDataAsset::ValidateDefinition(TArray<FString>& Errors, const FInstanc
 		if (Cue.CompletionCondition) Cue.CompletionCondition->ValidateDefinition(this, Path, Errors);
 	}
 	if (GetEffectiveStageKey().IsNone()) Error(Root, TEXT("StageKey is required"));
+	if (!SpotlightPreparation.ControlId.IsNone())
+	{
+		if (!TargetIds.Contains(SpotlightPreparation.ControlId) || !GetRoleOptions().Contains(SpotlightPreparation.FocusRoleId))
+			Error(Root, TEXT("Spotlight preparation needs a declared control and focus role"));
+		if (FindStepIndex(SpotlightPreparation.OfferStepId) == INDEX_NONE || FindStepIndex(SpotlightPreparation.CloseStepId) == INDEX_NONE ||
+		    !CueIds.Contains(SpotlightPreparation.PreviewCueId) || SpotlightPreparation.FocusLabel.IsEmpty())
+			Error(Root, TEXT("Spotlight preparation needs an offer step, a close step and a preview cue with a focus label"));
+		TSet<FName> StepsToUse;
+		if (!SpotlightPreparation.UseStepId.IsNone() &&
+		    !GetStepRange(SpotlightPreparation.OfferStepId, SpotlightPreparation.UseStepId, StepsToUse))
+			Error(Root, TEXT("Spotlight preparation's use step must be reachable from the offer"));
+	}
+	TSet<FName> ResultSteps;
+	if (!ResultOutcomes.IsEmpty() && (ResultSceneName.IsEmpty() || DefaultResult.IsEmpty()))
+		Error(Root, TEXT("Result outcomes need a scene name and a default result"));
+	for (const auto& Outcome : ResultOutcomes)
+	{
+		const int32 Index = FindStepIndex(Outcome.StepId);
+		if (!Steps.IsValidIndex(Index) || Steps[Index].Commands.IsEmpty() || ResultSteps.Contains(Outcome.StepId) || Outcome.Text.IsEmpty())
+			Error(Root, TEXT("A result outcome needs text and a unique step with commands: ") + Outcome.StepId.ToString());
+		ResultSteps.Add(Outcome.StepId);
+	}
 	if (TimingPolicy > EStageTimingPolicy::FixedMainDuration) Error(Root, TEXT("unknown timing policy"));
 	if (!FMath::IsFinite(MainDuration) || MainDuration <= 0 || !FMath::IsFinite(AdditiveDuration) || AdditiveDuration < 0 || !FMath::IsFinite(FinaleBudget) || FinaleBudget <= 0)
 		Error(Root, TEXT("durations must be finite; MainDuration/FinaleBudget positive, AdditiveDuration nonnegative"));
@@ -149,6 +171,8 @@ bool UStageDataAsset::ValidateDefinition(TArray<FString>& Errors, const FInstanc
 		}
 	};
 	const TArray<FName> Roles = GetRoleOptions();
+	for (const auto& [Role, Name] : CastIntroductionNames)
+		if (!Roles.Contains(Role) || Name.IsEmpty()) Error(Root, TEXT("Cast introductions need declared roles and display names"));
 	Unique(Roles, TEXT("Roles"));
 	Unique(TargetIds, TEXT("Targets"));
 	if (Roles.IsEmpty()) Error(Root, TEXT("at least one role is required"));

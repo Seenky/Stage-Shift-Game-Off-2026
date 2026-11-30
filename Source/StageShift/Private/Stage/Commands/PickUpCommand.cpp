@@ -68,11 +68,20 @@ void UPickUpCommand::ValidateDefinition(const UStageDataAsset* Data, const FStri
 		Errors.Add(Path + TEXT(" / Check Distance Time must be at least 0.01 seconds"));
 	if (!FMath::IsFinite(PickUpPeriodTime) || PickUpPeriodTime < 0.01f)
 		Errors.Add(Path + TEXT(" / Pick Up Period Time must be at least 0.01 seconds"));
+	if (!RatedCueId.IsNone())
+	{
+		if (!Data || !Data->PlayerCues.ContainsByPredicate([this](const FStageCueDefinition& Cue)
+		    { return Cue.CueId == RatedCueId && Cue.Kind == EStageCueKind::Props; }))
+			Errors.Add(Path + TEXT(" / Rated Cue Id must identify an authored prop cue"));
+		if (!FMath::IsFinite(PrecisionWindowDuration) || PrecisionWindowDuration <= 0.f || PrecisionWindowDuration >= ThrowWindowDuration || PrecisionBonus <= 0)
+			Errors.Add(Path + TEXT(" / Delivery rating needs a positive bonus and a precision window shorter than the throw window"));
+	}
 }
 
 void UPickUpCommand::OnStart_Implementation()
 {
 	bWrongPropLineTriggered = false;
+	bPrecisePickup = false;
 	PropThrowWindow.Reset();
 	if (ThrowWindowDuration > 0.0f)
 		if (const UWorld* World = GetWorld())
@@ -81,6 +90,20 @@ void UPickUpCommand::OnStart_Implementation()
 			PropThrowWindow.Emplace(OpensAt, OpensAt + ThrowWindowDuration);
 		}
 	Super::OnStart_Implementation();
+}
+
+TOptional<double> UPickUpCommand::GetPrecisionEndsAt() const
+{
+	if (RatedCueId.IsNone() || !PropThrowWindow.IsSet()) return {};
+	return PropThrowWindow->GetLowerBoundValue() + PrecisionWindowDuration;
+}
+
+void UPickUpCommand::OnMainActionResult_Implementation(UStageAction* Action, EStageActionResult ActionResult)
+{
+	if (ActionResult != EStageActionResult::Succeeded) return;
+	const TOptional<double> PrecisionEndsAt = GetPrecisionEndsAt();
+	if (const UWorld* World = GetWorld(); World && PrecisionEndsAt.IsSet())
+		bPrecisePickup = World->GetTimeSeconds() < *PrecisionEndsAt;
 }
 
 void UPickUpCommand::ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const

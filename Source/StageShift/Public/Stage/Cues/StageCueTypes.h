@@ -116,6 +116,9 @@ struct FStageCueRuntime
 	UPROPERTY() TWeakObjectPtr<UStageMemberComponent> Performer;
 	double Deadline = 0.0;
 	double CompletedAt = 0.0;
+	FText RatedResult;
+	int32 RatedPoints = 0;
+	TOptional<TRange<double>> SoundPrecisionWindow;
 	double SignalStartedAt = 0.0;
 	float TimerDuration = 0.0f;
 	TOptional<TRange<double>> PropThrowWindow;
