@@ -30,3 +30,4 @@ The cast, scenery, lights, camera and logo are separate Outliner items under **S
 - The standing stagehand keeps both toes on one plane with the lower hand clear of the bent leg. Lizaveta uses a staged moment from the existing forward-fall animation, with a rightward screen direction, asymmetric arms, both boots clear of the platform, with the right leg trailing behind and the boot openings under the hem, and a baked surprise expression, kept inside the cover assets.
 
 - The stagehand has a held one-eye wink and a slight lifted mouth corner on the cover animation only.
+- The cottage flat leans 13.5 degrees toward the stage. Both hands follow the tilted brace, and Lizaveta looks back at the flat while her body and trailing boot remain in the fall. A separate stage bounce keeps her face readable at 630×500 without brightening the background.
