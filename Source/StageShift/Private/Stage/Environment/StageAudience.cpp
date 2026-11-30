@@ -543,10 +543,10 @@ void AStageAudience::UpdateViewer(FViewer& Viewer, int32 Index, float DeltaSecon
 		Pose.Aim(TEXT("upperarm_r"), TEXT("lowerarm_r"), Arm);
 		Pose.Aim(TEXT("lowerarm_r"), TEXT("hand_r"), Arm + FVector(.05, .03, .25));
 		for (const FName Bone : {FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r"))})
-			if (const int32 Index = Skeleton.FindBoneIndex(Bone); Index != INDEX_NONE)
+			if (const int32 BoneIndex = Skeleton.FindBoneIndex(Bone); BoneIndex != INDEX_NONE)
 			{
-				const FTransform Gesture = LocalPose[Index];
-				LocalPose[Index].Blend(Before[Index], Gesture, Weight);
+				const FTransform Gesture = LocalPose[BoneIndex];
+				LocalPose[BoneIndex].Blend(Before[BoneIndex], Gesture, Weight);
 			}
 	}
 	const float Chuckle = Laugh * (5.f + 3.f * FMath::Sin(static_cast<float>((Now - Viewer.LaughAt) * 25.0)));

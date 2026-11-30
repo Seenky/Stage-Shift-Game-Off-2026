@@ -5,6 +5,7 @@
 #include "SettingsDisplayWidget.generated.h"
 
 class UButton;
+class UTextBlock;
 
 UCLASS(Abstract)
 class STAGESHIFT_API USettingsDisplayWidget : public UUserWidget
@@ -33,6 +34,9 @@ private:
 	UFUNCTION()
 	void CycleFrameLimit();
 
+	UFUNCTION()
+	void CycleLanguage();
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> WindowModeButton;
 
@@ -42,7 +46,14 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> FrameLimitButton;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UButton> LanguageButton;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> LanguageValue;
+
 	EWindowMode::Type WindowMode = EWindowMode::WindowedFullscreen;
 	float FrameLimit = 0.f;
 	bool bVSync = false;
+	bool bEnglish = false;
 };

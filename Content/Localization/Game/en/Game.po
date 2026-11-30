@@ -1,0 +1,2521 @@
+﻿# Game English translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2026-11-30 20:35\n"
+"PO-Revision-Date: 2026-11-30 20:35\n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Key:	D75D96F1488C3CC04955E1A24948E851
+#. SourceLocation:	/Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_CustomComputeKernel.DisplayName
+#: /Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_CustomComputeKernel.DisplayName
+msgctxt ",D75D96F1488C3CC04955E1A24948E851"
+msgid "PressFabric"
+msgstr "PressFabric"
+
+#. Key:	BBF2E87E4534831669B8B4B8F3D3337D
+#. SourceLocation:	/Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_DataInterface_0.DisplayName
+#: /Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_DataInterface_0.DisplayName
+msgctxt ",BBF2E87E4534831669B8B4B8F3D3337D"
+msgid "Read Skinned Mesh"
+msgstr "Read Skinned Mesh"
+
+#. Key:	BB997F024EF1A5600DD8B383BAA69BF1
+#. SourceLocation:	/Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_DataInterface_4.DisplayName
+#: /Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_DataInterface_4.DisplayName
+msgctxt ",BB997F024EF1A5600DD8B383BAA69BF1"
+msgid "Write Skinned Mesh"
+msgstr "Write Skinned Mesh"
+
+#. Key:	9F927B31424BA4D53B341980A943C1D0
+#. SourceLocation:	/Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_FunctionReference.DisplayName
+#: /Game/ANIMATIONS/DG_Character_Press.DG_Character_Press:UpdateGraph.OptimusNode_FunctionReference.DisplayName
+msgctxt ",9F927B31424BA4D53B341980A943C1D0"
+msgid "LinearBlendSkin_Morph_Cloth"
+msgstr "LinearBlendSkin_Morph_Cloth"
+
+#. Key:	54DCD4694BF99D80538E2BA990225452
+#. SourceLocation:	/Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(0 - Value).TargetResponseLines.SpeakersName
+#: /Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(0 - Value).TargetResponseLines.SpeakersName
+msgctxt ",54DCD4694BF99D80538E2BA990225452"
+msgid "Aria"
+msgstr "Aria"
+
+#. Key:	B0FC3F684935F5B9EB8A97A117C7268C
+#. SourceLocation:	/Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(1 - Value).TargetResponseLines.SpeakersName
+#: /Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(1 - Value).TargetResponseLines.SpeakersName
+msgctxt ",B0FC3F684935F5B9EB8A97A117C7268C"
+msgid "Aria"
+msgstr "Aria"
+
+#. Key:	2EECC536491B1EAAD8949BA3DB43AB29
+#. SourceLocation:	/Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(2 - Value).TargetResponseLines.SpeakersName
+#: /Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(2 - Value).TargetResponseLines.SpeakersName
+msgctxt ",2EECC536491B1EAAD8949BA3DB43AB29"
+msgid "Aria"
+msgstr "Aria"
+
+#. Key:	184F5F9F47DE1887618FC3BE9D1895E1
+#. SourceLocation:	/Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(3 - Value).TargetResponseLines.SpeakersName
+#: /Game/DEV/Stage/Rehearsal/LVL_StageToolsRehearsal.LVL_StageToolsRehearsal:PersistentLevel.StageSoundControl_2.TargetResponseLines(3 - Value).TargetResponseLines.SpeakersName
+msgctxt ",184F5F9F47DE1887618FC3BE9D1895E1"
+msgid "Aria"
+msgstr "Aria"
+
+#. Key:	89f3286222f182ef
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.BriefingProps(0).BriefingProps.Name
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.BriefingProps(0).BriefingProps.Name
+msgctxt "StageProductionAssets,89f3286222f182ef"
+msgid "Свёрток"
+msgstr "Parcel"
+
+#. Key:	7becbc10e8f63636
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.BriefingProps(1).BriefingProps.Name
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.BriefingProps(1).BriefingProps.Name
+msgctxt "StageProductionAssets,7becbc10e8f63636"
+msgid "Топор"
+msgstr "Axe"
+
+#. Key:	3f9d4b01aeebe052
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(0 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(0 - Value).CastIntroductionNames
+msgctxt "StageCast,3f9d4b01aeebe052"
+msgid "Раскольников"
+msgstr "Raskolnikov"
+
+#. Key:	931e41f0b4e4f781
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(1 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(1 - Value).CastIntroductionNames
+msgctxt "StageCast,931e41f0b4e4f781"
+msgid "Алёна Ивановна"
+msgstr "Alyona Ivanovna"
+
+#. Key:	75470a09e44c73b0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(2 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(2 - Value).CastIntroductionNames
+msgctxt "StageCast,75470a09e44c73b0"
+msgid "Лизавета"
+msgstr "Lizaveta"
+
+#. Key:	216c6ba7cbf1d70b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.DefaultResult
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.DefaultResult
+msgctxt "StageProductionAssets,216c6ba7cbf1d70b"
+msgid "Сцена дошла до финала"
+msgstr "The scene reached its ending."
+
+#. Key:	c925ead341e9e40e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.Details
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.Details
+msgctxt "StageProductionAssets,c925ead341e9e40e"
+msgid "Подготовь свёрток или книгу. Книгу можно прочесть при свете."
+msgstr "Get the parcel or the book ready. The book needs light to be read."
+
+#. Key:	3d06cb26ce2c3313
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.OverdueDetails
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.OverdueDetails
+msgctxt "StageProductionAssets,3d06cb26ce2c3313"
+msgid "Актёр вышел без свёртка. Проверьте реквизит у выхода."
+msgstr "The actor came out without the parcel. Check the props by the exit."
+
+#. Key:	122648c822f5eadd
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,122648c822f5eadd"
+msgid "Раскольникову"
+msgstr "To Raskolnikov"
+
+#. Key:	7ad7a91abec69b76
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(1).PlayerCues.Details
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(1).PlayerCues.Details
+msgctxt "StageProductionAssets,7ad7a91abec69b76"
+msgid "Подготовьте реквизит для Раскольникова."
+msgstr "Get the prop ready for Raskolnikov."
+
+#. Key:	8e862b2c844e7dd6
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(1).PlayerCues.OverdueDetails
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(1).PlayerCues.OverdueDetails
+msgctxt "StageProductionAssets,8e862b2c844e7dd6"
+msgid "Раскольников не получил реквизит."
+msgstr "Raskolnikov missed the prop."
+
+#. Key:	8d338ceda1636de0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(10).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(10).PlayerCues.Title
+msgctxt "StageProductionAssets,8d338ceda1636de0"
+msgid "Удар"
+msgstr "Thud"
+
+#. Key:	7036ddb7cfb169e2
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(2).PlayerCues.Details
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(2).PlayerCues.Details
+msgctxt "StageProductionAssets,7036ddb7cfb169e2"
+msgid "Уберите реквизит из прохода, пока актёр поднимается."
+msgstr "Clear the props from the path while the actor gets up."
+
+#. Key:	57afc500cd15553c
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(2).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(2).PlayerCues.Title
+msgctxt "StageProductionAssets,57afc500cd15553c"
+msgid "Раскольников упал"
+msgstr "Raskolnikov fell"
+
+#. Key:	3f9d4b01aeebe052
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,3f9d4b01aeebe052"
+msgid "Раскольников"
+msgstr "Raskolnikov"
+
+#. Key:	777a93e6e6a2a383
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.Title
+msgctxt "StageProductionAssets,777a93e6e6a2a383"
+msgid "Прожектор"
+msgstr "Spotlight"
+
+#. Key:	931e41f0b4e4f781
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(4).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(4).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,931e41f0b4e4f781"
+msgid "Алёна Ивановна"
+msgstr "Alyona Ivanovna"
+
+#. Key:	75470a09e44c73b0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(5).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(5).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,75470a09e44c73b0"
+msgid "Лизавета"
+msgstr "Lizaveta"
+
+#. Key:	675ded2257869172
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(6).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(6).PlayerCues.Title
+msgctxt "StageProductionAssets,675ded2257869172"
+msgid "Залог"
+msgstr "Pledge"
+
+#. Key:	8dcb4aa3d4380cba
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(9).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(9).PlayerCues.Title
+msgctxt "StageProductionAssets,8dcb4aa3d4380cba"
+msgid "Стук в дверь"
+msgstr "Door knock"
+
+#. Key:	1158497f2cc89dfd
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(0).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(0).ResultOutcomes.Text
+msgctxt "StageProductionAssets,1158497f2cc89dfd"
+msgid "Алёна разглядела переплёт"
+msgstr "Alyona examined the binding"
+
+#. Key:	f0eb66c4c6d02d81
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(1).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(1).ResultOutcomes.Text
+msgctxt "StageProductionAssets,f0eb66c4c6d02d81"
+msgid "Алёна поверила в скрип двери"
+msgstr "Alyona was fooled by the creaking door"
+
+#. Key:	693c8e55e141899b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(2).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(2).ResultOutcomes.Text
+msgctxt "StageProductionAssets,693c8e55e141899b"
+msgid "Алёна отложила книгу"
+msgstr "Alyona set the book aside"
+
+#. Key:	abf87b793da7b527
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(3).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(3).ResultOutcomes.Text
+msgctxt "StageProductionAssets,abf87b793da7b527"
+msgid "Алёна приняла свёрток"
+msgstr "Alyona accepted the parcel"
+
+#. Key:	75365e158410e490
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(4).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(4).ResultOutcomes.Text
+msgctxt "StageProductionAssets,75365e158410e490"
+msgid "Алёна продолжила без залога"
+msgstr "Alyona went on without the pledge"
+
+#. Key:	88fde6a85b0916d8
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultSceneName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultSceneName
+msgctxt "StageProductionAssets,88fde6a85b0916d8"
+msgid "У Алёны"
+msgstr "At Alyona's"
+
+#. Key:	687688eb7c92ed14
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeCaption
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeCaption
+msgctxt "StageProductionAssets,687688eb7c92ed14"
+msgid "Книга"
+msgstr "Book"
+
+#. Key:	17800fa6f5c2b653
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeLabel
+msgctxt "StageProductionAssets,17800fa6f5c2b653"
+msgid "На Алёну"
+msgstr "On Alyona"
+
+#. Key:	169dd0c4e10ef966
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.FocusLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.FocusLabel
+msgctxt "StageProductionAssets,169dd0c4e10ef966"
+msgid "Алёна"
+msgstr "Alyona"
+
+#. Key:	d6494f9d95605c2b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaCannotReadTheBook.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaCannotReadTheBook.CurrentLine.Text
+msgctxt "StageDialogueLines,d6494f9d95605c2b"
+msgid "В темноте не разглядеть. Потом посмотрю."
+msgstr "I can't make it out in the dark. I'll have a look later."
+
+#. Key:	52f877682c1d8d80
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaInspectsCrate_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaInspectsCrate_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,52f877682c1d8d80"
+msgid "Шкатулка… Замок цел. Посмотрим, долго ли прослужит."
+msgstr "A little box… The lock's intact. We'll see how long it lasts."
+
+#. Key:	1a4c5630b7f74fe5
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaMissingCollateral_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaMissingCollateral_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,1a4c5630b7f74fe5"
+msgid "Где же заклад? Ладно, поглядим потом."
+msgstr "Where's the pledge? Never mind. I'll look at it later."
+
+#. Key:	9EB1C3054AED106D90C460AD2296BA3B
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaTurnsWithoutCollateral.AlyonaNoCollateral.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaTurnsWithoutCollateral.AlyonaNoCollateral.CurrentLine.SpeakersName
+msgctxt ",9EB1C3054AED106D90C460AD2296BA3B"
+msgid "Закладчица"
+msgstr "Pawnbroker"
+
+#. Key:	9090998716268e1a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaTurnsWithoutCollateral.AlyonaNoCollateral.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AlyonaTurnsWithoutCollateral.AlyonaNoCollateral.CurrentLine.Text
+msgctxt "StageDialogueLines,9090998716268e1a"
+msgid "Тогда обождите. Мне надо свечу поправить."
+msgstr "Wait a moment, then. I need to straighten the candle."
+
+#. Key:	70cf0423a24f7ed7
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ArmedApproachToLizaveta.Recognize.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ArmedApproachToLizaveta.Recognize.CurrentLine.Text
+msgctxt "StageDialogueLines,70cf0423a24f7ed7"
+msgid "Лизавета?.."
+msgstr "Lizaveta?…"
+
+#. Key:	22307073b5edd8b8
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AskToLightCollateralBook.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:AskToLightCollateralBook.CurrentLine.Text
+msgctxt "StageDialogueLines,22307073b5edd8b8"
+msgid "К свету её. На переплёте что-то выбито."
+msgstr "Bring it into the light. There's something stamped on the binding."
+
+#. Key:	de86df73ebc55003
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:CollateralBookReply_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:CollateralBookReply_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,de86df73ebc55003"
+msgid "Книга. Переплёт цел, я её почти не открывал."
+msgstr "A book. The binding is sound. I've hardly opened it."
+
+#. Key:	4c759438bd69be05
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:CollateralCrateReply_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:CollateralCrateReply_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,4c759438bd69be05"
+msgid "Шкатулка. Внутри ничего нет, зато замок цел."
+msgstr "A small box. It's empty, but the lock still works."
+
+#. Key:	0a9a533af21915fe
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:FallDuringVisit.CheckingOnPawnbroker.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:FallDuringVisit.CheckingOnPawnbroker.CurrentLine.Text
+msgctxt "StageDialogueLines,0a9a533af21915fe"
+msgid "Алёна Ивановна, вы в порядке?"
+msgstr "Alyona Ivanovna, are you all right?"
+
+#. Key:	47224a5dee00d7aa
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ImprovOffer.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ImprovOffer.CurrentLine.SpeakersName
+msgctxt "StageCast,47224a5dee00d7aa"
+msgid "Родион Раскольников"
+msgstr "Rodion Raskolnikov"
+
+#. Key:	f3d8eec481f4bc44
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ImprovOffer.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ImprovOffer.CurrentLine.Text
+msgctxt "StageDialogueLines,f3d8eec481f4bc44"
+msgid "А вот это в залог возьмёте?"
+msgstr "Would you take this as a pledge?"
+
+#. Key:	14a881a86a84debb
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ImprovReply.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ImprovReply.CurrentLine.Text
+msgctxt "StageDialogueLines,14a881a86a84debb"
+msgid "Оставьте на столе. Показалось, что кто-то у двери."
+msgstr "Leave it on the table. I thought I heard someone at the door."
+
+#. Key:	f47c1802829d12a0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:KnockHeardLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:KnockHeardLine.CurrentLine.Text
+msgctxt "StageDialogueLines,f47c1802829d12a0"
+msgid "Слышу, слышу. Входите."
+msgstr "I hear you. Come in."
+
+#. Key:	f6f3953dd9a79cb9
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:KnockMissedLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:KnockMissedLine.CurrentLine.Text
+msgctxt "StageDialogueLines,f6f3953dd9a79cb9"
+msgid "Кто там шуршит? Входите уже."
+msgstr "Who's shuffling out there? Come in, already."
+
+#. Key:	64a4243f7d0f8d6e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LateOtherPropDialogue.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LateOtherPropDialogue.CurrentLine.Text
+msgctxt "StageDialogueLines,64a4243f7d0f8d6e"
+msgid "Топора нет… Попробую её отвлечь."
+msgstr "No axe… I'll try to distract her."
+
+#. Key:	e733b7ecfc358970
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaCallsHerSister.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaCallsHerSister.CurrentLine.Text
+msgctxt "StageDialogueLines,e733b7ecfc358970"
+msgid "Алёна Ивановна… Что с вами?"
+msgstr "Alyona Ivanovna… what's happened to you?"
+
+#. Key:	439a50c3eb12c7fd
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaGaspsAndFaints.Gasp.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaGaspsAndFaints.Gasp.CurrentLine.Text
+msgctxt "StageDialogueLines,439a50c3eb12c7fd"
+msgid "Ах!"
+msgstr "Oh!"
+
+#. Key:	9476ff2b3bdf0c0b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaNoticesAlyona.LizavetaRecognizesAlyona.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaNoticesAlyona.LizavetaRecognizesAlyona.CurrentLine.Text
+msgctxt "StageDialogueLines,9476ff2b3bdf0c0b"
+msgid "Алёнушка?.."
+msgstr "Alyonushka?…"
+
+#. Key:	50a6f8c9511749b8
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaScreamLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaScreamLine.CurrentLine.Text
+msgctxt "StageDialogueLines,50a6f8c9511749b8"
+msgid "А-а!"
+msgstr "Aah!"
+
+#. Key:	57709fd08ffefc4e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaSeesRodionFallLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:LizavetaSeesRodionFallLine.CurrentLine.Text
+msgctxt "StageDialogueLines,57709fd08ffefc4e"
+msgid "Что с вами? Осторожнее!"
+msgstr "Are you all right? Be careful!"
+
+#. Key:	4503269ba0704037
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:MissedThrowLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:MissedThrowLine.CurrentLine.Text
+msgctxt "StageDialogueLines,4503269ba0704037"
+msgid "Кто там?! Ой, сердце…"
+msgstr "Who's there?! Oh, my heart…"
+
+#. Key:	4f80dc8da17c3d14
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OfferHatbox_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OfferHatbox_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,4f80dc8da17c3d14"
+msgid "А эта коробка? Она почти новая."
+msgstr "What about this hatbox? It's nearly new."
+
+#. Key:	fd7eaa4e850ad255
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OfferLamp_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OfferLamp_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,fd7eaa4e850ad255"
+msgid "Может, за лампу что-нибудь дадите?"
+msgstr "Could you give me something for the lamp?"
+
+#. Key:	7f41199b2540416e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OpeningParcelParallel.EarlyParcel.WrongPropLine
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OpeningParcelParallel.EarlyParcel.WrongPropLine
+msgctxt "StageProductionAssets,7f41199b2540416e"
+msgid "Это не залог. Убери."
+msgstr "That's no pledge. Take it away."
+
+#. Key:	f1f7457faa2cdd17
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OpeningParcelParallel.ParcelHint.StageDialogueCommand_4.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:OpeningParcelParallel.ParcelHint.StageDialogueCommand_4.CurrentLine.Text
+msgctxt "StageDialogueLines,f1f7457faa2cdd17"
+msgid "Свёрток подайте. А книгу бы разглядеть при свете."
+msgstr "Hand me the parcel. I'd need a light to look at the book."
+
+#. Key:	2bff0f8b696f882a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ParcelFallLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ParcelFallLine.CurrentLine.Text
+msgctxt "StageDialogueLines,2bff0f8b696f882a"
+msgid "Осторожнее. Залог-то уроните."
+msgstr "Careful, you'll drop the pledge."
+
+#. Key:	2692267d2c5db548
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:PawnbrokerQuestionsTheDoor.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:PawnbrokerQuestionsTheDoor.CurrentLine.Text
+msgctxt "StageDialogueLines,2692267d2c5db548"
+msgid "Лампу сюда. Тише… кто у двери?"
+msgstr "Bring the lamp here. Quiet… who's at the door?"
+
+#. Key:	100d1c7ba491a617
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:PickUpLateCollateral.WrongPropLine
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:PickUpLateCollateral.WrongPropLine
+msgctxt "StageProductionAssets,100d1c7ba491a617"
+msgid "За это она и гроша не даст."
+msgstr "She won't give a kopeck for that."
+
+#. Key:	EF3399644778F6534174DE91501B0FE7
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RaskolnikovNoCollateral.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RaskolnikovNoCollateral.CurrentLine.SpeakersName
+msgctxt ",EF3399644778F6534174DE91501B0FE7"
+msgid "Раскольников"
+msgstr "Raskolnikov"
+
+#. Key:	fb8f4bbf72fa182e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RaskolnikovNoCollateral.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RaskolnikovNoCollateral.CurrentLine.Text
+msgctxt "StageDialogueLines,fb8f4bbf72fa182e"
+msgid "Нет. Я на минуту, Алёна Ивановна."
+msgstr "No. I won't be a minute, Alyona Ivanovna."
+
+#. Key:	dc9e52e3f5ace2c0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RodionSeesLizavetaFallLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RodionSeesLizavetaFallLine.CurrentLine.Text
+msgctxt "StageDialogueLines,dc9e52e3f5ace2c0"
+msgid "Лизавета, вы целы?"
+msgstr "Lizaveta, are you hurt?"
+
+#. Key:	87a8cb4a539f7de5
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RunWithoutAxe.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:RunWithoutAxe.CurrentLine.Text
+msgctxt "StageDialogueLines,87a8cb4a539f7de5"
+msgid "Надо бежать…"
+msgstr "I have to get out…"
+
+#. Key:	215dad96a27cfef9
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:SequenceStageMemberCommand_3.PickUpCommand_0.WrongPropLine
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:SequenceStageMemberCommand_3.PickUpCommand_0.WrongPropLine
+msgctxt "StageProductionAssets,215dad96a27cfef9"
+msgid "И где же заклад?"
+msgstr "So where's the pledge?"
+
+#. Key:	bfabadf550011199
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:SequenceStageMemberCommand_4.AxePickupParallel.AxePickupHint.AxeLateHint.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:SequenceStageMemberCommand_4.AxePickupParallel.AxePickupHint.AxeLateHint.CurrentLine.Text
+msgctxt "StageDialogueLines,bfabadf550011199"
+msgid "Где же топор? Она сейчас обернётся."
+msgstr "Where's the axe? She's about to turn around."
+
+#. Key:	f571dbe07298de6a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:SequenceStageMemberCommand_4.AxePickupParallel.PickUpCommand_0.WrongPropLine
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:SequenceStageMemberCommand_4.AxePickupParallel.PickUpCommand_0.WrongPropLine
+msgctxt "StageProductionAssets,f571dbe07298de6a"
+msgid "И что мне с этим делать?"
+msgstr "What am I supposed to do with this?"
+
+#. Key:	320d56c11a19e722
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ShowOtherCollateral_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ShowOtherCollateral_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,320d56c11a19e722"
+msgid "Показывайте, что принесли. Я посмотрю."
+msgstr "Show me what you've brought. I'll take a look."
+
+#. Key:	073385332637a750
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_0.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_0.CurrentLine.Text
+msgctxt "StageDialogueLines,073385332637a750"
+msgid "Вы не ушиблись? Здесь порог высокий."
+msgstr "Are you hurt? It's a high threshold."
+
+#. Key:	C12C606348C3649B58F500BFF139DD43
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_1.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_1.CurrentLine.SpeakersName
+msgctxt ",C12C606348C3649B58F500BFF139DD43"
+msgid "Закладчица"
+msgstr "Pawnbroker"
+
+#. Key:	0D3837374A148927ABDA3EAA5AD02038
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_1.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_1.CurrentLine.Text
+msgctxt ",0D3837374A148927ABDA3EAA5AD02038"
+msgid "Опять вы? Проценты принесли?"
+msgstr "You again? Have you brought the interest?"
+
+#. Key:	3E1387BA43DE667E255A038EFDD4C31F
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_2.CurrentLine.Text
+msgctxt ",3E1387BA43DE667E255A038EFDD4C31F"
+msgid "Вещь принёс. Серебряная. Только развязать трудно"
+msgstr "I've brought something. It's silver. Only the knots are hard to undo."
+
+#. Key:	D4E1F7C94B15AE52CAEF7AAB4C4D692D
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_3.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_3.CurrentLine.SpeakersName
+msgctxt ",D4E1F7C94B15AE52CAEF7AAB4C4D692D"
+msgid "Закладчица"
+msgstr "Pawnbroker"
+
+#. Key:	42153516413341B0B4E01C884F92E140
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_3.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_3.CurrentLine.Text
+msgctxt ",42153516413341B0B4E01C884F92E140"
+msgid "Навязали узлов… А весу никакого. Вы меня обмануть задумали?"
+msgstr "All these knots… and it weighs next to nothing. Are you trying to cheat me?"
+
+#. Key:	44f545e5a2fde5d0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_5.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_5.CurrentLine.Text
+msgctxt "StageDialogueLines,44f545e5a2fde5d0"
+msgid "И как это вы так завязали? Тут до утра возиться."
+msgstr "How did you tie it like this? I'll be at it till morning."
+
+#. Key:	FD123F4F40250DABD710ADBD58F3382D
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_6.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_6.CurrentLine.Text
+msgctxt ",FD123F4F40250DABD710ADBD58F3382D"
+msgid "На словах у вас всё серебряное. Показывайте"
+msgstr "Everything's silver when you say it is. Show me."
+
+#. Key:	53fe819ff42fccf2
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_8.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_8.CurrentLine.Text
+msgctxt "StageDialogueLines,53fe819ff42fccf2"
+msgid "Алёна Ивановна, что с вами?"
+msgstr "Alyona Ivanovna, what's wrong?"
+
+#. Key:	66eac1a51cdfb068
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_9.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:StageDialogueCommand_9.CurrentLine.Text
+msgctxt "StageDialogueLines,66eac1a51cdfb068"
+msgid "Она сейчас обернётся… Придётся отсюда."
+msgstr "She's about to turn around… I'll have to slip away."
+
+#. Key:	dbefb0e8aa125dee
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ValueCollateralBook.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1:ValueCollateralBook.CurrentLine.Text
+msgctxt "StageDialogueLines,dbefb0e8aa125dee"
+msgid "Позолота… Такой заклад оставлю."
+msgstr "Gilt… I'll take this as a pledge."
+
+#. Key:	ebed8f305f9e6834
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.BriefingProps(0).BriefingProps.Name
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.BriefingProps(0).BriefingProps.Name
+msgctxt "StageProductionAssets,ebed8f305f9e6834"
+msgid "Опись залогов"
+msgstr "Pledge register"
+
+#. Key:	3975714c8dc874d4
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(1 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(1 - Value).CastIntroductionNames
+msgctxt "StageCast,3975714c8dc874d4"
+msgid "Порфирий"
+msgstr "Porfiry"
+
+#. Key:	7a42d0fd7a14906c
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(2 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(2 - Value).CastIntroductionNames
+msgctxt "StageCast,7a42d0fd7a14906c"
+msgid "Визитёр"
+msgstr "Visitor"
+
+#. Key:	5513698d6c0fdf9a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.DefaultResult
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.DefaultResult
+msgctxt "StageProductionAssets,5513698d6c0fdf9a"
+msgid "Допрос дошёл до конца"
+msgstr "The interrogation ran its course."
+
+#. Key:	9f7d5e91892dbf48
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(0).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(0).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,9f7d5e91892dbf48"
+msgid "Пульт звука"
+msgstr "Sound console"
+
+#. Key:	489dbce013e26c57
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.Details
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.Details
+msgctxt "StageProductionAssets,489dbce013e26c57"
+msgid "Подготовь опись или записку. Записку Порфирий прочтёт при свете."
+msgstr "Get the register or the note ready. Porfiry needs light to read the note."
+
+#. Key:	d8a5a229b30d8257
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,d8a5a229b30d8257"
+msgid "Порфирию"
+msgstr "To Porfiry"
+
+#. Key:	32e9f5e6fd460886
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.Title
+msgctxt "StageProductionAssets,32e9f5e6fd460886"
+msgid "Опись"
+msgstr "Register"
+
+#. Key:	3b37122b12c23ecd
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(0).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(0).ResultOutcomes.Text
+msgctxt "StageProductionAssets,3b37122b12c23ecd"
+msgid "Порфирий заметил исправленную дату"
+msgstr "Porfiry noticed the altered date"
+
+#. Key:	a938be441a37d5aa
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(1).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(1).ResultOutcomes.Text
+msgctxt "StageProductionAssets,a938be441a37d5aa"
+msgid "Порфирий отложил записку"
+msgstr "Porfiry put the note aside"
+
+#. Key:	2dfc4218cdccf0da
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(2).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(2).ResultOutcomes.Text
+msgctxt "StageProductionAssets,2dfc4218cdccf0da"
+msgid "Порфирий сверил опись"
+msgstr "Porfiry checked the register"
+
+#. Key:	6db98336cecd08a9
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(3).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultOutcomes(3).ResultOutcomes.Text
+msgctxt "StageProductionAssets,6db98336cecd08a9"
+msgid "Порфирий продолжил без улики"
+msgstr "Porfiry went on without the evidence"
+
+#. Key:	283f89b9e3de4c7a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultSceneName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.ResultSceneName
+msgctxt "StageProductionAssets,283f89b9e3de4c7a"
+msgid "Допрос"
+msgstr "The Interrogation"
+
+#. Key:	d682fe4a2a95712c
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeCaption
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeCaption
+msgctxt "StageProductionAssets,d682fe4a2a95712c"
+msgid "Записка"
+msgstr "Note"
+
+#. Key:	d7ca441ca3708515
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeLabel
+msgctxt "StageProductionAssets,d7ca441ca3708515"
+msgid "На Порфирия"
+msgstr "On Porfiry"
+
+#. Key:	3975714c8dc874d4
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.FocusLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.FocusLabel
+msgctxt "StageProductionAssets,3975714c8dc874d4"
+msgid "Порфирий"
+msgstr "Porfiry"
+
+#. Key:	6f98e539e13f029d
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Alibi.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Alibi.CurrentLine.Text
+msgctxt "StageDialogueLines,6f98e539e13f029d"
+msgid "Я не помню числа. В тот вечер я был дома."
+msgstr "I don't remember the date. I was home that evening."
+
+#. Key:	7ecd96c8cfe724b8
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Alibi_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Alibi_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,7ecd96c8cfe724b8"
+msgid "Можете спросить кого угодно."
+msgstr "Ask anyone you like."
+
+#. Key:	edf6f941bfbfa165
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_AskAlena_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_AskAlena_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,edf6f941bfbfa165"
+msgid "Подумайте, прежде чем ответить."
+msgstr "Think before you answer."
+
+#. Key:	ed0b40ee525d998f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_AskInventory.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_AskInventory.CurrentLine.Text
+msgctxt "StageDialogueLines,ed0b40ee525d998f"
+msgid "Подайте опись. Записку тоже приму, если будет свет."
+msgstr "Bring me the inventory. The note will do too, if there's enough light."
+
+#. Key:	a1af5a4a2e47dce7
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_AskInventory_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_AskInventory_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,a1af5a4a2e47dce7"
+msgid "Хочу сверить день вашего визита."
+msgstr "I'd like to verify the date of your visit."
+
+#. Key:	b55de3347b6d9bf7
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Counter.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Counter.CurrentLine.Text
+msgctxt "StageDialogueLines,b55de3347b6d9bf7"
+msgid "На каком основании вы мне всё это говорите?"
+msgstr "On what grounds are you saying all this to me?"
+
+#. Key:	d22a24e81179b6a7
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Counter_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Counter_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,d22a24e81179b6a7"
+msgid "Если у вас есть обвинение, так и скажите."
+msgstr "If you're accusing me of something, say so."
+
+#. Key:	2ae20e9ee21e2f5e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_InspectParcel.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_InspectParcel.CurrentLine.Text
+msgctxt "StageDialogueLines,2ae20e9ee21e2f5e"
+msgid "Свёрток? Такой же, говорят, принесли Алёне Ивановне."
+msgstr "A parcel? They say one just like it was brought to Alyona Ivanovna."
+
+#. Key:	858ee97e68883058
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Interrupt.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Interrupt.CurrentLine.Text
+msgctxt "StageDialogueLines,858ee97e68883058"
+msgid "Минуту! Я ещё занят."
+msgstr "One moment! I'm still occupied."
+
+#. Key:	18aa1f0c7f1e173a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Invitation.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Invitation.CurrentLine.Text
+msgctxt "StageDialogueLines,18aa1f0c7f1e173a"
+msgid "Прошу, располагайтесь."
+msgstr "Please, make yourself comfortable."
+
+#. Key:	f7e5a9e59d5c5467
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Invitation_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Invitation_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,f7e5a9e59d5c5467"
+msgid "Я хотел бы задать вам несколько вопросов."
+msgstr "I'd like to ask you a few questions."
+
+#. Key:	1100ca8ce943e42b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_KeepParcel.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_KeepParcel.CurrentLine.Text
+msgctxt "StageDialogueLines,1100ca8ce943e42b"
+msgid "Оставьте его. К нему мы ещё вернёмся."
+msgstr "Leave it here. We'll come back to it."
+
+#. Key:	81502b2dca6cb82f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_NoInventory.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_NoInventory.CurrentLine.Text
+msgctxt "StageDialogueLines,81502b2dca6cb82f"
+msgid "Обойдёмся без бумаги."
+msgstr "We'll manage without the paperwork."
+
+#. Key:	145e07909452c333
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_NoInventory_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_NoInventory_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,145e07909452c333"
+msgid "Когда вы в последний раз видели Алёну Ивановну?"
+msgstr "When did you last see Alyona Ivanovna?"
+
+#. Key:	142e36020ea21dfb
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_PinDown.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_PinDown.CurrentLine.Text
+msgctxt "StageDialogueLines,142e36020ea21dfb"
+msgid "А Лизавету вы тоже никогда не видели?"
+msgstr "And you've never seen Lizaveta either?"
+
+#. Key:	4c8c9f62a6c37fac
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_PinDown_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_PinDown_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,4c8c9f62a6c37fac"
+msgid "Довольно, Родион Романович! Отвечайте прямо!"
+msgstr "Enough, Rodion Romanovich. Give me a straight answer!"
+
+#. Key:	31e35ce653657c6d
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_React_Porfiry.OfficePlot_ReactLine_Porfiry.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_React_Porfiry.OfficePlot_ReactLine_Porfiry.CurrentLine.Text
+msgctxt "StageDialogueLines,31e35ce653657c6d"
+msgid "Родион Романович, вам дурно?"
+msgstr "Rodion Romanovich, are you feeling faint?"
+
+#. Key:	a9527c92851e3add
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_React_Raskolnikov.OfficePlot_ReactLine_Raskolnikov.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_React_Raskolnikov.OfficePlot_ReactLine_Raskolnikov.CurrentLine.Text
+msgctxt "StageDialogueLines,a9527c92851e3add"
+msgid "Вы не ушиблись?"
+msgstr "Are you hurt?"
+
+#. Key:	964cf47c96fd9a41
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_ReadInventory.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_ReadInventory.CurrentLine.Text
+msgctxt "StageDialogueLines,964cf47c96fd9a41"
+msgid "Вот ваш заклад. Только день записан другой."
+msgstr "Here's your pledge. But the date on record is different."
+
+#. Key:	5d00da5855ccdd7a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_ReadInventory_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_ReadInventory_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,5d00da5855ccdd7a"
+msgid "Интересно, правда?"
+msgstr "Curious, isn't it?"
+
+#. Key:	6f4d5d80cfb39e43
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_ReceiveInventory.WrongPropLine
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_ReceiveInventory.WrongPropLine
+msgctxt "StageProductionAssets,6f4d5d80cfb39e43"
+msgid "Это к делу не относится."
+msgstr "This is irrelevant to the case."
+
+#. Key:	32ca9e0f77053c18
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Silence.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_Silence.CurrentLine.Text
+msgctxt "StageDialogueLines,32ca9e0f77053c18"
+msgid "Не спешите. Подумайте над ответом."
+msgstr "Take your time. Think about your answer."
+
+#. Key:	00ad4717fce6514a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WaitAndReply.OfficePlot_ReplyWhileWaiting.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WaitAndReply.OfficePlot_ReplyWhileWaiting.CurrentLine.Text
+msgctxt "StageDialogueLines,00ad4717fce6514a"
+msgid "Я приносил ей вещи в залог."
+msgstr "I pawned things with her."
+
+#. Key:	4a05291e30cc6bcc
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WaitAndReply.OfficePlot_ReplyWhileWaiting_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WaitAndReply.OfficePlot_ReplyWhileWaiting_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,4a05291e30cc6bcc"
+msgid "Разве это преступление?"
+msgstr "Is that a crime?"
+
+#. Key:	ab4bea458c03919a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrapUp.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrapUp.CurrentLine.Text
+msgctxt "StageDialogueLines,ab4bea458c03919a"
+msgid "Сегодня нам достаточно. Ступайте."
+msgstr "That's enough for today. You may go."
+
+#. Key:	30b75ec5a8ffad65
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrapUp_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrapUp_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,30b75ec5a8ffad65"
+msgid "Мы с вами ещё поговорим."
+msgstr "We'll speak again."
+
+#. Key:	350dc636838301cc
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrongBook.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrongBook.CurrentLine.Text
+msgctxt "StageDialogueLines,350dc636838301cc"
+msgid "Это роман, а я просил опись."
+msgstr "This is a novel. I asked for the inventory."
+
+#. Key:	08cdb7c7e5c60ea1
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrongBook_Part2.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:OfficePlot_WrongBook_Part2.CurrentLine.Text
+msgctxt "StageDialogueLines,08cdb7c7e5c60ea1"
+msgid "Впрочем, я и так помню дату."
+msgstr "Still, I remember the date well enough."
+
+#. Key:	c3ca8c7758a5bbfd
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryCannotReadTheDate.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryCannotReadTheDate.CurrentLine.Text
+msgctxt "StageDialogueLines,c3ca8c7758a5bbfd"
+msgid "Не разобрать. Тогда спрошу у вас."
+msgstr "I can't read it. I'll have to ask you, then."
+
+#. Key:	ccf0bc6a0e1f1c8d
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryLetsGuestInDialogue.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryLetsGuestInDialogue.CurrentLine.Text
+msgctxt "StageDialogueLines,ccf0bc6a0e1f1c8d"
+msgid "Проходите."
+msgstr "Come in."
+
+#. Key:	9beee743141eb82d
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryLetsInWithoutKnockLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryLetsInWithoutKnockLine.CurrentLine.Text
+msgctxt "StageDialogueLines,9beee743141eb82d"
+msgid "Родион Романович? Я жду. Входите."
+msgstr "Rodion Romanovich? I've been expecting you. Come in."
+
+#. Key:	7ada1cc8cd0f3c5a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryNoticesVisitorTripLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:PorfiryNoticesVisitorTripLine.CurrentLine.Text
+msgctxt "StageDialogueLines,7ada1cc8cd0f3c5a"
+msgid "У порога осторожнее!"
+msgstr "Mind the threshold!"
+
+#. Key:	3ce50bfb2ba29942
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:RequestLightOnTheNote.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:RequestLightOnTheNote.CurrentLine.Text
+msgctxt "StageDialogueLines,3ce50bfb2ba29942"
+msgid "Записка? Поднесите к свету, дата стёрлась."
+msgstr "A note? Hold it to the light. The date has worn away."
+
+#. Key:	9f59a5992d453e30
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:RevealTheChangedDate.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2:RevealTheChangedDate.CurrentLine.Text
+msgctxt "StageDialogueLines,9f59a5992d453e30"
+msgid "В описи один день, здесь другой. Вы были у неё дважды?"
+msgstr "One date in the inventory, another here. Did you visit her twice?"
+
+#. Key:	433703d1b8b7643b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.BriefingProps(0).BriefingProps.Name
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.BriefingProps(0).BriefingProps.Name
+msgctxt "StageProductionAssets,433703d1b8b7643b"
+msgid "Книга Сони"
+msgstr "Sonya's book"
+
+#. Key:	e6568e59380b933f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.CastIntroductionNames(0 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.CastIntroductionNames(0 - Value).CastIntroductionNames
+msgctxt "StageCast,e6568e59380b933f"
+msgid "Соня"
+msgstr "Sonya"
+
+#. Key:	c9c406b882d93a19
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.Details
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.Details
+msgctxt "StageProductionAssets,c9c406b882d93a19"
+msgid "Положи книгу рядом с Соней. Или заранее наведи на неё прожектор."
+msgstr "Put the book beside Sonya, or aim the spotlight at her ahead of time."
+
+#. Key:	c751b272a34dfe8a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.OverdueDetails
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.OverdueDetails
+msgctxt "StageProductionAssets,c751b272a34dfe8a"
+msgid "Соня продолжит без книги."
+msgstr "Sonya will go on without the book."
+
+#. Key:	56fd772c713fffcb
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,56fd772c713fffcb"
+msgid "Соне"
+msgstr "To Sonya"
+
+#. Key:	bde965b6bf692371
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(1).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(1).PlayerCues.Title
+msgctxt "StageProductionAssets,bde965b6bf692371"
+msgid "Скрип половицы"
+msgstr "Floorboard creak"
+
+#. Key:	0014058031763bee
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(0).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(0).ResultOutcomes.Text
+msgctxt "StageProductionAssets,0014058031763bee"
+msgid "Соня пригласила Раскольникова к свету"
+msgstr "Sonya invited Raskolnikov into the light"
+
+#. Key:	b74ec3cc69c2289f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(1).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(1).ResultOutcomes.Text
+msgctxt "StageProductionAssets,b74ec3cc69c2289f"
+msgid "Соня заговорила у лампы"
+msgstr "Sonya spoke by the lamp"
+
+#. Key:	44cdeea40d9451db
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(2).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(2).ResultOutcomes.Text
+msgctxt "StageProductionAssets,44cdeea40d9451db"
+msgid "Соня дочитала книгу"
+msgstr "Sonya finished reading"
+
+#. Key:	51953fdc77a16df6
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(3).ResultOutcomes.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(3).ResultOutcomes.Text
+msgctxt "StageProductionAssets,51953fdc77a16df6"
+msgid "Раскольников признался без книги"
+msgstr "Raskolnikov confessed without the book"
+
+#. Key:	460cd6eae07887b0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultSceneName
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultSceneName
+msgctxt "StageProductionAssets,460cd6eae07887b0"
+msgid "У Сони"
+msgstr "At Sonya's"
+
+#. Key:	726f3e017fb2f472
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.SpotlightPreparation.AlternativeCaption
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.SpotlightPreparation.AlternativeCaption
+msgctxt "StageProductionAssets,726f3e017fb2f472"
+msgid "Свет"
+msgstr "Light"
+
+#. Key:	92982b58fca1d9ee
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.SpotlightPreparation.AlternativeLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.SpotlightPreparation.AlternativeLabel
+msgctxt "StageProductionAssets,92982b58fca1d9ee"
+msgid "На Соню"
+msgstr "On Sonya"
+
+#. Key:	e6568e59380b933f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.SpotlightPreparation.FocusLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.SpotlightPreparation.FocusLabel
+msgctxt "StageProductionAssets,e6568e59380b933f"
+msgid "Соня"
+msgstr "Sonya"
+
+#. Key:	f7bd4508dc69a6c6
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:AskForLanternLight.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:AskForLanternLight.CurrentLine.Text
+msgctxt "StageDialogueLines,f7bd4508dc69a6c6"
+msgid "Поставь лампу сюда. В темноте я тебя не вижу."
+msgstr "Put the lamp here. I can't see you in the dark."
+
+#. Key:	8c90dbb0fcc7c0b0
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:BottleReply_Line.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:BottleReply_Line.CurrentLine.Text
+msgctxt "StageDialogueLines,8c90dbb0fcc7c0b0"
+msgid "Пузырёк? Тебе нехорошо? Скажи, что случилось."
+msgstr "A vial? Are you feeling ill? Tell me what happened."
+
+#. Key:	de6edea7ae2cb740
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:LetterReplyLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:LetterReplyLine.CurrentLine.Text
+msgctxt "StageDialogueLines,de6edea7ae2cb740"
+msgid "Письмо? Родион, скажи мне сам, что случилось."
+msgstr "A letter? Rodion, tell me yourself what happened."
+
+#. Key:	300c1689483c86cd
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:ReceiveConfessionBook.WrongPropLine
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:ReceiveConfessionBook.WrongPropLine
+msgctxt "StageProductionAssets,300c1689483c86cd"
+msgid "Оставь это, Родион."
+msgstr "Leave it, Rodion."
+
+#. Key:	b7e6e52c0197eddb
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionArrivesLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionArrivesLine.CurrentLine.Text
+msgctxt "StageDialogueLines,b7e6e52c0197eddb"
+msgid "Я ненадолго. Можно… побыть здесь?"
+msgstr "I won't stay long. May I… sit here a while?"
+
+#. Key:	aaf6d54d105c3bfc
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionCannotFindTheWords.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionCannotFindTheWords.CurrentLine.Text
+msgctxt "StageDialogueLines,aaf6d54d105c3bfc"
+msgid "Соня… я не знаю, с чего начать."
+msgstr "Sonya… I don't know where to begin."
+
+#. Key:	18c273fd0d96120c
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionConfesses.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionConfesses.CurrentLine.Text
+msgctxt "StageDialogueLines,18c273fd0d96120c"
+msgid "Соня, это я. Алёна Ивановна погибла из-за меня."
+msgstr "Sonya, it was me. Alyona Ivanovna died because of me."
+
+#. Key:	fb98e3eed34c7c81
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionDecidesToConfess.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionDecidesToConfess.CurrentLine.Text
+msgctxt "StageDialogueLines,fb98e3eed34c7c81"
+msgid "Пойду и сам всё расскажу."
+msgstr "I'll go and tell them everything myself."
+
+#. Key:	f0de60e06d9acf20
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionHearsVisitorLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionHearsVisitorLine.CurrentLine.Text
+msgctxt "StageDialogueLines,f0de60e06d9acf20"
+msgid "Кто-то пришёл. Я сам всё расскажу."
+msgstr "Someone's here. I'll tell them everything myself."
+
+#. Key:	999226b69de12bb6
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionHesitates.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionHesitates.CurrentLine.Text
+msgctxt "StageDialogueLines,999226b69de12bb6"
+msgid "Я хотел сказать тебе раньше. Да всё не мог."
+msgstr "I wanted to tell you before. I just couldn't bring myself to."
+
+#. Key:	03840d357b828f5e
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionNamesLizaveta.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionNamesLizaveta.CurrentLine.Text
+msgctxt "StageDialogueLines,03840d357b828f5e"
+msgid "А Лизавета… она всё видела."
+msgstr "And Lizaveta… she saw everything."
+
+#. Key:	cf8da2975272460a
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionRemembersLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionRemembersLine.CurrentLine.Text
+msgctxt "StageDialogueLines,cf8da2975272460a"
+msgid "Я думал, уйду — и всё останется там."
+msgstr "I thought I could walk away and leave it all behind."
+
+#. Key:	00bbf971eefbf2d8
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionRequestsBook.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionRequestsBook.CurrentLine.Text
+msgctxt "StageDialogueLines,00bbf971eefbf2d8"
+msgid "Почитай мне, Соня. Хоть немного."
+msgstr "Read to me, Sonya. Just a little."
+
+#. Key:	52bcf552eba6ee13
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionSeesSonyaFallLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:RodionSeesSonyaFallLine.CurrentLine.Text
+msgctxt "StageDialogueLines,52bcf552eba6ee13"
+msgid "Соня, не вставай. Я подожду."
+msgstr "Sonya, don't get up. I'll wait."
+
+#. Key:	2c077784cb6804c3
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaAfterReading.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaAfterReading.CurrentLine.Text
+msgctxt "StageDialogueLines,2c077784cb6804c3"
+msgid "Что ты хотел мне сказать, Родион?"
+msgstr "What did you want to tell me, Rodion?"
+
+#. Key:	521815b85e4db784
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaAsksWhatNext.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaAsksWhatNext.CurrentLine.Text
+msgctxt "StageDialogueLines,521815b85e4db784"
+msgid "Что же ты теперь будешь делать?"
+msgstr "What are you going to do now?"
+
+#. Key:	779a1823aa2265a7
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaCallsAfterHim.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaCallsAfterHim.CurrentLine.Text
+msgctxt "StageDialogueLines,779a1823aa2265a7"
+msgid "Родион, погоди."
+msgstr "Rodion, wait."
+
+#. Key:	7b2ffe2a7f55e67b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaFarewell.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaFarewell.CurrentLine.Text
+msgctxt "StageDialogueLines,7b2ffe2a7f55e67b"
+msgid "Скажи им правду, Родион."
+msgstr "Tell them the truth, Rodion."
+
+#. Key:	cc52f2ec9b693535
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaGreeting.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaGreeting.CurrentLine.Text
+msgctxt "StageDialogueLines,cc52f2ec9b693535"
+msgid "Родион? Что с тобой?"
+msgstr "Rodion? What's the matter?"
+
+#. Key:	e02dd94c43ab08a4
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaHearsFloorCreakLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaHearsFloorCreakLine.CurrentLine.Text
+msgctxt "StageDialogueLines,e02dd94c43ab08a4"
+msgid "Слышу шаги. Родион, погоди."
+msgstr "I hear footsteps. Rodion, wait."
+
+#. Key:	4c00b87db5b49557
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaInvitesConfession.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaInvitesConfession.CurrentLine.Text
+msgctxt "StageDialogueLines,4c00b87db5b49557"
+msgid "Вот теперь вижу. Скажи, что случилось."
+msgstr "Now I can see you. Tell me what happened."
+
+#. Key:	9b3e07971cf4506f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaInvitesRodionStraightAway.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaInvitesRodionStraightAway.CurrentLine.Text
+msgctxt "StageDialogueLines,9b3e07971cf4506f"
+msgid "Посмотри на меня, Родион. Говори, я слушаю."
+msgstr "Look at me, Rodion. Go on. I'm listening."
+
+#. Key:	ee7d0bec1b733b83
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaReads.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaReads.CurrentLine.Text
+msgctxt "StageDialogueLines,ee7d0bec1b733b83"
+msgid "И вышел умерший…"
+msgstr "And he that was dead came forth…"
+
+#. Key:	35ad1bafde65b35d
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaSeesRodionFallAfterConfessionLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaSeesRodionFallAfterConfessionLine.CurrentLine.Text
+msgctxt "StageDialogueLines,35ad1bafde65b35d"
+msgid "Тише. Я рядом."
+msgstr "Easy. I'm here."
+
+#. Key:	d746cd25060dc31f
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaSeesRodionStumbleLine.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaSeesRodionStumbleLine.CurrentLine.Text
+msgctxt "StageDialogueLines,d746cd25060dc31f"
+msgid "Родион, держись за стол."
+msgstr "Rodion, hold on to the table."
+
+#. Key:	6ed57a19e9e08f2b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaWithoutBook.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3:SonyaWithoutBook.CurrentLine.Text
+msgctxt "StageDialogueLines,6ed57a19e9e08f2b"
+msgid "Оставим книгу. Сядь, Родион. Скажи мне сам."
+msgstr "Leave the book. Sit down, Rodion. Tell me yourself."
+
+#. Key:	8707A7584FD84CD6555DE4A4A220419A
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_0.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_0.CurrentLine.SpeakersName
+msgctxt ",8707A7584FD84CD6555DE4A4A220419A"
+msgid "Misha"
+msgstr "Misha"
+
+#. Key:	6E6B40F1493A929B282DFF9478E7BB0A
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_0.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_0.CurrentLine.Text
+msgctxt ",6E6B40F1493A929B282DFF9478E7BB0A"
+msgid "Я увольняюсь нахуй"
+msgstr "I fucking quit."
+
+#. Key:	99E22CA745406738BF5168B8AB479383
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_1.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_1.CurrentLine.SpeakersName
+msgctxt ",99E22CA745406738BF5168B8AB479383"
+msgid "Ivan"
+msgstr "Ivan"
+
+#. Key:	E1647AF248086E6F7972D8AB277D583E
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_1.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_1.CurrentLine.Text
+msgctxt ",E1647AF248086E6F7972D8AB277D583E"
+msgid "А может ты пидор?"
+msgstr "Or are you a fucking fag?"
+
+#. Key:	63AD77724D7BB0EC42DCFDA923226518
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_3.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_3.CurrentLine.SpeakersName
+msgctxt ",63AD77724D7BB0EC42DCFDA923226518"
+msgid "Misha"
+msgstr "Misha"
+
+#. Key:	BF378F9349E16001D3EDF08148C3403C
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_3.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_3.CurrentLine.Text
+msgctxt ",BF378F9349E16001D3EDF08148C3403C"
+msgid "Всмысле бля? Не понял, сюда иди нахуй"
+msgstr "What the fuck do you mean? Get the fuck over here."
+
+#. Key:	714CF74742DF60245629CF9528E0B908
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_6.CurrentLine.SpeakersName
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_6.CurrentLine.SpeakersName
+msgctxt ",714CF74742DF60245629CF9528E0B908"
+msgid "Ivan"
+msgstr "Ivan"
+
+#. Key:	D851149E4039E845179E84B8CC219F25
+#. SourceLocation:	/Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_6.CurrentLine.Text
+#: /Game/DEV/Stage/Stages/DA_SceneTest.DA_SceneTest:StageDialogueCommand_6.CurrentLine.Text
+msgctxt ",D851149E4039E845179E84B8CC219F25"
+msgid "УХХХХХХХХХХХХХХ БЛЯЯЯЯЯЯЯ"
+msgstr "AAAH, FUUUCK!"
+
+#. Key:	4F81BCA545806E390E96259851F62B6C
+#. SourceLocation:	/Game/DEV/UI/Dialogue/W_DialogueBubble.W_DialogueBubble_C:WidgetTree.SpeakersName.PreviewText
+#: /Game/DEV/UI/Dialogue/W_DialogueBubble.W_DialogueBubble_C:WidgetTree.SpeakersName.PreviewText
+msgctxt ",4F81BCA545806E390E96259851F62B6C"
+msgid "Aria"
+msgstr "Aria"
+
+#. Key:	0f178c69f6a70f23
+#. SourceLocation:	/Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.ErrorText.Text
+#: /Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.ErrorText.Text
+msgctxt "StageInterface,0f178c69f6a70f23"
+msgid "Переход недоступен."
+msgstr "This destination is unavailable."
+
+#. Key:	8dbef11d9b807eae
+#. SourceLocation:	/Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.LeaveCaption.Text
+#: /Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.LeaveCaption.Text
+msgctxt "StageInterface,8dbef11d9b807eae"
+msgid "Вернуться в хаб"
+msgstr "Return to the hub"
+
+#. Key:	4a3c3ad6bac16ec0
+#. SourceLocation:	/Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.RestartButtonCaption.Text
+#: /Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.RestartButtonCaption.Text
+msgctxt "StageInterface,4a3c3ad6bac16ec0"
+msgid "Начать заново"
+msgstr "Restart"
+
+#. Key:	f0aa024926aa8b08
+#. SourceLocation:	/Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.ScriptButtonCaption.Text
+#: /Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.ScriptButtonCaption.Text
+msgctxt "StageInterface,f0aa024926aa8b08"
+msgid "Сценарий"
+msgstr "Script"
+
+#. Key:	03498e395a43a3d3
+#. SourceLocation:	/Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.Title.Text
+#: /Game/DEV/UI/Pause/W_StagePause.W_StagePause_C:WidgetTree.Title.Text
+msgctxt "StageInterface,03498e395a43a3d3"
+msgid "Пауза"
+msgstr "Paused"
+
+#. Key:	7a093e032d90485b
+#. SourceLocation:	/Game/DEV/UI/Sewn/W_StageInteractionHint.W_StageInteractionHint_C:WidgetTree.HubLabel.Text
+#: /Game/DEV/UI/Sewn/W_StageInteractionHint.W_StageInteractionHint_C:WidgetTree.HubLabel.Text
+msgctxt "StageInterface,7a093e032d90485b"
+msgid "Выбрать постановку"
+msgstr "Select a show"
+
+#. Key:	25c0e1d5acba2577
+#. SourceLocation:	/Game/DEV/UI/Sewn/W_StageInteractionHint.W_StageInteractionHint_C:WidgetTree.SoundLabel.Text
+#: /Game/DEV/UI/Sewn/W_StageInteractionHint.W_StageInteractionHint_C:WidgetTree.SoundLabel.Text
+msgctxt "StageInterface,25c0e1d5acba2577"
+msgid "Листать звуки"
+msgstr "Cycle sounds"
+
+#. Key:	774dd371ceed9384
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.AudienceText.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.AudienceText.Text
+msgctxt "StageInterface,774dd371ceed9384"
+msgid "Аплодисменты"
+msgstr "Applause"
+
+#. Key:	4a0edcd188597546
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.DiveInputKeyboardCapMark0.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.DiveInputKeyboardCapMark0.Text
+msgctxt "StageInterface,4a0edcd188597546"
+msgid "Пробел"
+msgstr "Space"
+
+#. Key:	61ca0bf1d62d7060
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.DiveLabel.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.DiveLabel.Text
+msgctxt "StageInterface,61ca0bf1d62d7060"
+msgid "Нырок"
+msgstr "Dive"
+
+#. Key:	3654354cca9d7129
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.InteractInputKeyboardCapMark0.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.InteractInputKeyboardCapMark0.Text
+msgctxt "StageInterface,3654354cca9d7129"
+msgid "ЛКМ"
+msgstr "LMB"
+
+#. Key:	4fe9c0675c39fe2a
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.InteractLabel.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.InteractLabel.Text
+msgctxt "StageInterface,4fe9c0675c39fe2a"
+msgid "Действие"
+msgstr "Interact"
+
+#. Key:	8823c7b1d3c1577c
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.MoveLabel.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.MoveLabel.Text
+msgctxt "StageInterface,8823c7b1d3c1577c"
+msgid "Движение"
+msgstr "Move"
+
+#. Key:	TextBlockDefaultValue
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.RehearsalDetails.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.RehearsalDetails.Text
+msgctxt "UMG,TextBlockDefaultValue"
+msgid "Text Block"
+msgstr "Text Block"
+
+#. Key:	54dcd094bd935273
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.SceneText.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.SceneText.Text
+msgctxt "StageInterface,54dcd094bd935273"
+msgid "Сцена 1 / 2"
+msgstr "Scene 1 / 2"
+
+#. Key:	8fac6a73a6546c1b
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.ScoreLabel.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.ScoreLabel.Text
+msgctxt "StageInterface,8fac6a73a6546c1b"
+msgid "Очки"
+msgstr "Score"
+
+#. Key:	3f75368ab95890bb
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C:WidgetTree.ContinueLabel.Text
+#: /Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C:WidgetTree.ContinueLabel.Text
+msgctxt "StageInterface,3f75368ab95890bb"
+msgid "Продолжить"
+msgstr "Continue"
+
+#. Key:	9df3559ffb1bcd56
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C:WidgetTree.Header.Text
+#: /Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C:WidgetTree.Header.Text
+msgctxt "StageInterface,9df3559ffb1bcd56"
+msgid "Перед спектаклем"
+msgstr "Before the show"
+
+#. Key:	81bf79e13e8d3782
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C:WidgetTree.InventoryTitle.Text
+#: /Game/DEV/UI/StageSignals/W_StageBriefing.W_StageBriefing_C:WidgetTree.InventoryTitle.Text
+msgctxt "StageInterface,81bf79e13e8d3782"
+msgid "Реквизит"
+msgstr "Props"
+
+#. Key:	89f3286222f182ef
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageBriefingProp.W_StageBriefingProp_C:WidgetTree.PropName.Text
+#: /Game/DEV/UI/StageSignals/W_StageBriefingProp.W_StageBriefingProp_C:WidgetTree.PropName.Text
+msgctxt "StageInterface,89f3286222f182ef"
+msgid "Свёрток"
+msgstr "Parcel"
+
+#. Key:	413a10fc1c5bc418
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageResult.W_StageResult_C:WidgetTree.ResultTitle.Text
+#: /Game/DEV/UI/StageSignals/W_StageResult.W_StageResult_C:WidgetTree.ResultTitle.Text
+msgctxt "StageInterface,413a10fc1c5bc418"
+msgid "Итог спектакля"
+msgstr "Show Results"
+
+#. Key:	df5ca9b985f62504
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageSoundSelector.W_StageSoundSelector_C:WidgetTree.SoundLabel0.Text
+#: /Game/DEV/UI/StageSignals/W_StageSoundSelector.W_StageSoundSelector_C:WidgetTree.SoundLabel0.Text
+msgctxt "StageInterface,df5ca9b985f62504"
+msgid "Стук"
+msgstr "Knock"
+
+#. Key:	75f17339a9fa2b91
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageSoundSelector.W_StageSoundSelector_C:WidgetTree.SoundLabel1.Text
+#: /Game/DEV/UI/StageSignals/W_StageSoundSelector.W_StageSoundSelector_C:WidgetTree.SoundLabel1.Text
+msgctxt "StageInterface,75f17339a9fa2b91"
+msgid "Скрип"
+msgstr "Creak"
+
+#. Key:	8d338ceda1636de0
+#. SourceLocation:	/Game/DEV/UI/StageSignals/W_StageSoundSelector.W_StageSoundSelector_C:WidgetTree.SoundLabel2.Text
+#: /Game/DEV/UI/StageSignals/W_StageSoundSelector.W_StageSoundSelector_C:WidgetTree.SoundLabel2.Text
+msgctxt "StageInterface,8d338ceda1636de0"
+msgid "Удар"
+msgstr "Thud"
+
+#. Key:	510cbcf6f8490d2d
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSelectionStation_0.Options(0).Options.Title
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSelectionStation_0.Options(0).Options.Title
+msgctxt "StageProductionAssets,510cbcf6f8490d2d"
+msgid "Преступление и наказание"
+msgstr "Crime and Punishment"
+
+#. Key:	9a2feec2dee98ac2
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSelectionStation_0.Options(1).Options.Title
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSelectionStation_0.Options(1).Options.Title
+msgctxt "StageProductionAssets,9a2feec2dee98ac2"
+msgid "Зимний лес"
+msgstr "The Winter Forest"
+
+#. Key:	e0be5fc82f73e8c0
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSelectionStation_0.Options(2).Options.Title
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSelectionStation_0.Options(2).Options.Title
+msgctxt "StageProductionAssets,e0be5fc82f73e8c0"
+msgid "Морское путешествие"
+msgstr "A Sea Voyage"
+
+#. Key:	df5ca9b985f62504
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(0).SoundOptions.DisplayName
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(0).SoundOptions.DisplayName
+msgctxt "StageProductionAssets,df5ca9b985f62504"
+msgid "Стук"
+msgstr "Knock"
+
+#. Key:	d451d6c4970429dc
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.TargetResponseLines(0 - Value).TargetResponseLines.SpeakersName
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.TargetResponseLines(0 - Value).TargetResponseLines.SpeakersName
+msgctxt "StageCast,d451d6c4970429dc"
+msgid "Актёр"
+msgstr "Actor"
+
+#. Key:	2bbf914cebe4bdfa
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.TargetResponseLines(0 - Value).TargetResponseLines.Text
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.TargetResponseLines(0 - Value).TargetResponseLines.Text
+msgctxt "StageDialogueLines,2bbf914cebe4bdfa"
+msgid "Кто там?"
+msgstr "Who's there?"
+
+#. Key:	a0235db2f985cbf3
+#. SourceLocation:	/Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.BrowseLabel.Text
+#: /Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.BrowseLabel.Text
+msgctxt "StageInterface,a0235db2f985cbf3"
+msgid "Листать"
+msgstr "Browse"
+
+#. Key:	14eaa871df660c43
+#. SourceLocation:	/Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.StartCaption.Text
+#: /Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.StartCaption.Text
+msgctxt "StageInterface,14eaa871df660c43"
+msgid "Начать"
+msgstr "Play"
+
+#. Key:	fc98a6f28d600e89
+#. SourceLocation:	/Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.StatusText.Text
+#: /Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.StatusText.Text
+msgctxt "StageInterface,fc98a6f28d600e89"
+msgid "Закрыто"
+msgstr "Locked"
+
+#. Key:	510cbcf6f8490d2d
+#. SourceLocation:	/Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.TitleText.Text
+#: /Game/LVL/Hub/UI/W_StageSelection.W_StageSelection_C:WidgetTree.TitleText.Text
+msgctxt "StageInterface,510cbcf6f8490d2d"
+msgid "Преступление и наказание"
+msgstr "Crime and Punishment"
+
+#. Key:	c42457057d1ab795
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/Labels/W_MenuLabel_Exit.Default__W_MenuLabel_Exit_C.Caption
+#: /Game/LVL/Menu/UI/Widgets/Labels/W_MenuLabel_Exit.Default__W_MenuLabel_Exit_C.Caption
+msgctxt "StageInterface,c42457057d1ab795"
+msgid "Выход"
+msgstr "Quit"
+
+#. Key:	c750dc7d94dceb0d
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/Labels/W_MenuLabel_Play.Default__W_MenuLabel_Play_C.Caption
+#: /Game/LVL/Menu/UI/Widgets/Labels/W_MenuLabel_Play.Default__W_MenuLabel_Play_C.Caption
+msgctxt "StageInterface,c750dc7d94dceb0d"
+msgid "Играть"
+msgstr "Play"
+
+#. Key:	e0fc7be16f38e4f2
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuCoop.W_MenuCoop_C:WidgetTree.Message.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuCoop.W_MenuCoop_C:WidgetTree.Message.Text
+msgctxt "StageInterface,e0fc7be16f38e4f2"
+msgid "Кооперативный режим пока недоступен."
+msgstr "Co-op is not available yet."
+
+#. Key:	57cb95f3bcc3e53c
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuCoop.W_MenuCoop_C:WidgetTree.Title.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuCoop.W_MenuCoop_C:WidgetTree.Title.Text
+msgctxt "StageInterface,57cb95f3bcc3e53c"
+msgid "Кооператив"
+msgstr "Co-op"
+
+#. Key:	026abb1e0a5ea8c7
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuExit.W_MenuExit_C:WidgetTree.ConfirmLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuExit.W_MenuExit_C:WidgetTree.ConfirmLabel.Text
+msgctxt "StageInterface,026abb1e0a5ea8c7"
+msgid "Выйти"
+msgstr "Quit"
+
+#. Key:	52a4da7139e5261e
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuExit.W_MenuExit_C:WidgetTree.Title.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuExit.W_MenuExit_C:WidgetTree.Title.Text
+msgctxt "StageInterface,52a4da7139e5261e"
+msgid "Выйти из игры?"
+msgstr "Quit the game?"
+
+#. Key:	768af677624eed27
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.ApplyLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.ApplyLabel.Text
+msgctxt "StageInterface,768af677624eed27"
+msgid "Применить"
+msgstr "Apply"
+
+#. Key:	3bcc51963d1acb2f
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.AudioTabLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.AudioTabLabel.Text
+msgctxt "StageInterface,3bcc51963d1acb2f"
+msgid "Звук"
+msgstr "Audio"
+
+#. Key:	f6dab074d7bbc4ac
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.BackButtonLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.BackButtonLabel.Text
+msgctxt "StageInterface,f6dab074d7bbc4ac"
+msgid "Назад"
+msgstr "Back"
+
+#. Key:	81edf08c5b84293d
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.ControlsTabLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.ControlsTabLabel.Text
+msgctxt "StageInterface,81edf08c5b84293d"
+msgid "Управление"
+msgstr "Controls"
+
+#. Key:	0cca1274d41a4ad8
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.DisplayTabLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.DisplayTabLabel.Text
+msgctxt "StageInterface,0cca1274d41a4ad8"
+msgid "Экран"
+msgstr "Display"
+
+#. Key:	7f17c7c62a7fd8d1
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.Title.Text
+#: /Game/LVL/Menu/UI/Widgets/W_MenuSettings.W_MenuSettings_C:WidgetTree.Title.Text
+msgctxt "StageInterface,7f17c7c62a7fd8d1"
+msgid "Настройки"
+msgstr "Settings"
+
+#. Key:	05321a5231cab99b
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsAudio.W_SettingsAudio_C:WidgetTree.EffectsLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsAudio.W_SettingsAudio_C:WidgetTree.EffectsLabel.Text
+msgctxt "StageInterface,05321a5231cab99b"
+msgid "Эффекты"
+msgstr "Effects"
+
+#. Key:	d7672c5e4a57ce06
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsAudio.W_SettingsAudio_C:WidgetTree.MasterLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsAudio.W_SettingsAudio_C:WidgetTree.MasterLabel.Text
+msgctxt "StageInterface,d7672c5e4a57ce06"
+msgid "Общая"
+msgstr "Master"
+
+#. Key:	19ecb2b49349983f
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsAudio.W_SettingsAudio_C:WidgetTree.MusicLabel.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsAudio.W_SettingsAudio_C:WidgetTree.MusicLabel.Text
+msgctxt "StageInterface,19ecb2b49349983f"
+msgid "Музыка"
+msgstr "Music"
+
+#. Key:	e37824987d64ee7d
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control0Label.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control0Label.Text
+msgctxt "StageInterface,e37824987d64ee7d"
+msgid "Навигация"
+msgstr "Navigate"
+
+#. Key:	8b9ab48183dc4501
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control1Label.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control1Label.Text
+msgctxt "StageInterface,8b9ab48183dc4501"
+msgid "Принять"
+msgstr "Confirm"
+
+#. Key:	a7435b885eb6d960
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control5Label.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control5Label.Text
+msgctxt "StageInterface,a7435b885eb6d960"
+msgid "Бег"
+msgstr "Run"
+
+#. Key:	80245f127e3c170e
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control7InputKeyboardCapMark0.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control7InputKeyboardCapMark0.Text
+msgctxt "StageInterface,80245f127e3c170e"
+msgid "Колесо"
+msgstr "Scroll"
+
+#. Key:	2d87227ad4e6309c
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control7Label.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.Control7Label.Text
+msgctxt "StageInterface,2d87227ad4e6309c"
+msgid "Выбрать звук"
+msgstr "Select sound"
+
+#. Key:	50df0f4d6d16c4a2
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.GameBindingsTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.GameBindingsTitle.Text
+msgctxt "StageInterface,50df0f4d6d16c4a2"
+msgid "Игра"
+msgstr "In game"
+
+#. Key:	dd904bebd669bae3
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.MenuBindingsTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsControls.W_SettingsControls_C:WidgetTree.MenuBindingsTitle.Text
+msgctxt "StageInterface,dd904bebd669bae3"
+msgid "Меню"
+msgstr "Menu"
+
+#. Key:	9A2AB099421B190514F976AC20AAC23C
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+msgctxt ",9A2AB099421B190514F976AC20AAC23C"
+msgid "Полный экран"
+msgstr "Fullscreen"
+
+#. Key:	9C325E5D4EC3A63AE8B606BAAEC20E43
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+msgctxt ",9C325E5D4EC3A63AE8B606BAAEC20E43"
+msgid "Без рамки"
+msgstr "Borderless"
+
+#. Key:	9D71AD2A459CD041AE3C169784886694
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+msgctxt ",9D71AD2A459CD041AE3C169784886694"
+msgid "В окне"
+msgstr "Windowed"
+
+#. Key:	C201F6714BA562EA69484396B97DDA69
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+msgctxt ",C201F6714BA562EA69484396B97DDA69"
+msgid "Выкл."
+msgstr "Off"
+
+#. Key:	D1EC6EDB43651147A3684DA547BEC3EE
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+msgctxt ",D1EC6EDB43651147A3684DA547BEC3EE"
+msgid "Вкл."
+msgstr "On"
+
+#. Key:	DBE0033B44F94CF1730663BD107236DD
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:ExecuteUbergraph_W_SettingsDisplay [Script Bytecode]
+msgctxt ",DBE0033B44F94CF1730663BD107236DD"
+msgid "Без ограничения"
+msgstr "Unlimited"
+
+#. Key:	be0dfc507f1c22d0
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.FrameLimitTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.FrameLimitTitle.Text
+msgctxt "StageInterface,be0dfc507f1c22d0"
+msgid "Ограничение FPS"
+msgstr "Frame rate limit"
+
+#. Key:	887c510a855dd1c3
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.FrameLimitValue.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.FrameLimitValue.Text
+msgctxt "StageInterface,887c510a855dd1c3"
+msgid "Без ограничения"
+msgstr "Unlimited"
+
+#. Key:	ed3f0e507a5b4ed0
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.LanguageTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.LanguageTitle.Text
+msgctxt "StageInterface,ed3f0e507a5b4ed0"
+msgid "Язык"
+msgstr "Language"
+
+#. Key:	93f1d7b738b98262
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.VSyncTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.VSyncTitle.Text
+msgctxt "StageInterface,93f1d7b738b98262"
+msgid "Верт. синхронизация"
+msgstr "VSync"
+
+#. Key:	d35f7693b4cee716
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.VSyncValue.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.VSyncValue.Text
+msgctxt "StageInterface,d35f7693b4cee716"
+msgid "Выкл."
+msgstr "Off"
+
+#. Key:	fae35b77cea1cb90
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.WindowModeTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.WindowModeTitle.Text
+msgctxt "StageInterface,fae35b77cea1cb90"
+msgid "Режим окна"
+msgstr "Window mode"
+
+#. Key:	e6af2692d29ec41f
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.WindowModeValue.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.WindowModeValue.Text
+msgctxt "StageInterface,e6af2692d29ec41f"
+msgid "Без рамки"
+msgstr "Borderless"
+
+#. Key:	BubblePreview
+#. SourceLocation:	Source/StageShift/Private/Components/Dialogue/DialogueTextWidget.cpp(7)
+#: Source/StageShift/Private/Components/Dialogue/DialogueTextWidget.cpp(7)
+msgctxt "StageShiftDialogue,BubblePreview"
+msgid "У меня есть план."
+msgstr "I've got a plan."
+
+#. Key:	Sound
+#. SourceLocation:	Source/StageShift/Private/Stage/Actions/StageSoundCueAction.cpp(61)
+#: Source/StageShift/Private/Stage/Actions/StageSoundCueAction.cpp(61)
+msgctxt "StageCues,Sound"
+msgid "Звуковой сигнал"
+msgstr "Sound cue"
+
+#. Key:	SpotlightUnavailable
+#. SourceLocation:	Source/StageShift/Private/Stage/Actions/StageSpotlightAction.cpp(38)
+#: Source/StageShift/Private/Stage/Actions/StageSpotlightAction.cpp(38)
+msgctxt "StageSpotlightAction,SpotlightUnavailable"
+msgid "Прожектор недоступен или занят другой командой."
+msgstr "The spotlight is unavailable or already assigned to another cue."
+
+#. Key:	TargetCaption
+#. SourceLocation:	Source/StageShift/Private/Stage/Actions/StageSpotlightAction.cpp(59)
+#: Source/StageShift/Private/Stage/Actions/StageSpotlightAction.cpp(59)
+msgctxt "StageSpotlightAction,TargetCaption"
+msgid "Прожектор"
+msgstr "Spotlight"
+
+#. Key:	Target
+#. SourceLocation:	Source/StageShift/Private/Stage/Actions/StageSpotlightAction.cpp(61)
+#: Source/StageShift/Private/Stage/Actions/StageSpotlightAction.cpp(61)
+msgctxt "StageSpotlightAction,Target"
+msgid "Цель: {0}"
+msgstr "Target: {0}"
+
+#. Key:	WaitingForStage
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManager.cpp(111)
+#: Source/StageShift/Private/Stage/Core/StageManager.cpp(111)
+msgctxt "StageNavigation,WaitingForStage"
+msgid "Дождись остановки сцены и обновления навигации."
+msgstr "Wait for the stage to stop and the routes to update."
+
+#. Key:	ResultText
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(114)
+#: Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(114)
+msgctxt "StageBriefing,ResultText"
+msgid "{0}\nЗвёзды: {1} из {2}\nОчки: {3}"
+msgstr "{0}\nStars: {1} of {2}\nScore: {3}"
+
+#. Key:	SceneHighlight
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(141)
+#: Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(141)
+msgctxt "StageBriefing,SceneHighlight"
+msgid "{0} — {1}"
+msgstr "{0} — {1}"
+
+#. Key:	MissingWidget
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(17)
+#: Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(17)
+msgctxt "StageBriefing,MissingWidget"
+msgid "Назначь виджет вступления в Briefing Widget Class."
+msgstr "Assign the briefing widget in Briefing Widget Class."
+
+#. Key:	MissingResultReturnLevel
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(80)
+#: Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(80)
+msgctxt "StageBriefing,MissingResultReturnLevel"
+msgid "Укажи карту хаба в Result Return Level."
+msgstr "Set the hub map in Result Return Level."
+
+#. Key:	ResultReturnUnavailable
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(85)
+#: Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(85)
+msgctxt "StageBriefing,ResultReturnUnavailable"
+msgid "Переход в хаб недоступен."
+msgstr "The hub is unavailable."
+
+#. Key:	NotWaiting
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(93)
+#: Source/StageShift/Private/Stage/Core/StageManagerBriefing.cpp(93)
+msgctxt "StageBriefing,NotWaiting"
+msgid "Сцена уже запущена."
+msgstr "The scene has already begun."
+
+#. Key:	Curtain
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(160)
+#: Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(160)
+msgctxt "StageCues,Curtain"
+msgid "Занавес"
+msgstr "Curtain"
+
+#. Key:	OpenCurtainAction
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(161)
+#: Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(161)
+msgctxt "StageCues,OpenCurtainAction"
+msgid "Открыть"
+msgstr "Open"
+
+#. Key:	CloseCurtainAction
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(162)
+#: Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(162)
+msgctxt "StageCues,CloseCurtainAction"
+msgid "Закрыть"
+msgstr "Close"
+
+#. Key:	TurnStage
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(178)
+#: Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(178)
+msgctxt "StageCues,TurnStage"
+msgid "Поворот сцены"
+msgstr "Rotate stage"
+
+#. Key:	MissingTurntable
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(462)
+#: Source/StageShift/Private/Stage/Core/StageManagerCurtain.cpp(462)
+msgctxt "StageProduction,MissingTurntable"
+msgid "Для смены сцены нужна поворотная платформа."
+msgstr "A turntable is required to change scenes."
+
+#. Key:	CurtainClosed
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerProduction.cpp(273)
+#: Source/StageShift/Private/Stage/Core/StageManagerProduction.cpp(273)
+msgctxt "StageProduction,CurtainClosed"
+msgid "Сначала открой занавес."
+msgstr "Open the curtain first."
+
+#. Key:	WaitingForContinue
+#. SourceLocation:	Source/StageShift/Private/Stage/Core/StageManagerProduction.cpp(278)
+#: Source/StageShift/Private/Stage/Core/StageManagerProduction.cpp(278)
+msgctxt "StageBriefing,WaitingForContinue"
+msgid "Нажми «Продолжить», чтобы начать сцену."
+msgstr "Select Continue to start the scene."
+
+#. Key:	RetainedCueComplete
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(126)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(126)
+msgctxt "StageCues,RetainedCueComplete"
+msgid "ГОТОВО"
+msgstr "DONE"
+
+#. Key:	ActorRecovering
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(131)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(131)
+msgctxt "StageCues,ActorRecovering"
+msgid "АКТЁР ВСТАЁТ"
+msgstr "GETTING UP"
+
+#. Key:	CueOverdue
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(136)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(136)
+msgctxt "StageCues,CueOverdue"
+msgid "ПОЗДНО"
+msgstr "LATE"
+
+#. Key:	CueWait
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(136)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(136)
+msgctxt "StageCues,CueWait"
+msgid "ЖДИ"
+msgstr "WAIT"
+
+#. Key:	SoundWindowLate
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(145)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(145)
+msgctxt "StageCues,SoundWindowLate"
+msgid "ПОЗДНО"
+msgstr "LATE"
+
+#. Key:	SoundWait
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(150)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(150)
+msgctxt "StageCues,SoundWait"
+msgid "ЖДИ"
+msgstr "WAIT"
+
+#. Key:	CuePrepare
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(150)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(150)
+msgctxt "StagePerformance,CuePrepare"
+msgid "Подготовьтесь"
+msgstr "Get ready"
+
+#. Key:	SoundNow
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(155)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(155)
+msgctxt "StageCues,SoundNow"
+msgid "СЕЙЧАС"
+msgstr "NOW"
+
+#. Key:	LightPrepare
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(165)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(165)
+msgctxt "StageCues,LightPrepare"
+msgid "ГОТОВЬСЯ"
+msgstr "GET READY"
+
+#. Key:	PropWindowClosed
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(179)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(179)
+msgctxt "StageCues,PropWindowClosed"
+msgid "ПОЗДНО"
+msgstr "LATE"
+
+#. Key:	PropThrow
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(180)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(180)
+msgctxt "StageCues,PropThrow"
+msgid "БРОСАЙ!"
+msgstr "THROW!"
+
+#. Key:	PropPrepare
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(181)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(181)
+msgctxt "StageCues,PropPrepare"
+msgid "ГОТОВЬСЯ"
+msgstr "GET READY"
+
+#. Key:	SoundEarly
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(369)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(369)
+msgctxt "StageCues,SoundEarly"
+msgid "РАНО"
+msgstr "EARLY"
+
+#. Key:	SoundPerfect
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(370)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(370)
+msgctxt "StageCues,SoundPerfect"
+msgid "ВОВРЕМЯ"
+msgstr "ON TIME"
+
+#. Key:	SoundLate
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(371)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(371)
+msgctxt "StageCues,SoundLate"
+msgid "ПОЗДНО"
+msgstr "LATE"
+
+#. Key:	SoundMissed
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(372)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(372)
+msgctxt "StageCues,SoundMissed"
+msgid "ПРОПУЩЕНО"
+msgstr "MISSED"
+
+#. Key:	SoundWrong
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(373)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(373)
+msgctxt "StageCues,SoundWrong"
+msgid "ДРУГОЙ ЗВУК"
+msgstr "WRONG SOUND"
+
+#. Key:	DeliveryMissed
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(391)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(391)
+msgctxt "StageCues,DeliveryMissed"
+msgid "Пропуск"
+msgstr "Missed"
+
+#. Key:	DeliveryOnTime
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
+msgctxt "StageCues,DeliveryOnTime"
+msgid "В срок"
+msgstr "On time"
+
+#. Key:	DeliveryPrecise
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
+msgctxt "StageCues,DeliveryPrecise"
+msgid "Точно"
+msgstr "Perfect"
+
+#. Key:	ChoiceOr
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(757)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(757)
+msgctxt "StageCues,ChoiceOr"
+msgid "ИЛИ"
+msgstr "OR"
+
+#. Key:	PreparedLightTitle
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(763)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(763)
+msgctxt "StageCues,PreparedLightTitle"
+msgid "Свет"
+msgstr "Light"
+
+#. Key:	SoundConsoleTarget
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(862)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(862)
+msgctxt "StageCues,SoundConsoleTarget"
+msgid "Пульт звука"
+msgstr "Sound console"
+
+#. Key:	DeliveryPoints
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(875)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(875)
+msgctxt "StageCues,DeliveryPoints"
+msgid "+{0} очков"
+msgstr "+{0} pts"
+
+#. Key:	DeliveryPrecisionTimer
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(898)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(898)
+msgctxt "StageCues,DeliveryPrecisionTimer"
+msgid "Точно {0} с"
+msgstr "Perfect · {0}s"
+
+#. Key:	DeliveryRegularTimer
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(899)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(899)
+msgctxt "StageCues,DeliveryRegularTimer"
+msgid "В срок {0} с"
+msgstr "On time · {0}s"
+
+#. Key:	DeliveryTargetPoints
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(901)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(901)
+msgctxt "StageCues,DeliveryTargetPoints"
+msgid "{0} · +{1}"
+msgstr "{0} · +{1}"
+
+#. Key:	PreparedLightReady
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(921)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(921)
+msgctxt "StageCues,PreparedLightReady"
+msgid "Готов"
+msgstr "Ready"
+
+#. Key:	Mouse
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(442)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(442)
+msgctxt "StageRehearsal,Mouse"
+msgid "ЛКМ"
+msgstr "LMB"
+
+#. Key:	R1
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
+msgctxt "StageRehearsal,R1"
+msgid "R1"
+msgstr "R1"
+
+#. Key:	RB
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
+msgctxt "StageRehearsal,RB"
+msgid "RB"
+msgstr "RB"
+
+#. Key:	Interact
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
+msgctxt "StageRehearsal,Interact"
+msgid "Взаимодействие"
+msgstr "Interact"
+
+#. Key:	InvitationDetails
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(455)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(455)
+msgctxt "StageRehearsal,InvitationDetails"
+msgid "Вход справа от звукового пульта."
+msgstr "The entrance is to the right of the sound console."
+
+#. Key:	ReplayDetails
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(457)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(457)
+msgctxt "StageRehearsal,ReplayDetails"
+msgid "{0} у пюпитра, чтобы начать заново. Механизмы доступны для практики."
+msgstr "Press {0} at the stand to restart. You can practise with the stage controls."
+
+#. Key:	MoveKeys
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
+msgctxt "StageRehearsal,MoveKeys"
+msgid "Иди к метке с помощью WASD."
+msgstr "Use WASD to walk to the mark."
+
+#. Key:	MoveStick
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
+msgctxt "StageRehearsal,MoveStick"
+msgid "Иди к метке левым стиком."
+msgstr "Use the left stick to walk to the mark."
+
+#. Key:	TakeHighlighted
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(461)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(461)
+msgctxt "StageRehearsal,TakeHighlighted"
+msgid "Возьми подсвеченный свёрток у верстака. Нажми {0}."
+msgstr "Press {0} to pick up the highlighted parcel by the workbench."
+
+#. Key:	Drop
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(462)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(462)
+msgctxt "StageRehearsal,Drop"
+msgid "Донеси свёрток до метки и коротко нажми {0}."
+msgstr "Take the parcel to the mark and tap {0}."
+
+#. Key:	Aim
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
+msgctxt "StageRehearsal,Aim"
+msgid "Удерживай {0}, наведи прицел на ящик и отпусти."
+msgstr "Hold {0}, aim at the crate, then release."
+
+#. Key:	TakeAgain
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(465)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(465)
+msgctxt "StageRehearsal,TakeAgain"
+msgid "Подбери свёрток через {0}, чтобы бросить его в ящик."
+msgstr "Press {0} to pick up the parcel so you can throw it into the crate."
+
+#. Key:	Slide
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(468)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(468)
+msgctxt "StageRehearsal,Slide"
+msgid "Удерживай {0} и перетащи рукоятку до упора."
+msgstr "Hold {0} and pull the handle all the way across."
+
+#. Key:	Turn
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(469)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(469)
+msgctxt "StageRehearsal,Turn"
+msgid "Нажми {0} у круглого пульта и дождись остановки."
+msgstr "Press {0} at the round console and wait for the stage to stop."
+
+#. Key:	AudienceSeesPlayer
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(472)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(472)
+msgctxt "StageRehearsal,AudienceSeesPlayer"
+msgid "Ты на виду у зрителей. Вернись за кулисы к пульту."
+msgstr "The audience can see you. Get back to the console backstage."
+
+#. Key:	StayBackstageForLight
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(473)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(473)
+msgctxt "StageRehearsal,StayBackstageForLight"
+msgid "Оставайся за кулисами. Если зрители тебя увидят, потеряешь очки. Подойди к пульту."
+msgstr "Stay backstage. If the audience sees you, you'll lose points. Walk to the console."
+
+#. Key:	LightMiss
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(475)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(475)
+msgctxt "StageRehearsal,LightMiss"
+msgid "Луч прошёл мимо актёра. Нажми {0} и попробуй снова."
+msgstr "The beam missed the actor. Press {0} to try again."
+
+#. Key:	AimStickHold
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(478)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(478)
+msgctxt "StageRehearsal,AimStickHold"
+msgid "Наведи луч правым стиком и удерживай его на актёре одну секунду."
+msgstr "Aim with the right stick and keep the beam on the actor for one second."
+
+#. Key:	AimMouseHold
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(479)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(479)
+msgctxt "StageRehearsal,AimMouseHold"
+msgid "Наведи луч мышью и удерживай его на актёре одну секунду."
+msgstr "Aim with the mouse and keep the beam on the actor for one second."
+
+#. Key:	LightStickAutoConfirm
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(481)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(481)
+msgctxt "StageRehearsal,LightStickAutoConfirm"
+msgid "Нажми {0} у пульта и наведи луч на актёра правым стиком."
+msgstr "Press {0} at the console, then aim the beam at the actor with the right stick."
+
+#. Key:	LightMouseAutoConfirm
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(482)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(482)
+msgctxt "StageRehearsal,LightMouseAutoConfirm"
+msgid "Нажми {0} у пульта и наведи луч на актёра мышью."
+msgstr "Press {0} at the console, then aim the beam at the actor with the mouse."
+
+#. Key:	LightDone
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(483)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(483)
+msgctxt "StageRehearsal,LightDone"
+msgid "Актёр в луче. Дождись сигнала к стуку."
+msgstr "The actor is in the spotlight. Wait for the knock cue."
+
+#. Key:	Knock
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(484)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(484)
+msgctxt "StageRehearsal,Knock"
+msgid "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."
+msgstr "Walk to the sound console and press {0} to play Knock."
+
+#. Key:	SoundRetry
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(485)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(485)
+msgctxt "StageRehearsal,SoundRetry"
+msgid "Пропущен сигнал. Дождись следующей попытки."
+msgstr "You missed the cue. Wait for another chance."
+
+#. Key:	SoundDone
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(486)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(486)
+msgctxt "StageRehearsal,SoundDone"
+msgid "Стук подан вовремя."
+msgstr "The knock was on time."
+
+#. Key:	CompleteUnlocked
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(488)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(488)
+msgctxt "StageRehearsal,CompleteUnlocked"
+msgid "Постановки доступны. Для повтора нажми {0} у пюпитра."
+msgstr "Shows are unlocked. Press {0} at the stand to rehearse again."
+
+#. Key:	InvitationTitle
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(514)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(514)
+msgctxt "StageRehearsal,InvitationTitle"
+msgid "Пройди репетицию"
+msgstr "Complete rehearsal"
+
+#. Key:	Replay
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(515)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(515)
+msgctxt "StageRehearsal,Replay"
+msgid "Повторить репетицию"
+msgstr "Repeat rehearsal"
+
+#. Key:	Walk
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(516)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(516)
+msgctxt "StageRehearsal,Walk"
+msgid "Подойди к метке"
+msgstr "Walk to the mark"
+
+#. Key:	Pickup
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(518)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(518)
+msgctxt "StageRehearsal,Pickup"
+msgid "Возьми свёрток"
+msgstr "Pick up the parcel"
+
+#. Key:	Place
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(520)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(520)
+msgctxt "StageRehearsal,Place"
+msgid "Положи свёрток на метку"
+msgstr "Place the parcel on the mark"
+
+#. Key:	Throw
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(522)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(522)
+msgctxt "StageRehearsal,Throw"
+msgid "Попади свёртком в ящик"
+msgstr "Throw the parcel into the crate"
+
+#. Key:	Close
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(526)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(526)
+msgctxt "StageRehearsal,Close"
+msgid "Закрой занавес"
+msgstr "Close the curtain"
+
+#. Key:	Rotate
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(527)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(527)
+msgctxt "StageRehearsal,Rotate"
+msgid "Поверни сцену"
+msgstr "Rotate the stage"
+
+#. Key:	Open
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(528)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(528)
+msgctxt "StageRehearsal,Open"
+msgid "Открой занавес"
+msgstr "Open the curtain"
+
+#. Key:	Light
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(530)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(530)
+msgctxt "StageRehearsal,Light"
+msgid "Направь прожектор"
+msgstr "Aim the spotlight"
+
+#. Key:	Sound
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(535)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(535)
+msgctxt "StageRehearsal,Sound"
+msgid "Подай стук"
+msgstr "Play the knock"
+
+#. Key:	Complete
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(536)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(536)
+msgctxt "StageRehearsal,Complete"
+msgid "Репетиция окончена"
+msgstr "Rehearsal complete"
+
+#. Key:	ScriptHeader
+#. SourceLocation:	Source/StageShift/Private/UI/StageBriefingWidget.cpp(45)
+#: Source/StageShift/Private/UI/StageBriefingWidget.cpp(45)
+msgctxt "StageBriefing,ScriptHeader"
+msgid "Сценарий"
+msgstr "Script"
+
+#. Key:	ScriptBack
+#. SourceLocation:	Source/StageShift/Private/UI/StageBriefingWidget.cpp(46)
+#: Source/StageShift/Private/UI/StageBriefingWidget.cpp(46)
+msgctxt "StageBriefing,ScriptBack"
+msgid "Назад"
+msgstr "Back"
+
+#. Key:	ResultHeader
+#. SourceLocation:	Source/StageShift/Private/UI/StageBriefingWidget.cpp(77)
+#: Source/StageShift/Private/UI/StageBriefingWidget.cpp(77)
+msgctxt "StageBriefing,ResultHeader"
+msgid "Итог спектакля"
+msgstr "Show Results"
+
+#. Key:	MainMenu
+#. SourceLocation:	Source/StageShift/Private/UI/StagePauseWidget.cpp(19)
+#: Source/StageShift/Private/UI/StagePauseWidget.cpp(19)
+msgctxt "StagePause,MainMenu"
+msgid "В главное меню"
+msgstr "Main menu"
+
+#. Key:	ReturnToHub
+#. SourceLocation:	Source/StageShift/Private/UI/StagePauseWidget.cpp(20)
+#: Source/StageShift/Private/UI/StagePauseWidget.cpp(20)
+msgctxt "StagePause,ReturnToHub"
+msgid "Вернуться в хаб"
+msgstr "Return to the hub"
+
+#. Key:	TravelFailed
+#. SourceLocation:	Source/StageShift/Private/UI/StagePauseWidget.cpp(37)
+#: Source/StageShift/Private/UI/StagePauseWidget.cpp(37)
+msgctxt "StagePause,TravelFailed"
+msgid "Переход недоступен."
+msgstr "This destination is unavailable."
+
+#. Key:	CueSoon
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(140)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(140)
+msgctxt "StagePerformance,CueSoon"
+msgid "Скоро"
+msgstr "Soon"
+
+#. Key:	CueNow
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(141)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(141)
+msgctxt "StagePerformance,CueNow"
+msgid "Сейчас"
+msgstr "Now"
+
+#. Key:	CueLate
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(142)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(142)
+msgctxt "StagePerformance,CueLate"
+msgid "Поздно"
+msgstr "Late"
+
+#. Key:	TargetAndStatus
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(145)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(145)
+msgctxt "StagePerformance,TargetAndStatus"
+msgid "{0} · {1}"
+msgstr "{0} · {1}"
+
+#. Key:	SceneIndex
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(203)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(203)
+msgctxt "StagePerformance,SceneIndex"
+msgid "Сцена {0} / {1}"
+msgstr "Scene {0} / {1}"
+
+#. Key:	RehearsalDone
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(271)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(271)
+msgctxt "StagePerformance,RehearsalDone"
+msgid "Готово"
+msgstr "Done"
+
+#. Key:	ScoreLost
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(333)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(333)
+msgctxt "StagePerformance,ScoreLost"
+msgid "−{0}"
+msgstr "−{0}"
+
+#. Key:	ScoreGained
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(334)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(334)
+msgctxt "StagePerformance,ScoreGained"
+msgid "+{0}"
+msgstr "+{0}"
+
+#. Key:	AudienceApplause
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(348)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(348)
+msgctxt "StagePerformance,AudienceApplause"
+msgid "Аплодисменты"
+msgstr "Applause"
+
+#. Key:	AudienceMurmur
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(349)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(349)
+msgctxt "StagePerformance,AudienceMurmur"
+msgid "Ропот"
+msgstr "Murmurs"
+
+#. Key:	Locked
+#. SourceLocation:	Source/StageShift/Private/UI/StageSelectionWidget.cpp(35)
+#: Source/StageShift/Private/UI/StageSelectionWidget.cpp(35)
+msgctxt "StageSelection,Locked"
+msgid "Закрыто"
+msgstr "Locked"
+
+#. Key:	RehearsalRequired
+#. SourceLocation:	Source/StageShift/Private/UI/StageSelectionWidget.cpp(40)
+#: Source/StageShift/Private/UI/StageSelectionWidget.cpp(40)
+msgctxt "StageSelection,RehearsalRequired"
+msgid "Сначала пройди репетицию"
+msgstr "Complete rehearsal first"
+
+#. Key:	Unavailable
+#. SourceLocation:	Source/StageShift/Private/UI/StageSelectionWidget.cpp(65)
+#: Source/StageShift/Private/UI/StageSelectionWidget.cpp(65)
+msgctxt "StageSelection,Unavailable"
+msgid "Постановка недоступна"
+msgstr "This show is unavailable"
+
+#. Key:	Signal
+#. SourceLocation:	Source/StageShift/Public/Stage/Cues/StageCueTypes.h(71)
+#: Source/StageShift/Public/Stage/Cues/StageCueTypes.h(71)
+msgctxt "StageCues,Signal"
+msgid "Сигнал"
+msgstr "Cue"
+

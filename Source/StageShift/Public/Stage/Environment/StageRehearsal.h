@@ -13,10 +13,12 @@
 class AStageCurtainRail;
 class AStageMemberCharacter;
 class AStagePhysicsActor;
+class AStaticMeshActor;
 class AStageTurntableControl;
 class ATriggerBox;
 class UAnimSequenceBase;
 class UInputAction;
+class UMaterialInterface;
 class UPrimitiveComponent;
 class UStageCueComponent;
 class UStageInputDeviceSubsystem;
@@ -63,6 +65,9 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Rehearsal") TObjectPtr<UStageCueComponent> Cues;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Room") TObjectPtr<ATriggerBox> Room;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Room") TObjectPtr<AActor> Entrance;
+	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Room") TObjectPtr<AStaticMeshActor> EntranceSign;
+	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Room") TObjectPtr<UMaterialInterface> EnglishSignMaterial;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> OriginalSignMaterial;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Props") TObjectPtr<AActor> MoveMark;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Props") TObjectPtr<AActor> PlaceMark;
 	UPROPERTY(EditInstanceOnly, Category = "Rehearsal|Props") TObjectPtr<AStagePhysicsActor> Parcel;
@@ -97,6 +102,7 @@ private:
 	void ReleasePracticeInteraction() const;
 	void SetStep(ERehearsalStep Next);
 	void RefreshPrompt();
+	void RefreshSignLanguage();
 	void OnInputDeviceChanged(EStageInputDevice Device);
 	void StartPerformer();
 	void WalkPerformer();

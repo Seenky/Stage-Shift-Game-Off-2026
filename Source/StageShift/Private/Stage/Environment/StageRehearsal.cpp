@@ -9,6 +9,8 @@
 #include "Core/StageMemberCharacter.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/GameInstance.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/Texture2D.h"
 #include "Engine/TriggerBox.h"
 #include "Engine/World.h"
@@ -17,6 +19,7 @@
 #include "InputAction.h"
 #include "Kismet/GameplayStatics.h"
 #include "Physics/PhysicsManipulationComponent.h"
+#include "Settings/StageLanguageSettings.h"
 #include "Stage/Cues/StageCueComponent.h"
 #include "Stage/Cues/StageCueWorldMarker.h"
 #include "Stage/Environment/StageCurtainRail.h"
@@ -68,6 +71,13 @@ bool AStageRehearsal::IsConfigured() const
 void AStageRehearsal::BeginPlay()
 {
 	Super::BeginPlay();
+	if (EntranceSign && EnglishSignMaterial)
+	{
+		OriginalSignMaterial = EntranceSign->GetStaticMeshComponent()->GetMaterial(0);
+		if (auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>())
+			Language->OnLanguageChanged.AddUObject(this, &ThisClass::RefreshSignLanguage);
+		RefreshSignLanguage();
+	}
 	if (!ensureMsgf(IsConfigured(), TEXT("Rehearsal has missing room, cast, mechanism or UI bindings"))) return;
 	SaveSlot = GetWorld()->WorldType == EWorldType::PIE ? TEXT("StageShift_Rehearsal_PIE") : TEXT("StageShift_Rehearsal");
 	if (UGameplayStatics::DoesSaveGameExist(SaveSlot, 0))
@@ -84,6 +94,13 @@ void AStageRehearsal::BeginPlay()
 	SpotlightControl->OnStateChanged.AddUniqueDynamic(this, &ThisClass::OnSpotlight);
 	TurntableControl->SetControlEnabled(false);
 	InitializeTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::InitializePlayer);
+}
+
+void AStageRehearsal::RefreshSignLanguage()
+{
+	const auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>();
+	if (EntranceSign && Language)
+		EntranceSign->GetStaticMeshComponent()->SetMaterial(0, Language->IsEnglish() ? EnglishSignMaterial : OriginalSignMaterial);
 }
 
 void AStageRehearsal::InitializePlayer()
@@ -542,6 +559,8 @@ void AStageRehearsal::OnInputDeviceChanged(EStageInputDevice)
 
 void AStageRehearsal::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>())
+		Language->OnLanguageChanged.RemoveAll(this);
 	GetWorldTimerManager().ClearTimer(InitializeTimer);
 	if (InputDevice.IsValid()) InputDevice->OnInputDeviceChanged.RemoveAll(this);
 	if (IsValid(Room))
