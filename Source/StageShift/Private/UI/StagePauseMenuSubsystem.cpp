@@ -48,16 +48,11 @@ public:
 	{
 		const FKey Key = Event.GetKey();
 		const bool bStart = Key == EKeys::Gamepad_Special_Right;
-		const bool bAccept = Key == EKeys::Gamepad_FaceButton_Bottom;
-		if (!bStart && !bAccept && Key != EKeys::Escape) return false;
 		const auto* Player = Owner.GetLocalPlayer();
 		const auto User = Slate.GetUser(Event);
 		if (!Player || !Player->ViewportClient || !User || Player->GetSlateUser() != User) return false;
-		if (bAccept)
-		{
-			Owner.KeepPanelFocus(Slate);
-			return false;
-		}
+		Owner.KeepPanelFocus(Slate);
+		if (!bStart && Key != EKeys::Escape) return false;
 		if (!HasGameFocus(*User, *Player->ViewportClient)) return false;
 		return Event.IsRepeat() ? Owner.PausePanel != nullptr : Owner.TogglePause(bStart);
 	}
@@ -87,9 +82,22 @@ void UStagePauseMenuSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-void UStagePauseMenuSubsystem::TrackBriefing(UStageBriefingWidget& Briefing)
+void UStagePauseMenuSubsystem::RestoreGameplayInput(APlayerController& Player, bool bFlushInput)
 {
-	TrackedBriefing = &Briefing;
+	const auto* LocalPlayer = Player.GetLocalPlayer();
+	if (!LocalPlayer || !LocalPlayer->ViewportClient) return;
+
+	Player.SetInputMode(FInputModeGameOnly());
+	// GameOnly sets LockOnCapture. Keep the cursor confined while the gameplay window has focus.
+	LocalPlayer->ViewportClient->SetMouseLockMode(EMouseLockMode::LockAlways);
+	if (bFlushInput) Player.FlushPressedKeys();
+}
+
+void UStagePauseMenuSubsystem::TrackModal(UUserWidget& Panel, UWidget& InitialFocus)
+{
+	TrackedModal = &Panel;
+	TrackedModalFocus = &InitialFocus;
+	PanelFocus = InitialFocus.GetCachedWidget();
 }
 
 bool UStagePauseMenuSubsystem::TogglePause(bool bStartButton)
@@ -153,7 +161,7 @@ bool UStagePauseMenuSubsystem::OpenPause(APlayerController& Player)
 	if (const auto User = GetLocalPlayer()->GetSlateUser()) PreviousFocus = User->GetFocusedWidget();
 	PausePanel = Panel;
 	const auto* Scenario = Stage ? Stage->GetCurrentScenario() : nullptr;
-	const auto* Briefing = TrackedBriefing.Get();
+	const auto* Briefing = Cast<UStageBriefingWidget>(TrackedModal.Get());
 	PausePanel->Configure(bHub, Scenario && !Scenario->SceneBriefing.IsEmpty() && (!Briefing || !Briefing->IsInViewport()));
 	PausePanel->OnCloseRequested.AddUObject(this, &ThisClass::Resume);
 	PausePanel->OnSettings.BindUObject(this, &ThisClass::OpenSettings);
@@ -178,13 +186,12 @@ void UStagePauseMenuSubsystem::Resume()
 		Mode.SetWidgetToFocus(Focus);
 		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 		Player->SetInputMode(Mode);
+		Player->FlushPressedKeys();
 	}
 	else
 	{
-		FInputModeGameOnly Mode;
-		Player->SetInputMode(Mode);
+		RestoreGameplayInput(*Player);
 	}
-	Player->FlushPressedKeys();
 }
 
 void UStagePauseMenuSubsystem::OpenSettings()
@@ -257,9 +264,9 @@ void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
 	const ULocalPlayer* Player = GetLocalPlayer();
 	if (bTravelling || !Player || !Player->ViewportClient || !Slate.IsActive()) return;
 	UMenuPanelWidget* MenuPanel = SettingsPanel ? static_cast<UMenuPanelWidget*>(SettingsPanel.Get()) : PausePanel.Get();
-	const auto* Briefing = TrackedBriefing.Get();
-	if (!MenuPanel && (!Briefing || !Briefing->IsInViewport() || Briefing->GetOwningPlayer() != Player->PlayerController.Get())) return;
-	const UUserWidget* Panel = ScriptPanel ? static_cast<UUserWidget*>(ScriptPanel.Get()) : MenuPanel ? static_cast<UUserWidget*>(MenuPanel) : Briefing;
+	const UUserWidget* Panel = ScriptPanel ? static_cast<UUserWidget*>(ScriptPanel.Get())
+	    : MenuPanel ? static_cast<UUserWidget*>(MenuPanel) : TrackedModal.Get();
+	if (!Panel || !Panel->IsInViewport() || Panel->GetOwningPlayer() != Player->PlayerController.Get()) return;
 	const auto View = Player->ViewportClient->GetGameViewportWidget();
 	const auto User = Player->GetSlateUser();
 	if (!View || !User) return;
@@ -269,20 +276,17 @@ void UStagePauseMenuSubsystem::KeepPanelFocus(FSlateApplication& Slate)
 	const auto Current = User->GetFocusedWidget();
 	if (User->IsWidgetInFocusPath(Panel->GetCachedWidget()))
 	{
-		if (MenuPanel && Current) PanelFocus = Current;
+		if (Current) PanelFocus = Current;
 		return;
 	}
 	// A returning game viewport can steal focus from the active panel. Leave
 	// tool windows and popup widgets alone while they have their own focus.
 	if (Current && Current != GameWindow && !HasGameFocus(*User, *Player->ViewportClient)) return;
-	const auto Previous = MenuPanel ? PanelFocus.Pin() : nullptr;
-	if (Previous && Previous->IsEnabled())
-		Slate.SetUserFocus(User->GetUserIndex(), Previous, EFocusCause::SetDirectly);
-	else
-	{
-		UWidget* InitialFocus = ScriptPanel ? ScriptPanel->GetContinueButton() : MenuPanel ? MenuPanel->GetInitialFocus() : Briefing->GetContinueButton();
-		InitialFocus->SetUserFocus(Player->PlayerController.Get());
-	}
+	const auto Previous = PanelFocus.Pin();
+	if (Previous && Previous->IsEnabled() && Slate.SetUserFocus(User->GetUserIndex(), Previous, EFocusCause::SetDirectly)) return;
+	UWidget* InitialFocus = ScriptPanel ? static_cast<UWidget*>(ScriptPanel->GetContinueButton())
+	    : MenuPanel ? MenuPanel->GetInitialFocus() : TrackedModalFocus.Get();
+	if (InitialFocus) InitialFocus->SetUserFocus(Player->PlayerController.Get());
 }
 
 void UStagePauseMenuSubsystem::RestartLevel()

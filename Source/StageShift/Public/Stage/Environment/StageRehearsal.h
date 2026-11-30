@@ -125,6 +125,5 @@ private:
 	bool bReady = false;
 	bool bSavedBriefingCursor = false;
 	bool bPlayerOnStage = false;
-	bool bPerformerInBeam = false;
 	bool bMissedLight = false;
 };

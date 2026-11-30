@@ -51,7 +51,7 @@ void AStageManager::RefreshSceneBriefing()
 	bSavedBriefingCursor = Player->bShowMouseCursor;
 	Player->bShowMouseCursor = true;
 	UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Player, Widget->GetContinueButton(), EMouseLockMode::DoNotLock, true);
-	if (auto* Menus = Player->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackBriefing(*Widget);
+	if (auto* Menus = Player->GetLocalPlayer()->GetSubsystem<UStagePauseMenuSubsystem>()) Menus->TrackModal(*Widget, *Widget->GetContinueButton());
 }
 
 void AStageManager::CloseSceneBriefing()
@@ -64,8 +64,8 @@ void AStageManager::CloseSceneBriefing()
 		BriefingWidget = nullptr;
 		if (APlayerController* Player = Widget->GetOwningPlayer(); IsValid(Player) && !Player->IsActorBeingDestroyed())
 		{
-			UWidgetBlueprintLibrary::SetInputMode_GameOnly(Player, true);
 			Player->bShowMouseCursor = bSavedBriefingCursor;
+			UStagePauseMenuSubsystem::RestoreGameplayInput(*Player);
 		}
 		Widget->RemoveFromParent();
 	}

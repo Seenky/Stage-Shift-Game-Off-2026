@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
+#include "Stage/Actions/StageSpotlightAction.h"
 #include "Stage/Environment/StageControlLeverComponent.h"
 #include "Stage/Environment/StageControlMeshComponent.h"
 
@@ -77,6 +78,7 @@ EInteractionResult AStageSpotlightControl::OnInteraction_Implementation(const FI
 		bAimCommittedForCue = false;
 		AimOperator = Context.Interactor;
 		LastCursorPosition.Reset();
+		TargetLitSince.Reset();
 		SetState(EStageSpotlightState::Aiming);
 		if (auto* Interaction = Context.Interactor->FindComponentByClass<UInteractionComponent>())
 			ControlLever->PlayHandMotion(*Interaction, EInteractionHandMotion::Hold);
@@ -143,6 +145,7 @@ void AStageSpotlightControl::ApplyCueTarget(FName InCueId, AActor* InTarget)
 {
 	ReleaseAimOperator();
 	bAimCommittedForCue = false;
+	TargetLitSince.Reset();
 	Target = InTarget;
 	CueId = InCueId;
 	SetState(Target.IsValid() ? EStageSpotlightState::Ready : EStageSpotlightState::Idle);
@@ -178,6 +181,7 @@ void AStageSpotlightControl::Tick(float DeltaSeconds)
 		{
 			ReleaseAimOperator();
 			bAimCommittedForCue = false;
+			TargetLitSince.Reset();
 			SetState(Target.IsValid() ? EStageSpotlightState::Ready : EStageSpotlightState::Idle);
 			return;
 		}
@@ -274,6 +278,26 @@ void AStageSpotlightControl::CheckTarget()
 		const double Now = GetWorld()->GetTimeSeconds();
 		if (!PreparationAimSince.IsSet()) PreparationAimSince = Now;
 		if (Now - *PreparationAimSince >= DefaultHoldSeconds) CommitAim();
+		return;
+	}
+	// Scripted cues own their hold timer; rehearsal and standalone targets auto-confirm here.
+	if (!Cast<UStageSpotlightAction>(CueOwner.Get()))
+	{
+		if (!bLit)
+		{
+			TargetLitSince.Reset();
+			if (State == EStageSpotlightState::TargetLit) SetState(EStageSpotlightState::TargetLost);
+			return;
+		}
+		if (State == EStageSpotlightState::TargetLit) return;
+
+		constexpr double RehearsalHoldSeconds = 1.0;
+		const double Now = GetWorld()->GetTimeSeconds();
+		if (!TargetLitSince.IsSet()) TargetLitSince = Now;
+		if (Now - TargetLitSince.GetValue() < RehearsalHoldSeconds) return;
+
+		if (bAiming) CommitAim();
+		else SetState(EStageSpotlightState::TargetLit);
 		return;
 	}
 	if (bLit) SetState(EStageSpotlightState::TargetLit);

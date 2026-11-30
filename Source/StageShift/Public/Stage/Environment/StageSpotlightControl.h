@@ -103,6 +103,7 @@ private:
 	float LightAlpha = 0.f;
 	float AimingIntensityAlpha = 0.f;
 	double KeepLightUntil = 0.0;
+	TOptional<double> TargetLitSince;
 	bool bAimCommittedForCue = false;
 	bool bPreparingAim = false;
 	FVector2D AimOffset = FVector2D::ZeroVector;

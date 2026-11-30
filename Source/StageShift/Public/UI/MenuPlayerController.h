@@ -23,6 +23,7 @@ protected:
 
 private:
 	void CloseOverlay();
+	void RestoreMenuInput();
 	void SetNavigationFocus(int32 Index, bool bPlaySound = true);
 	void MoveFocus(int32 Direction);
 
