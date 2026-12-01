@@ -43,6 +43,13 @@ struct FStagePerformanceCue
 	TOptional<EStagePerformanceSymbol> SymbolOverride;
 	FText StatusLabel;
 	bool bShowPreparationTarget = false;
+	bool bChoiceOption = false;
+};
+
+struct FStagePerformanceChoice
+{
+	FStagePerformanceCue Options[2];
+	double Deadline = 0.0;
 };
 
 UCLASS(Abstract)
@@ -96,7 +103,8 @@ class STAGESHIFT_API UStagePerformanceHUDWidget : public UUserWidget
 
 public:
 	void SetSource(AStageManager& Stage);
-	void Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues, TConstArrayView<FName> CastOrder);
+	void Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues, TConstArrayView<FName> CastOrder,
+	    const FStagePerformanceChoice& Choice);
 	void RefreshRehearsal(const FStagePerformanceCue& Cue, const FStageCueView* View);
 
 protected:
@@ -106,6 +114,10 @@ protected:
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UCanvasPanel> ActorLayer;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCanvasPanel> CastIntroductionLayer;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UPanelWidget> CueTags;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> ChoiceBlock;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UPanelWidget> ChoiceFirst;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UPanelWidget> ChoiceSecond;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> ChoiceTime;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> SceneText;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> ScoreText;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UImage> StarOne;
@@ -119,6 +131,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> RehearsalHint;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> RehearsalDetails;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CueTagClass;
+	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> ChoiceTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> ActorTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CastIntroductionTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor PositiveColor = FLinearColor(0.63f, 0.9f, 0.61f);
@@ -147,5 +160,7 @@ private:
 	double LastScoreAt = -10.0;
 	double DeltaUntil = -1.0;
 	double AudienceUntil = -1.0;
+	double ChoiceDeadline = 0.0;
+	int32 LastChoiceSeconds = INDEX_NONE;
 	bool bRehearsalLayout = false;
 };

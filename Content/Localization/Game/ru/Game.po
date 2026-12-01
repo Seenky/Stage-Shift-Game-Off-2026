@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-30 20:35\n"
-"PO-Revision-Date: 2026-11-30 20:35\n"
+"POT-Creation-Date: 2026-11-30 23:14\n"
+"PO-Revision-Date: 2026-11-30 23:14\n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -83,13 +83,6 @@ msgctxt "StageProductionAssets,7becbc10e8f63636"
 msgid "Топор"
 msgstr "Топор"
 
-#. Key:	3f9d4b01aeebe052
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(0 - Value).CastIntroductionNames
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(0 - Value).CastIntroductionNames
-msgctxt "StageCast,3f9d4b01aeebe052"
-msgid "Раскольников"
-msgstr "Раскольников"
-
 #. Key:	931e41f0b4e4f781
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(1 - Value).CastIntroductionNames
 #: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.CastIntroductionNames(1 - Value).CastIntroductionNames
@@ -103,13 +96,6 @@ msgstr "Алёна Ивановна"
 msgctxt "StageCast,75470a09e44c73b0"
 msgid "Лизавета"
 msgstr "Лизавета"
-
-#. Key:	216c6ba7cbf1d70b
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.DefaultResult
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.DefaultResult
-msgctxt "StageProductionAssets,216c6ba7cbf1d70b"
-msgid "Сцена дошла до финала"
-msgstr "Сцена дошла до финала"
 
 #. Key:	c925ead341e9e40e
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(0).PlayerCues.Details
@@ -146,13 +132,6 @@ msgctxt "StageProductionAssets,8e862b2c844e7dd6"
 msgid "Раскольников не получил реквизит."
 msgstr "Раскольников не получил реквизит."
 
-#. Key:	8d338ceda1636de0
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(10).PlayerCues.Title
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(10).PlayerCues.Title
-msgctxt "StageProductionAssets,8d338ceda1636de0"
-msgid "Удар"
-msgstr "Удар"
-
 #. Key:	7036ddb7cfb169e2
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(2).PlayerCues.Details
 #: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(2).PlayerCues.Details
@@ -166,20 +145,6 @@ msgstr "Уберите реквизит из прохода, пока актёр
 msgctxt "StageProductionAssets,57afc500cd15553c"
 msgid "Раскольников упал"
 msgstr "Раскольников упал"
-
-#. Key:	3f9d4b01aeebe052
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.TargetLabel
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.TargetLabel
-msgctxt "StageProductionAssets,3f9d4b01aeebe052"
-msgid "Раскольников"
-msgstr "Раскольников"
-
-#. Key:	777a93e6e6a2a383
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.Title
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(3).PlayerCues.Title
-msgctxt "StageProductionAssets,777a93e6e6a2a383"
-msgid "Прожектор"
-msgstr "Прожектор"
 
 #. Key:	931e41f0b4e4f781
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(4).PlayerCues.TargetLabel
@@ -201,13 +166,6 @@ msgstr "Лизавета"
 msgctxt "StageProductionAssets,675ded2257869172"
 msgid "Залог"
 msgstr "Залог"
-
-#. Key:	8dcb4aa3d4380cba
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(9).PlayerCues.Title
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.PlayerCues(9).PlayerCues.Title
-msgctxt "StageProductionAssets,8dcb4aa3d4380cba"
-msgid "Стук в дверь"
-msgstr "Стук в дверь"
 
 #. Key:	1158497f2cc89dfd
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.ResultOutcomes(0).ResultOutcomes.Text
@@ -250,13 +208,6 @@ msgstr "Алёна продолжила без залога"
 msgctxt "StageProductionAssets,88fde6a85b0916d8"
 msgid "У Алёны"
 msgstr "У Алёны"
-
-#. Key:	687688eb7c92ed14
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeCaption
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeCaption
-msgctxt "StageProductionAssets,687688eb7c92ed14"
-msgid "Книга"
-msgstr "Книга"
 
 #. Key:	17800fa6f5c2b653
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_1.DA_CaP_Scene_1.SpotlightPreparation.AlternativeLabel
@@ -615,13 +566,6 @@ msgctxt "StageProductionAssets,ebed8f305f9e6834"
 msgid "Опись залогов"
 msgstr "Опись залогов"
 
-#. Key:	3975714c8dc874d4
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(1 - Value).CastIntroductionNames
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(1 - Value).CastIntroductionNames
-msgctxt "StageCast,3975714c8dc874d4"
-msgid "Порфирий"
-msgstr "Порфирий"
-
 #. Key:	7a42d0fd7a14906c
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(2 - Value).CastIntroductionNames
 #: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.CastIntroductionNames(2 - Value).CastIntroductionNames
@@ -649,6 +593,13 @@ msgstr "Пульт звука"
 msgctxt "StageProductionAssets,489dbce013e26c57"
 msgid "Подготовь опись или записку. Записку Порфирий прочтёт при свете."
 msgstr "Подготовь опись или записку. Записку Порфирий прочтёт при свете."
+
+#. Key:	d682fe4a2a95712c
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.PropChoices(1).PropChoices.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.PropChoices(1).PropChoices.Title
+msgctxt "StageProductionAssets,d682fe4a2a95712c"
+msgid "Записка"
+msgstr "Записка"
 
 #. Key:	d8a5a229b30d8257
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.PlayerCues(1).PlayerCues.TargetLabel
@@ -698,13 +649,6 @@ msgstr "Порфирий продолжил без улики"
 msgctxt "StageProductionAssets,283f89b9e3de4c7a"
 msgid "Допрос"
 msgstr "Допрос"
-
-#. Key:	d682fe4a2a95712c
-#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeCaption
-#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeCaption
-msgctxt "StageProductionAssets,d682fe4a2a95712c"
-msgid "Записка"
-msgstr "Записка"
 
 #. Key:	d7ca441ca3708515
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_2.DA_CaP_Scene_2.SpotlightPreparation.AlternativeLabel
@@ -972,6 +916,27 @@ msgctxt "StageCast,e6568e59380b933f"
 msgid "Соня"
 msgstr "Соня"
 
+#. Key:	3f9d4b01aeebe052
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.CastIntroductionNames(1 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.CastIntroductionNames(1 - Value).CastIntroductionNames
+msgctxt "StageCast,3f9d4b01aeebe052"
+msgid "Раскольников"
+msgstr "Раскольников"
+
+#. Key:	3975714c8dc874d4
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.CastIntroductionNames(2 - Value).CastIntroductionNames
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.CastIntroductionNames(2 - Value).CastIntroductionNames
+msgctxt "StageCast,3975714c8dc874d4"
+msgid "Порфирий"
+msgstr "Порфирий"
+
+#. Key:	216c6ba7cbf1d70b
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.DefaultResult
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.DefaultResult
+msgctxt "StageProductionAssets,216c6ba7cbf1d70b"
+msgid "Сцена дошла до финала"
+msgstr "Сцена дошла до финала"
+
 #. Key:	c9c406b882d93a19
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.Details
 #: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.Details
@@ -986,6 +951,13 @@ msgctxt "StageProductionAssets,c751b272a34dfe8a"
 msgid "Соня продолжит без книги."
 msgstr "Соня продолжит без книги."
 
+#. Key:	ChoiceLantern
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.PropChoices(1).PropChoices.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.PropChoices(1).PropChoices.Title
+msgctxt "StageCues,ChoiceLantern"
+msgid "Лампа"
+msgstr "Лампа"
+
 #. Key:	56fd772c713fffcb
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.TargetLabel
 #: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.TargetLabel
@@ -993,12 +965,40 @@ msgctxt "StageProductionAssets,56fd772c713fffcb"
 msgid "Соне"
 msgstr "Соне"
 
+#. Key:	687688eb7c92ed14
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(0).PlayerCues.Title
+msgctxt "StageProductionAssets,687688eb7c92ed14"
+msgid "Книга"
+msgstr "Книга"
+
 #. Key:	bde965b6bf692371
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(1).PlayerCues.Title
 #: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(1).PlayerCues.Title
 msgctxt "StageProductionAssets,bde965b6bf692371"
 msgid "Скрип половицы"
 msgstr "Скрип половицы"
+
+#. Key:	3f9d4b01aeebe052
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(2).PlayerCues.TargetLabel
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(2).PlayerCues.TargetLabel
+msgctxt "StageProductionAssets,3f9d4b01aeebe052"
+msgid "Раскольников"
+msgstr "Раскольников"
+
+#. Key:	777a93e6e6a2a383
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(2).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(2).PlayerCues.Title
+msgctxt "StageProductionAssets,777a93e6e6a2a383"
+msgid "Прожектор"
+msgstr "Прожектор"
+
+#. Key:	8dcb4aa3d4380cba
+#. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(3).PlayerCues.Title
+#: /Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.PlayerCues(3).PlayerCues.Title
+msgctxt "StageProductionAssets,8dcb4aa3d4380cba"
+msgid "Стук в дверь"
+msgstr "Стук в дверь"
 
 #. Key:	0014058031763bee
 #. SourceLocation:	/Game/DEV/Stage/Stages/CrimeAndPunishment/DA_CaP_Scene_3.DA_CaP_Scene_3.ResultOutcomes(0).ResultOutcomes.Text
@@ -1357,6 +1357,20 @@ msgctxt "StageInterface,774dd371ceed9384"
 msgid "Аплодисменты"
 msgstr "Аплодисменты"
 
+#. Key:	ChoiceOr
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.ChoiceOr.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.ChoiceOr.Text
+msgctxt "StagePerformance,ChoiceOr"
+msgid "ИЛИ"
+msgstr "ИЛИ"
+
+#. Key:	ChooseNow
+#. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.ChoiceTitle.Text
+#: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.ChoiceTitle.Text
+msgctxt "StagePerformance,ChooseNow"
+msgid "Выбери сейчас"
+msgstr "Выбери сейчас"
+
 #. Key:	4a0edcd188597546
 #. SourceLocation:	/Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.DiveInputKeyboardCapMark0.Text
 #: /Game/DEV/UI/StageSignals/Performance/Widgets/W_StagePerformanceHUD.W_StagePerformanceHUD_C:WidgetTree.DiveInputKeyboardCapMark0.Text
@@ -1490,12 +1504,26 @@ msgctxt "StageProductionAssets,e0be5fc82f73e8c0"
 msgid "Морское путешествие"
 msgstr "Морское путешествие"
 
-#. Key:	df5ca9b985f62504
+#. Key:	75f17339a9fa2b91
 #. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(0).SoundOptions.DisplayName
 #: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(0).SoundOptions.DisplayName
+msgctxt "StageProductionAssets,75f17339a9fa2b91"
+msgid "Скрип"
+msgstr "Скрип"
+
+#. Key:	df5ca9b985f62504
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(1).SoundOptions.DisplayName
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(1).SoundOptions.DisplayName
 msgctxt "StageProductionAssets,df5ca9b985f62504"
 msgid "Стук"
 msgstr "Стук"
+
+#. Key:	8d338ceda1636de0
+#. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(2).SoundOptions.DisplayName
+#: /Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.SoundOptions(2).SoundOptions.DisplayName
+msgctxt "StageProductionAssets,8d338ceda1636de0"
+msgid "Удар"
+msgstr "Удар"
 
 #. Key:	d451d6c4970429dc
 #. SourceLocation:	/Game/LVL/Hub/LVL_Hub.LVL_Hub:PersistentLevel.StageSoundControl_0.TargetResponseLines(0 - Value).TargetResponseLines.SpeakersName
@@ -1735,6 +1763,13 @@ msgctxt ",DBE0033B44F94CF1730663BD107236DD"
 msgid "Без ограничения"
 msgstr "Без ограничения"
 
+#. Key:	EffectsTitle
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.EffectsTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.EffectsTitle.Text
+msgctxt "StageGraphics,EffectsTitle"
+msgid "Эффекты"
+msgstr "Эффекты"
+
 #. Key:	be0dfc507f1c22d0
 #. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.FrameLimitTitle.Text
 #: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.FrameLimitTitle.Text
@@ -1749,12 +1784,40 @@ msgctxt "StageInterface,887c510a855dd1c3"
 msgid "Без ограничения"
 msgstr "Без ограничения"
 
+#. Key:	GraphicsPresetTitle
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.GraphicsPresetTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.GraphicsPresetTitle.Text
+msgctxt "StageGraphics,GraphicsPresetTitle"
+msgid "Качество графики"
+msgstr "Качество графики"
+
 #. Key:	ed3f0e507a5b4ed0
 #. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.LanguageTitle.Text
 #: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.LanguageTitle.Text
 msgctxt "StageInterface,ed3f0e507a5b4ed0"
 msgid "Язык"
 msgstr "Язык"
+
+#. Key:	RenderScaleTitle
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.RenderScaleTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.RenderScaleTitle.Text
+msgctxt "StageGraphics,RenderScaleTitle"
+msgid "Масштаб рендера"
+msgstr "Масштаб рендера"
+
+#. Key:	ShadowsTitle
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.ShadowsTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.ShadowsTitle.Text
+msgctxt "StageGraphics,ShadowsTitle"
+msgid "Тени"
+msgstr "Тени"
+
+#. Key:	TexturesTitle
+#. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.TexturesTitle.Text
+#: /Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.TexturesTitle.Text
+msgctxt "StageGraphics,TexturesTitle"
+msgid "Текстуры"
+msgstr "Текстуры"
 
 #. Key:	93f1d7b738b98262
 #. SourceLocation:	/Game/LVL/Menu/UI/Widgets/W_SettingsDisplay.W_SettingsDisplay_C:WidgetTree.VSyncTitle.Text
@@ -2037,347 +2100,389 @@ msgid "ДРУГОЙ ЗВУК"
 msgstr "ДРУГОЙ ЗВУК"
 
 #. Key:	DeliveryMissed
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(391)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(391)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(396)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(396)
 msgctxt "StageCues,DeliveryMissed"
 msgid "Пропуск"
 msgstr "Пропуск"
 
 #. Key:	DeliveryOnTime
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(397)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(397)
 msgctxt "StageCues,DeliveryOnTime"
 msgid "В срок"
 msgstr "В срок"
 
 #. Key:	DeliveryPrecise
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(392)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(397)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(397)
 msgctxt "StageCues,DeliveryPrecise"
 msgid "Точно"
 msgstr "Точно"
 
-#. Key:	ChoiceOr
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(757)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(757)
-msgctxt "StageCues,ChoiceOr"
-msgid "ИЛИ"
-msgstr "ИЛИ"
-
-#. Key:	PreparedLightTitle
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(763)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(763)
-msgctxt "StageCues,PreparedLightTitle"
-msgid "Свет"
-msgstr "Свет"
-
 #. Key:	SoundConsoleTarget
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(862)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(862)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(835)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(835)
 msgctxt "StageCues,SoundConsoleTarget"
 msgid "Пульт звука"
 msgstr "Пульт звука"
 
 #. Key:	DeliveryPoints
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(875)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(875)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(848)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(848)
 msgctxt "StageCues,DeliveryPoints"
 msgid "+{0} очков"
 msgstr "+{0} очков"
 
 #. Key:	DeliveryPrecisionTimer
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(898)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(898)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(896)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(896)
 msgctxt "StageCues,DeliveryPrecisionTimer"
 msgid "Точно {0} с"
 msgstr "Точно {0} с"
 
 #. Key:	DeliveryRegularTimer
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(899)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(899)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(897)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(897)
 msgctxt "StageCues,DeliveryRegularTimer"
 msgid "В срок {0} с"
 msgstr "В срок {0} с"
 
 #. Key:	DeliveryTargetPoints
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(901)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(901)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(899)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(899)
 msgctxt "StageCues,DeliveryTargetPoints"
 msgid "{0} · +{1}"
 msgstr "{0} · +{1}"
 
+#. Key:	PreparedLightTitle
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(915)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(915)
+msgctxt "StageCues,PreparedLightTitle"
+msgid "Свет"
+msgstr "Свет"
+
 #. Key:	PreparedLightReady
-#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(921)
-#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(921)
+#. SourceLocation:	Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(918)
+#: Source/StageShift/Private/Stage/Cues/StageCueComponent.cpp(918)
 msgctxt "StageCues,PreparedLightReady"
 msgid "Готов"
 msgstr "Готов"
 
+#. Key:	SoundWrong
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(423)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(423)
+msgctxt "StageRehearsal,SoundWrong"
+msgid "Не тот звук. Выбери «Стук» и попробуй снова."
+msgstr "Не тот звук. Выбери «Стук» и попробуй снова."
+
 #. Key:	Mouse
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(442)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(442)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(446)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(446)
 msgctxt "StageRehearsal,Mouse"
 msgid "ЛКМ"
 msgstr "ЛКМ"
 
 #. Key:	R1
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
 msgctxt "StageRehearsal,R1"
 msgid "R1"
 msgstr "R1"
 
 #. Key:	RB
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(443)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
 msgctxt "StageRehearsal,RB"
 msgid "RB"
 msgstr "RB"
 
 #. Key:	Interact
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(447)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(451)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(451)
 msgctxt "StageRehearsal,Interact"
 msgid "Взаимодействие"
 msgstr "Взаимодействие"
 
 #. Key:	InvitationDetails
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(455)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(455)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(459)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(459)
 msgctxt "StageRehearsal,InvitationDetails"
 msgid "Вход справа от звукового пульта."
 msgstr "Вход справа от звукового пульта."
 
 #. Key:	ReplayDetails
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(457)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(457)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(461)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(461)
 msgctxt "StageRehearsal,ReplayDetails"
 msgid "{0} у пюпитра, чтобы начать заново. Механизмы доступны для практики."
 msgstr "{0} у пюпитра, чтобы начать заново. Механизмы доступны для практики."
 
 #. Key:	MoveKeys
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
 msgctxt "StageRehearsal,MoveKeys"
 msgid "Иди к метке с помощью WASD."
 msgstr "Иди к метке с помощью WASD."
 
 #. Key:	MoveStick
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(460)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
 msgctxt "StageRehearsal,MoveStick"
 msgid "Иди к метке левым стиком."
 msgstr "Иди к метке левым стиком."
 
 #. Key:	TakeHighlighted
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(461)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(461)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(465)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(465)
 msgctxt "StageRehearsal,TakeHighlighted"
 msgid "Возьми подсвеченный свёрток у верстака. Нажми {0}."
 msgstr "Возьми подсвеченный свёрток у верстака. Нажми {0}."
 
 #. Key:	Drop
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(462)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(462)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(466)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(466)
 msgctxt "StageRehearsal,Drop"
 msgid "Донеси свёрток до метки и коротко нажми {0}."
 msgstr "Донеси свёрток до метки и коротко нажми {0}."
 
 #. Key:	Aim
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(464)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(468)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(468)
 msgctxt "StageRehearsal,Aim"
 msgid "Удерживай {0}, наведи прицел на ящик и отпусти."
 msgstr "Удерживай {0}, наведи прицел на ящик и отпусти."
 
 #. Key:	TakeAgain
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(465)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(465)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(469)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(469)
 msgctxt "StageRehearsal,TakeAgain"
 msgid "Подбери свёрток через {0}, чтобы бросить его в ящик."
 msgstr "Подбери свёрток через {0}, чтобы бросить его в ящик."
 
 #. Key:	Slide
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(468)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(468)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(472)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(472)
 msgctxt "StageRehearsal,Slide"
 msgid "Удерживай {0} и перетащи рукоятку до упора."
 msgstr "Удерживай {0} и перетащи рукоятку до упора."
 
 #. Key:	Turn
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(469)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(469)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(473)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(473)
 msgctxt "StageRehearsal,Turn"
 msgid "Нажми {0} у круглого пульта и дождись остановки."
 msgstr "Нажми {0} у круглого пульта и дождись остановки."
 
 #. Key:	AudienceSeesPlayer
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(472)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(472)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(476)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(476)
 msgctxt "StageRehearsal,AudienceSeesPlayer"
 msgid "Ты на виду у зрителей. Вернись за кулисы к пульту."
 msgstr "Ты на виду у зрителей. Вернись за кулисы к пульту."
 
 #. Key:	StayBackstageForLight
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(473)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(473)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(477)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(477)
 msgctxt "StageRehearsal,StayBackstageForLight"
 msgid "Оставайся за кулисами. Если зрители тебя увидят, потеряешь очки. Подойди к пульту."
 msgstr "Оставайся за кулисами. Если зрители тебя увидят, потеряешь очки. Подойди к пульту."
 
 #. Key:	LightMiss
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(475)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(475)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(479)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(479)
 msgctxt "StageRehearsal,LightMiss"
 msgid "Луч прошёл мимо актёра. Нажми {0} и попробуй снова."
 msgstr "Луч прошёл мимо актёра. Нажми {0} и попробуй снова."
 
 #. Key:	AimStickHold
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(478)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(478)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(482)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(482)
 msgctxt "StageRehearsal,AimStickHold"
 msgid "Наведи луч правым стиком и удерживай его на актёре одну секунду."
 msgstr "Наведи луч правым стиком и удерживай его на актёре одну секунду."
 
 #. Key:	AimMouseHold
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(479)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(479)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(483)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(483)
 msgctxt "StageRehearsal,AimMouseHold"
 msgid "Наведи луч мышью и удерживай его на актёре одну секунду."
 msgstr "Наведи луч мышью и удерживай его на актёре одну секунду."
 
 #. Key:	LightStickAutoConfirm
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(481)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(481)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(485)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(485)
 msgctxt "StageRehearsal,LightStickAutoConfirm"
 msgid "Нажми {0} у пульта и наведи луч на актёра правым стиком."
 msgstr "Нажми {0} у пульта и наведи луч на актёра правым стиком."
 
 #. Key:	LightMouseAutoConfirm
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(482)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(482)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(486)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(486)
 msgctxt "StageRehearsal,LightMouseAutoConfirm"
 msgid "Нажми {0} у пульта и наведи луч на актёра мышью."
 msgstr "Нажми {0} у пульта и наведи луч на актёра мышью."
 
 #. Key:	LightDone
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(483)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(483)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(487)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(487)
 msgctxt "StageRehearsal,LightDone"
 msgid "Актёр в луче. Дождись сигнала к стуку."
 msgstr "Актёр в луче. Дождись сигнала к стуку."
 
-#. Key:	Knock
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(484)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(484)
-msgctxt "StageRehearsal,Knock"
-msgid "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."
-msgstr "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."
+#. Key:	ChooseKnock
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(488)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(488)
+msgctxt "StageRehearsal,ChooseKnock"
+msgid "У звукового пульта выбери «Стук» и нажми {0}."
+msgstr "У звукового пульта выбери «Стук» и нажми {0}."
 
 #. Key:	SoundRetry
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(485)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(485)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(489)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(489)
 msgctxt "StageRehearsal,SoundRetry"
 msgid "Пропущен сигнал. Дождись следующей попытки."
 msgstr "Пропущен сигнал. Дождись следующей попытки."
 
 #. Key:	SoundDone
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(486)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(486)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(490)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(490)
 msgctxt "StageRehearsal,SoundDone"
 msgid "Стук подан вовремя."
 msgstr "Стук подан вовремя."
 
 #. Key:	CompleteUnlocked
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(488)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(488)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(492)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(492)
 msgctxt "StageRehearsal,CompleteUnlocked"
 msgid "Постановки доступны. Для повтора нажми {0} у пюпитра."
 msgstr "Постановки доступны. Для повтора нажми {0} у пюпитра."
 
 #. Key:	InvitationTitle
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(514)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(514)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(518)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(518)
 msgctxt "StageRehearsal,InvitationTitle"
 msgid "Пройди репетицию"
 msgstr "Пройди репетицию"
 
 #. Key:	Replay
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(515)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(515)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(519)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(519)
 msgctxt "StageRehearsal,Replay"
 msgid "Повторить репетицию"
 msgstr "Повторить репетицию"
 
 #. Key:	Walk
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(516)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(516)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(520)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(520)
 msgctxt "StageRehearsal,Walk"
 msgid "Подойди к метке"
 msgstr "Подойди к метке"
 
 #. Key:	Pickup
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(518)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(518)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(522)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(522)
 msgctxt "StageRehearsal,Pickup"
 msgid "Возьми свёрток"
 msgstr "Возьми свёрток"
 
 #. Key:	Place
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(520)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(520)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(524)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(524)
 msgctxt "StageRehearsal,Place"
 msgid "Положи свёрток на метку"
 msgstr "Положи свёрток на метку"
 
 #. Key:	Throw
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(522)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(522)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(526)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(526)
 msgctxt "StageRehearsal,Throw"
 msgid "Попади свёртком в ящик"
 msgstr "Попади свёртком в ящик"
 
 #. Key:	Close
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(526)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(526)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(530)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(530)
 msgctxt "StageRehearsal,Close"
 msgid "Закрой занавес"
 msgstr "Закрой занавес"
 
 #. Key:	Rotate
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(527)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(527)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(531)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(531)
 msgctxt "StageRehearsal,Rotate"
 msgid "Поверни сцену"
 msgstr "Поверни сцену"
 
 #. Key:	Open
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(528)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(528)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(532)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(532)
 msgctxt "StageRehearsal,Open"
 msgid "Открой занавес"
 msgstr "Открой занавес"
 
 #. Key:	Light
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(530)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(530)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(534)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(534)
 msgctxt "StageRehearsal,Light"
 msgid "Направь прожектор"
 msgstr "Направь прожектор"
 
 #. Key:	Sound
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(535)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(535)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(539)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(539)
 msgctxt "StageRehearsal,Sound"
 msgid "Подай стук"
 msgstr "Подай стук"
 
 #. Key:	Complete
-#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(536)
-#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(536)
+#. SourceLocation:	Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(540)
+#: Source/StageShift/Private/Stage/Environment/StageRehearsal.cpp(540)
 msgctxt "StageRehearsal,Complete"
 msgid "Репетиция окончена"
 msgstr "Репетиция окончена"
+
+#. Key:	Low
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(29)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(29)
+msgctxt "StageGraphics,Low"
+msgid "Низкое"
+msgstr "Низкое"
+
+#. Key:	Medium
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(30)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(30)
+msgctxt "StageGraphics,Medium"
+msgid "Среднее"
+msgstr "Среднее"
+
+#. Key:	High
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(31)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(31)
+msgctxt "StageGraphics,High"
+msgid "Высокое"
+msgstr "Высокое"
+
+#. Key:	Ultra
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(32)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(32)
+msgctxt "StageGraphics,Ultra"
+msgid "Ультра"
+msgstr "Ультра"
+
+#. Key:	Cinematic
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(33)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(33)
+msgctxt "StageGraphics,Cinematic"
+msgid "Кино"
+msgstr "Кино"
+
+#. Key:	Custom
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(33)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(33)
+msgctxt "StageGraphics,Custom"
+msgid "Вручную"
+msgstr "Вручную"
 
 #. Key:	ScriptHeader
 #. SourceLocation:	Source/StageShift/Private/UI/StageBriefingWidget.cpp(45)
@@ -2422,74 +2527,81 @@ msgid "Переход недоступен."
 msgstr "Переход недоступен."
 
 #. Key:	CueSoon
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(140)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(140)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(141)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(141)
 msgctxt "StagePerformance,CueSoon"
 msgid "Скоро"
 msgstr "Скоро"
 
 #. Key:	CueNow
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(141)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(141)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(142)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(142)
 msgctxt "StagePerformance,CueNow"
 msgid "Сейчас"
 msgstr "Сейчас"
 
 #. Key:	CueLate
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(142)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(142)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(143)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(143)
 msgctxt "StagePerformance,CueLate"
 msgid "Поздно"
 msgstr "Поздно"
 
 #. Key:	TargetAndStatus
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(145)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(145)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(146)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(146)
 msgctxt "StagePerformance,TargetAndStatus"
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
 
 #. Key:	SceneIndex
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(203)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(203)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(207)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(207)
 msgctxt "StagePerformance,SceneIndex"
 msgid "Сцена {0} / {1}"
 msgstr "Сцена {0} / {1}"
 
 #. Key:	RehearsalDone
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(271)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(271)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(289)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(289)
 msgctxt "StagePerformance,RehearsalDone"
 msgid "Готово"
 msgstr "Готово"
 
 #. Key:	ScoreLost
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(333)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(333)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(351)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(351)
 msgctxt "StagePerformance,ScoreLost"
 msgid "−{0}"
 msgstr "−{0}"
 
 #. Key:	ScoreGained
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(334)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(334)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(352)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(352)
 msgctxt "StagePerformance,ScoreGained"
 msgid "+{0}"
 msgstr "+{0}"
 
 #. Key:	AudienceApplause
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(348)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(348)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(366)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(366)
 msgctxt "StagePerformance,AudienceApplause"
 msgid "Аплодисменты"
 msgstr "Аплодисменты"
 
 #. Key:	AudienceMurmur
-#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(349)
-#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(349)
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(367)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(367)
 msgctxt "StagePerformance,AudienceMurmur"
 msgid "Ропот"
 msgstr "Ропот"
+
+#. Key:	ChoiceSeconds
+#. SourceLocation:	Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(524)
+#: Source/StageShift/Private/UI/StagePerformanceHUDWidget.cpp(524)
+msgctxt "StagePerformance,ChoiceSeconds"
+msgid "{0} с"
+msgstr "{0} с"
 
 #. Key:	Locked
 #. SourceLocation:	Source/StageShift/Private/UI/StageSelectionWidget.cpp(35)
@@ -2513,8 +2625,8 @@ msgid "Постановка недоступна"
 msgstr "Постановка недоступна"
 
 #. Key:	Signal
-#. SourceLocation:	Source/StageShift/Public/Stage/Cues/StageCueTypes.h(71)
-#: Source/StageShift/Public/Stage/Cues/StageCueTypes.h(71)
+#. SourceLocation:	Source/StageShift/Public/Stage/Cues/StageCueTypes.h(81)
+#: Source/StageShift/Public/Stage/Cues/StageCueTypes.h(81)
 msgctxt "StageCues,Signal"
 msgid "Сигнал"
 msgstr "Сигнал"

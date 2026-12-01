@@ -394,9 +394,9 @@ void AStageRehearsal::StartSound()
 	FStageSoundTiming Timing;
 	Timing.ExpectedDelay = 0.f;
 	Timing.EarlyTolerance = 0.f;
-	Timing.LateTolerance = 10.f;
+	Timing.LateTolerance = 18.f;
 	Timing.LateGrace = 0.1f;
-	Timing.MaxAttempts = 1;
+	Timing.MaxAttempts = 3;
 	if (!SoundControl->OpenSoundWindow(KnockSoundId, Performer, Timing)) return;
 
 	SetStep(ERehearsalStep::Sound);
@@ -417,6 +417,10 @@ void AStageRehearsal::OnSound(const FStageSoundWindow& Window, EStageSoundResult
 		Cues->SetCueDetails(RehearsalCueId, PromptDetails());
 		Cues->ResolveCue(RehearsalCueId);
 		NextStepAt = GetWorld()->GetTimeSeconds() + 1.5;
+	}
+	else if (Result == EStageSoundResult::WrongSound && Window.bActive)
+	{
+		Cues->SetCueDetails(RehearsalCueId, LOCTEXT("SoundWrong", "Не тот звук. Выбери «Стук» и попробуй снова."));
 	}
 	else if (Result != EStageSoundResult::Ready && Result != EStageSoundResult::Cancelled && !Window.bActive)
 	{
@@ -481,7 +485,7 @@ FText AStageRehearsal::PromptDetails() const
 		    ? LOCTEXT("LightStickAutoConfirm", "Нажми {0} у пульта и наведи луч на актёра правым стиком.")
 		    : LOCTEXT("LightMouseAutoConfirm", "Нажми {0} у пульта и наведи луч на актёра мышью."), InteractionKey());
 	case ERehearsalStep::LightingDone: return LOCTEXT("LightDone", "Актёр в луче. Дождись сигнала к стуку.");
-	case ERehearsalStep::Sound: return FText::Format(LOCTEXT("Knock", "Подойди к звуковому пульту и нажми {0}, чтобы подать «Стук»."), InteractionKey());
+	case ERehearsalStep::Sound: return FText::Format(LOCTEXT("ChooseKnock", "У звукового пульта выбери «Стук» и нажми {0}."), InteractionKey());
 	case ERehearsalStep::SoundRetry: return LOCTEXT("SoundRetry", "Пропущен сигнал. Дождись следующей попытки.");
 	case ERehearsalStep::Outro: return LOCTEXT("SoundDone", "Стук подан вовремя.");
 	case ERehearsalStep::Complete:

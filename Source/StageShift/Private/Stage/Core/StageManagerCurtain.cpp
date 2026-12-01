@@ -239,7 +239,7 @@ bool AStageManager::PrepareCurtainCast(const FStageProductionScene& Scene, FText
 			if (Room)
 			{
 				ParkCastInDressingRoom(RoleId, *Performer);
-				Performer->SetActorTransform(SpawnTransform, false, nullptr, ETeleportType::TeleportPhysics);
+				Performer->SetActorLocationAndRotation(SpawnTransform.GetLocation(), SpawnTransform.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
 				if (auto* StageCharacter = Cast<AStageShiftCharacter>(Performer); StageCharacter && Placement.AppearancePreset)
 					StageCharacter->SetAppearancePreset(Placement.AppearancePreset);
 			}
@@ -267,7 +267,7 @@ bool AStageManager::PrepareCurtainCast(const FStageProductionScene& Scene, FText
 			ParkCastInDressingRoom(RoleId, *Performer);
 			if (const auto* SpawnedCharacter = Cast<ACharacter>(Performer))
 				SpawnTransform.AddToTranslation(FVector(0., 0., SpawnedCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - CapsuleHeight));
-			Performer->SetActorTransform(SpawnTransform, false, nullptr, ETeleportType::TeleportPhysics);
+			Performer->SetActorLocationAndRotation(SpawnTransform.GetLocation(), SpawnTransform.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 		RuntimeCast.Add(RoleId, Performer);
 	}
@@ -506,7 +506,7 @@ void AStageManager::TickCurtainProduction()
 		}
 		break;
 	case ECurtainPhase::SettlingCast:
-		if (Now >= CastIntroductionEnd)
+		if (Now >= CastIntroductionEnd && IsStageNavigationReady())
 		{
 			FText Error;
 			if (!StartProductionScene(Error)) FinishProduction(false, Error);

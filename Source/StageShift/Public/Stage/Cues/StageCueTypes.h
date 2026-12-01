@@ -59,6 +59,16 @@ struct STAGESHIFT_API FStageCueTarget
 };
 
 USTRUCT(BlueprintType)
+struct STAGESHIFT_API FStageCuePropOption
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Choice") FName TargetId;
+	UPROPERTY(EditAnywhere, Category = "Choice") FText Title;
+	UPROPERTY(EditAnywhere, Category = "Choice") TObjectPtr<UTexture2D> Icon;
+};
+
+USTRUCT(BlueprintType)
 struct STAGESHIFT_API FStageCueDefinition
 {
 	GENERATED_BODY()
@@ -71,6 +81,8 @@ struct STAGESHIFT_API FStageCueDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cue") FText Title = NSLOCTEXT("StageCues", "Signal", "Сигнал");
 	UPROPERTY(EditAnywhere, Category = "Cue", meta = (ToolTip = "Optional short target name shown separately from the cue title on the performance tag."))
 	FText TargetLabel;
+	UPROPERTY(EditAnywhere, Category = "Cue", meta = (TitleProperty = "TargetId", ToolTip = "Display options from the active pickup command. They share its real acceptance window."))
+	TArray<FStageCuePropOption> PropChoices;
 	UPROPERTY(BlueprintReadWrite, Category = "Cue") FText Details;
 	UPROPERTY(BlueprintReadWrite, Category = "Cue") FText OverdueDetails;
 	// These triggers follow actual scenario execution, including branches and delays.

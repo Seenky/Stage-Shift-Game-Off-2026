@@ -1,15 +1,45 @@
 #include "UI/SettingsDisplayWidget.h"
 
 #include "Algo/IndexOf.h"
+#include "ComponentRecreateRenderStateContext.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/GameUserSettings.h"
+#include "HAL/IConsoleManager.h"
 #include "Settings/StageLanguageSettings.h"
+
+#define LOCTEXT_NAMESPACE "StageGraphics"
 
 namespace
 {
 	constexpr float FrameLimits[] = {0.f, 30.f, 60.f, 120.f};
+	constexpr float RenderScales[] = {50.f, 67.f, 75.f, 85.f, 100.f};
+	constexpr int32 QualityLevels = 4;
+
+	int32 NextQuality(int32 Level)
+	{
+		return Level >= QualityLevels - 1 ? 0 : Level + 1;
+	}
+
+	FText QualityLabel(int32 Level)
+	{
+		switch (Level)
+		{
+		case 0: return LOCTEXT("Low", "Низкое");
+		case 1: return LOCTEXT("Medium", "Среднее");
+		case 2: return LOCTEXT("High", "Высокое");
+		case 3: return LOCTEXT("Ultra", "Ультра");
+		default: return Level > 3 ? LOCTEXT("Cinematic", "Кино") : LOCTEXT("Custom", "Вручную");
+		}
+	}
+
+	float GetRenderScale(float SavedScale)
+	{
+		if (SavedScale > 0.f) return SavedScale;
+		static const auto DefaultScale = IConsoleManager::Get().FindTConsoleVariableDataFloat(TEXT("r.ScreenPercentage.Default"));
+		return DefaultScale->GetValueOnGameThread();
+	}
 }
 
 void USettingsDisplayWidget::NativeOnInitialized()
@@ -20,6 +50,11 @@ void USettingsDisplayWidget::NativeOnInitialized()
 	VSyncButton->OnClicked.AddUniqueDynamic(this, &ThisClass::ToggleVSync);
 	FrameLimitButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleFrameLimit);
 	if (LanguageButton) LanguageButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleLanguage);
+	if (GraphicsPresetButton) GraphicsPresetButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleGraphicsPreset);
+	if (RenderScaleButton) RenderScaleButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleRenderScale);
+	if (ShadowsButton) ShadowsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleShadows);
+	if (TexturesButton) TexturesButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleTextures);
+	if (EffectsButton) EffectsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleEffects);
 }
 
 void USettingsDisplayWidget::LoadSettings()
@@ -29,23 +64,38 @@ void USettingsDisplayWidget::LoadSettings()
 		WindowMode = Settings->GetFullscreenMode();
 		bVSync = Settings->IsVSyncEnabled();
 		FrameLimit = Settings->GetFrameRateLimit();
+		Graphics = Settings->ScalabilityQuality;
 	}
 	if (const auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>())
 		bEnglish = Language->IsEnglish();
 	RefreshDisplay();
+	RefreshGraphics();
 }
 
 void USettingsDisplayWidget::ApplySettings() const
 {
-	if (auto* Settings = UGameUserSettings::GetGameUserSettings();
-	    Settings && (Settings->GetFullscreenMode() != WindowMode || Settings->IsVSyncEnabled() != bVSync
-	                 || !FMath::IsNearlyEqual(Settings->GetFrameRateLimit(), FrameLimit)))
+	if (auto* Settings = UGameUserSettings::GetGameUserSettings())
 	{
-		Settings->SetFullscreenMode(WindowMode);
-		Settings->SetVSyncEnabled(bVSync);
-		Settings->SetFrameRateLimit(FrameLimit);
-		Settings->ConfirmVideoMode();
-		Settings->ApplySettings(false);
+		const bool bWindowModeChanged = Settings->GetFullscreenMode() != WindowMode;
+		if (bWindowModeChanged || Settings->IsVSyncEnabled() != bVSync
+		    || !FMath::IsNearlyEqual(Settings->GetFrameRateLimit(), FrameLimit) || Settings->ScalabilityQuality != Graphics)
+		{
+			Settings->SetVSyncEnabled(bVSync);
+			Settings->SetFrameRateLimit(FrameLimit);
+			Settings->ScalabilityQuality = Graphics;
+			if (bWindowModeChanged)
+			{
+				Settings->SetFullscreenMode(WindowMode);
+				Settings->ConfirmVideoMode();
+				Settings->ApplySettings(false);
+			}
+			else
+			{
+				const FGlobalComponentRecreateRenderStateContext RenderStateContext;
+				Settings->ApplyNonResolutionSettings();
+				Settings->SaveSettings();
+			}
+		}
 	}
 	if (auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>(); Language && Language->IsEnglish() != bEnglish)
 		Language->SetEnglish(bEnglish);
@@ -92,3 +142,56 @@ void USettingsDisplayWidget::CycleLanguage()
 	bEnglish = !bEnglish;
 	RefreshDisplay();
 }
+
+void USettingsDisplayWidget::RefreshGraphics()
+{
+	if (GraphicsPresetValue) GraphicsPresetValue->SetText(QualityLabel(Graphics.GetSingleQualityLevel()));
+	if (RenderScaleValue)
+	{
+		FNumberFormattingOptions Format;
+		Format.MaximumFractionalDigits = 0;
+		RenderScaleValue->SetText(FText::AsPercent(GetRenderScale(Graphics.ResolutionQuality) / 100.f, &Format));
+	}
+	if (ShadowsValue) ShadowsValue->SetText(QualityLabel(Graphics.ShadowQuality));
+	if (TexturesValue) TexturesValue->SetText(QualityLabel(Graphics.TextureQuality));
+	if (EffectsValue) EffectsValue->SetText(QualityLabel(Graphics.EffectsQuality));
+}
+
+void USettingsDisplayWidget::CycleGraphicsPreset()
+{
+	Graphics.SetFromSingleQualityLevel(NextQuality(Graphics.GetSingleQualityLevel()));
+	RefreshGraphics();
+}
+
+void USettingsDisplayWidget::CycleRenderScale()
+{
+	const float CurrentScale = GetRenderScale(Graphics.ResolutionQuality);
+	Graphics.ResolutionQuality = RenderScales[0];
+	for (const float Scale : RenderScales)
+	{
+		if (Scale <= CurrentScale + KINDA_SMALL_NUMBER) continue;
+		Graphics.ResolutionQuality = Scale;
+		break;
+	}
+	RefreshGraphics();
+}
+
+void USettingsDisplayWidget::CycleShadows()
+{
+	Graphics.SetShadowQuality(NextQuality(Graphics.ShadowQuality));
+	RefreshGraphics();
+}
+
+void USettingsDisplayWidget::CycleTextures()
+{
+	Graphics.SetTextureQuality(NextQuality(Graphics.TextureQuality));
+	RefreshGraphics();
+}
+
+void USettingsDisplayWidget::CycleEffects()
+{
+	Graphics.SetEffectsQuality(NextQuality(Graphics.EffectsQuality));
+	RefreshGraphics();
+}
+
+#undef LOCTEXT_NAMESPACE

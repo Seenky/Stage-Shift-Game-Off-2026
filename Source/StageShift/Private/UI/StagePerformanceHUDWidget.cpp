@@ -90,7 +90,8 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const 
 	PausedProgress = Cue.PausedProgress;
 	if (Timing)
 	{
-		Timing->SetVisibility(Cue.Phase == EStageCueWindowPhase::Hidden ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+		Timing->SetVisibility(Cue.bChoiceOption || Cue.Phase == EStageCueWindowPhase::Hidden
+		    ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 		if (auto* Material = Timing->GetDynamicMaterial())
 		{
 			Material->SetScalarParameterValue(WindowStartParameter, Cue.WindowStart);
@@ -180,7 +181,8 @@ void UStagePerformanceHUDWidget::SetSource(AStageManager& Stage)
 	Stage.OnPlayerNoticedByAudience.AddUObject(this, &ThisClass::HandleAudienceMurmur);
 }
 
-void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues, TConstArrayView<FName> CastOrder)
+void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues,
+    TConstArrayView<FName> CastOrder, const FStagePerformanceChoice& Choice)
 {
 	const EStageProductionState State = Stage.GetProductionState();
 	const bool bVisible = !Stage.IsCurtainCallActive() && (State == EStageProductionState::Preparing || State == EStageProductionState::Playing
@@ -188,6 +190,8 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 	SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (!bVisible)
 	{
+		ChoiceDeadline = 0.0;
+		if (ChoiceBlock) ChoiceBlock->SetVisibility(ESlateVisibility::Collapsed);
 		UpdatePickupCueOutline();
 		DeltaUntil = AudienceUntil = -1.0;
 		LastScoreAt = -10.0;
@@ -220,28 +224,42 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 
 	TaggedActors.Reset();
 	CastMembers.Reset();
-	if (!Cues.IsEmpty())
+	const bool bShowChoice = Choice.Deadline > GetWorld()->GetTimeSeconds() && ChoiceBlock && ChoiceFirst && ChoiceSecond && ChoiceTime && ChoiceTagClass;
+	ChoiceDeadline = bShowChoice ? Choice.Deadline : 0.0;
+	if (ChoiceBlock) ChoiceBlock->SetVisibility(bShowChoice ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	if (!bShowChoice) LastChoiceSeconds = INDEX_NONE;
+	if (!Cues.IsEmpty() || bShowChoice)
 		for (FName Role : CastOrder)
 			if (AActor* Actor = Stage.GetParticipant(Role)) CastMembers.AddUnique(Actor);
 
 	int32 CueCount = 0;
 	TArray<AStagePhysicsActor*> PickupTargets;
-	for (const FStagePerformanceCue& Cue : Cues)
+	const auto PresentCue = [&](const FStagePerformanceCue& Cue, UStagePerformanceTagWidget& Tag, const FText* Status)
 	{
+		Tag.Present(Cue, Status);
+		Tag.SetVisibility(ESlateVisibility::HitTestInvisible);
+		for (AStagePhysicsActor* Prop : Cue.PickupTargets) PickupTargets.AddUnique(Prop);
+		if ((Cue.bPreparation && !Cue.bShowPreparationTarget) || !IsValid(Cue.Actor) || TaggedActors.Contains(Cue.Actor)) return;
+		if (auto* ActorTag = GetTag(*ActorLayer, ActorTagClass, TaggedActors.Num()))
+		{
+			ActorTag->Present(Cue);
+			TaggedActors.Add(Cue.Actor);
+		}
+	};
+	if (bShowChoice)
+	{
+		UPanelWidget* Containers[] = {ChoiceFirst, ChoiceSecond};
+		const FText NoStatus;
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Containers); ++Index)
+			if (auto* Tag = GetTag(*Containers[Index], ChoiceTagClass, 0))
+				PresentCue(Choice.Options[Index], *Tag, &NoStatus);
+	}
+	for (const FStagePerformanceCue& Cue : Cues)
 		if (auto* Tag = GetTag(*CueTags, CueTagClass, CueCount))
 		{
 			++CueCount;
-			Tag->Present(Cue, Cue.StatusLabel.IsEmpty() ? nullptr : &Cue.StatusLabel);
-			Tag->SetVisibility(ESlateVisibility::HitTestInvisible);
-			for (AStagePhysicsActor* Prop : Cue.PickupTargets) PickupTargets.AddUnique(Prop);
+			PresentCue(Cue, *Tag, Cue.StatusLabel.IsEmpty() ? nullptr : &Cue.StatusLabel);
 		}
-		if ((Cue.bPreparation && !Cue.bShowPreparationTarget) || !IsValid(Cue.Actor) || TaggedActors.Contains(Cue.Actor)) continue;
-		if (auto* Tag = GetTag(*ActorLayer, ActorTagClass, TaggedActors.Num()))
-		{
-			Tag->Present(Cue);
-			TaggedActors.Add(Cue.Actor);
-		}
-	}
 	for (int32 Index = CueCount; Index < CueTags->GetChildrenCount(); ++Index)
 		CueTags->GetChildAt(Index)->SetVisibility(ESlateVisibility::Collapsed);
 	for (int32 Index = TaggedActors.Num(); Index < ActorLayer->GetChildrenCount(); ++Index)
@@ -497,6 +515,15 @@ void UStagePerformanceHUDWidget::NativeTick(const FGeometry& Geometry, float Del
 {
 	Super::NativeTick(Geometry, DeltaSeconds);
 	const double Now = GetWorld()->GetTimeSeconds();
+	if (ChoiceDeadline > 0.0 && ChoiceTime)
+	{
+		const int32 Seconds = FMath::Max(0, FMath::CeilToInt(ChoiceDeadline - Now));
+		if (Seconds != LastChoiceSeconds)
+		{
+			LastChoiceSeconds = Seconds;
+			ChoiceTime->SetText(FText::Format(NSLOCTEXT("StagePerformance", "ChoiceSeconds", "{0} с"), FText::AsNumber(Seconds)));
+		}
+	}
 	UpdateFeedback(*ScoreFeedback, Now, DeltaUntil);
 	UpdateFeedback(*AudienceFeedback, Now, AudienceUntil);
 	PositionActorTags(Geometry);
