@@ -1,5 +1,7 @@
 #include "Stage/Cues/StageCueComponent.h"
 
+#include "StagePropChoiceWindow.h"
+
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/Dialogue/DialogueBubbleWidget.h"
@@ -110,6 +112,35 @@ EStageCueWindowPhase GetPropSignalPhase(const FStageCueRuntime& Cue, const AStag
 	if (!Manipulation) return EStageCueWindowPhase::Hidden;
 	return (!Window.IsSet() || Now >= Window->GetLowerBoundValue()) && Manipulation->CanReceiveStageProp()
 	    ? EStageCueWindowPhase::Open : EStageCueWindowPhase::Waiting;
+}
+
+struct FOpenPropChoice
+{
+	AStagePhysicsActor* Props[StagePropChoice::OptionCount];
+	double Deadline;
+};
+
+TOptional<FOpenPropChoice> ResolveOpenPropChoice(const AStageManager& Stage, const FStageCueDefinition& Definition,
+    const UStageMemberComponent& Member, const UPickUpCommand& Pickup, const TOptional<TRange<double>>& Window, double Now)
+{
+	if (Definition.PropChoices.Num() != StagePropChoice::OptionCount)
+	{
+		return {};
+	}
+	const TOptional<double> Deadline = StagePropChoice::GetOpenDeadline(Window, Now);
+	if (!Deadline.IsSet())
+	{
+		return {};
+	}
+
+	auto* First = Cast<AStagePhysicsActor>(Stage.GetTarget(Definition.PropChoices[0].TargetId));
+	auto* Second = Cast<AStagePhysicsActor>(Stage.GetTarget(Definition.PropChoices[1].TargetId));
+	if (!IsValid(First) || !IsValid(Second) || First == Second ||
+	    Member.GetOpenPickUpCommand(Now, First) != &Pickup || Member.GetOpenPickUpCommand(Now, Second) != &Pickup)
+	{
+		return {};
+	}
+	return FOpenPropChoice{{First, Second}, *Deadline};
 }
 
 void PresentWorldSignal(UStageCueSignalWidget& Widget, FStageCueRuntime& Cue, UTexture2D* Icon,
@@ -851,27 +882,21 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		{
 			const auto* Member = Actor->FindComponentByClass<UStageMemberComponent>();
 			const auto* ActivePickup = !bUpcoming && Member ? Member->GetActivePickUpCommand() : nullptr;
-			if (Choice.Deadline == 0.0 && Limit >= 2 && ActivePickup && ActivePropWindow.IsSet()
-			    && ActivePropWindow->Contains(Now) && Now < ActivePropWindow->GetUpperBoundValue() && Cue.Definition.PropChoices.Num() == 2)
+			if (Choice.Deadline == 0.0 && Limit >= StagePropChoice::OptionCount && ActivePickup)
 			{
-				const auto& Options = Cue.Definition.PropChoices;
-				auto* First = Cast<AStagePhysicsActor>(Stage.GetTarget(Options[0].TargetId));
-				auto* Second = Cast<AStagePhysicsActor>(Stage.GetTarget(Options[1].TargetId));
-				if (IsValid(First) && IsValid(Second) && First != Second &&
-				    Member->GetOpenPickUpCommand(Now, First) == ActivePickup && Member->GetOpenPickUpCommand(Now, Second) == ActivePickup)
+				if (const auto OpenChoice = ResolveOpenPropChoice(Stage, Cue.Definition, *Member, *ActivePickup, ActivePropWindow, Now))
 				{
-					AStagePhysicsActor* Props[] = {First, Second};
-					Choice.Deadline = ActivePropWindow->GetUpperBoundValue();
-					for (int32 OptionIndex = 0; OptionIndex < UE_ARRAY_COUNT(Props); ++OptionIndex)
+					Choice.Deadline = OpenChoice->Deadline;
+					for (int32 OptionIndex = 0; OptionIndex < StagePropChoice::OptionCount; ++OptionIndex)
 					{
-						const auto& Option = Options[OptionIndex];
+						const auto& Option = Cue.Definition.PropChoices[OptionIndex];
 						auto& Card = Choice.Options[OptionIndex];
 						Card = Tag;
 						Card.Phase = EStageCueWindowPhase::Open;
 						Card.bChoiceOption = true;
 						Card.Caption = Option.Title.IsEmpty() ? Tag.Caption : Option.Title;
 						Card.ItemIcon = Option.Title.IsEmpty() ? Tag.ItemIcon : Option.Icon.Get();
-						Card.PickupTargets.Add(Props[OptionIndex]);
+						Card.PickupTargets.Add(OpenChoice->Props[OptionIndex]);
 					}
 					continue;
 				}
@@ -959,7 +984,10 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 				if (Cue->Kind == EStageCueKind::Props) Preview.ItemIcon = Cue->Icon.Get();
 			}
 
-	if (Choice.Deadline > 0.0 && Tags.Num() > Limit - 2) Tags.SetNum(Limit - 2);
+	if (Choice.Deadline > 0.0 && Tags.Num() > Limit - StagePropChoice::OptionCount)
+	{
+		Tags.SetNum(Limit - StagePropChoice::OptionCount);
+	}
 	EnsurePerformanceWidgets(&Stage);
 	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) Widget->Refresh(Stage, Tags, CastOrder, Choice);
 }
