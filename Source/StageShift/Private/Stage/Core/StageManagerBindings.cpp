@@ -59,6 +59,22 @@ void AStageManager::SynchronizeBindings()
 		TargetBindings.FindOrAdd(Target);
 }
 
+void AStageManager::CollectTargetBindingErrors(const UStageDataAsset& Data, TArray<FString>& Errors) const
+{
+	const FString Prefix = Data.GetName();
+	for (FName Target : Data.TargetIds)
+	{
+		if (!GetTarget(Target))
+		{
+			Errors.Add(Prefix + TEXT(" / Target[") + Target.ToString() + TEXT("] / missing current-world actor"));
+		}
+	}
+	if (!Data.SpotlightPreparation.ControlId.IsNone() && !Cast<AStageSpotlightControl>(GetTarget(Data.SpotlightPreparation.ControlId)))
+	{
+		Errors.Add(Prefix + TEXT(" / Spotlight preparation requires a spotlight control"));
+	}
+}
+
 bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FName, AActor*>& Actors, TArray<FString>& Errors, bool bStrictRecovery) const
 {
 	const int32 InitialCount = Errors.Num();
@@ -94,10 +110,7 @@ bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FN
 			Errors.Add(Path + TEXT(" / invalid stage mark tolerances"));
 		if (bStrictRecovery && Member->RecoveryRulesAsset) Member->RecoveryRulesAsset->ValidateDefinition(Errors, Path + TEXT(" / Recovery"));
 	}
-	for (FName Target : Data->TargetIds)
-		if (!GetTarget(Target)) Errors.Add(Prefix + TEXT(" / Target[") + Target.ToString() + TEXT("] / missing current-world actor"));
-	if (!Data->SpotlightPreparation.ControlId.IsNone() && !Cast<AStageSpotlightControl>(GetTarget(Data->SpotlightPreparation.ControlId)))
-		Errors.Add(Prefix + TEXT(" / Spotlight preparation requires a spotlight control"));
+	CollectTargetBindingErrors(*Data, Errors);
 	TSet<const UStageMemberCommand*> Visited;
 	TFunction<void(const UStageMemberCommand*, FName, const FString&)> Check;
 	Check = [&](const UStageMemberCommand* Command, FName RoleId, const FString& Path)

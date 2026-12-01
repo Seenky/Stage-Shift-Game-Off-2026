@@ -32,6 +32,7 @@ namespace
 	constexpr float RehearsalSeconds = 30.f;
 	constexpr float CastWalkTimeout = 8.f;
 	constexpr double DressingTravelTimeout = 18.;
+	constexpr double CastMoveRetryInterval = 0.35;
 	constexpr double DressingApproachDistance = 140.;
 	constexpr double DressingInteriorDistance = 74.;
 	constexpr float DoorArrivalRadius = 24.f;
@@ -313,6 +314,7 @@ void AStageManager::MoveCurtainCast(const FStageProductionScene& Scene, bool bEn
 		const auto* Placement = Bindings ? Bindings->Cast.Find(RoleId) : nullptr;
 		auto* Mark = Placement ? ResolveLevelActor((bEntering ? Placement->StageMark : Placement->BackstageMark).ToSoftObjectPath()) : nullptr;
 		FCastMove& Move = CastMoves.AddDefaulted_GetRef();
+		Move.RoleId = RoleId;
 		Move.Actor = Actor;
 		if (Mark) Move.Destination = FTransform(CastRotation(*Mark, Actor), Mark->GetActorLocation());
 		else if (bEntering)
@@ -542,9 +544,31 @@ void AStageManager::TickCurtainCastMoves(bool bEntering, double Now)
 		if (Physics && Physics->IsPhysicsMontageActive()) continue;
 		const AActor* Room = Move.DressingRoom.Get();
 
-		const auto WalkTo = [Controller](const FVector& Location, float Radius, bool bFindPath = true)
+		const auto TryWalkTo = [&](const FVector& Location, float Radius, bool bFindPath = true)
 		{
-			Controller->MoveToLocation(Location, Radius, false, bFindPath, bFindPath, false, nullptr, false);
+			if (Now < Move.MoveRetryAt)
+			{
+				return false;
+			}
+			const auto Result = Controller->MoveToLocation(Location, Radius, false, bFindPath, bFindPath, false, nullptr, false);
+			if (Result == EPathFollowingRequestResult::Failed)
+			{
+				if (Move.MoveRetryAt == 0.)
+				{
+					UE_LOG(LogStageShiftStage, Warning,
+					    TEXT("Cast move rejected: scene %d, role %s, phase %d, room %s, goal %s."),
+					    ProductionSceneIndex, *Move.RoleId.ToString(), static_cast<int32>(Move.Travel), *GetNameSafe(Room),
+					    *Location.ToCompactString());
+				}
+				Move.MoveRetryAt = Now + CastMoveRetryInterval;
+				return false;
+			}
+			Move.MoveRetryAt = 0.;
+			UE_LOG(LogStageShiftStage, Verbose,
+			    TEXT("Cast move accepted: scene %d, role %s, phase %d, goal %s, already at goal %d."),
+			    ProductionSceneIndex, *Move.RoleId.ToString(), static_cast<int32>(Move.Travel), *Location.ToCompactString(),
+			    Result == EPathFollowingRequestResult::AlreadyAtGoal);
+			return true;
 		};
 		const auto Introduce = [&]()
 		{
@@ -558,9 +582,14 @@ void AStageManager::TickCurtainCastMoves(bool bEntering, double Now)
 		case ECastTravel::Waiting:
 			if (!Room)
 			{
-				if (bEntering) Introduce();
-				WalkTo(Destination, MarkRadius);
-				Move.Travel = ECastTravel::StageMark;
+				if (TryWalkTo(Destination, MarkRadius))
+				{
+					if (bEntering)
+					{
+						Introduce();
+					}
+					Move.Travel = ECastTravel::StageMark;
+				}
 			}
 			else if (bEntering)
 			{
@@ -569,8 +598,10 @@ void AStageManager::TickCurtainCastMoves(bool bEntering, double Now)
 			}
 			else
 			{
-				WalkTo(DressingWaypoint(*Room, false), DoorArrivalRadius);
-				Move.Travel = ECastTravel::Approach;
+				if (TryWalkTo(DressingWaypoint(*Room, false), DoorArrivalRadius))
+				{
+					Move.Travel = ECastTravel::Approach;
+				}
 			}
 			break;
 		case ECastTravel::Approach:
@@ -584,8 +615,10 @@ void AStageManager::TickCurtainCastMoves(bool bEntering, double Now)
 			if (Room && (!Move.DressingDoor.IsValid() || Move.DressingDoor->IsFullyOpen()))
 			{
 				if (bEntering) ReleaseDressingRoomCast(Move, *Pawn);
-				WalkTo(DressingWaypoint(*Room, !bEntering), DoorArrivalRadius, false);
-				Move.Travel = ECastTravel::CrossDoor;
+				if (TryWalkTo(DressingWaypoint(*Room, !bEntering), DoorArrivalRadius, false))
+				{
+					Move.Travel = ECastTravel::CrossDoor;
+				}
 			}
 			break;
 		case ECastTravel::CrossDoor:
@@ -593,9 +626,11 @@ void AStageManager::TickCurtainCastMoves(bool bEntering, double Now)
 			{
 				if (bEntering)
 				{
-					Introduce();
-					WalkTo(Destination, MarkRadius);
-					Move.Travel = ECastTravel::StageMark;
+					if (TryWalkTo(Destination, MarkRadius))
+					{
+						Introduce();
+						Move.Travel = ECastTravel::StageMark;
+					}
 				}
 				else
 				{

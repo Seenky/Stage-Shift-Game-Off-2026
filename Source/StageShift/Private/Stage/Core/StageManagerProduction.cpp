@@ -55,8 +55,15 @@ bool AStageManager::ValidateProduction(UStageProductionDataAsset* Production, TA
 					    || (Placement.ActorClass && !ResolveLevelActor(Placement.StageMark.ToSoftObjectPath())))
 						Local.Add(TEXT("Invalid cast marks for role ") + RoleId.ToString());
 				}
-		// Spawned actors go through normal scene validation at their actual start.
-		if (!bSpawnsCast) CollectValidationErrors(Scene.Scenario, Roles, Local, true);
+		// Static targets are available before the cast is spawned; actor checks run at scene start.
+		if (bSpawnsCast)
+		{
+			CollectTargetBindingErrors(*Scene.Scenario, Local);
+		}
+		else
+		{
+			CollectValidationErrors(Scene.Scenario, Roles, Local, true);
+		}
 		for (const auto& Error : Local)
 			Errors.Add(TEXT("Scene[") + Scene.SceneId.ToString() + TEXT("] / ") + Error);
 		if (Scene.bPrepareBefore)

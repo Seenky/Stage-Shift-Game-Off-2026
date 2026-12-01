@@ -178,6 +178,7 @@ private:
 	enum class ECastTravel : uint8 { Waiting, Approach, OpenDoor, CrossDoor, StageMark, Arrived };
 	struct FCastMove
 	{
+		FName RoleId;
 		TWeakObjectPtr<AActor> Actor;
 		TOptional<FTransform> Destination;
 		TWeakObjectPtr<AActor> DressingRoom;
@@ -190,12 +191,14 @@ private:
 		double IntroductionAt = -1.;
 		FText IntroductionName;
 		double StartAt = 0.;
+		double MoveRetryAt = 0.;
 	};
 	AActor* ResolveLevelActor(const FSoftObjectPath& Reference) const;
 	void BeginCurtainOpening(bool bFirstScene);
 	void SetCurtainSignal(bool bVisible);
 	void SetTurntableSignal(bool bVisible);
 	void TickCurtainProduction();
+	void CollectTargetBindingErrors(const UStageDataAsset& Data, TArray<FString>& Errors) const;
 	bool PrepareCurtainCast(const FStageProductionScene& Scene, FText& Error);
 	void MoveCurtainCast(const FStageProductionScene& Scene, bool bEntering);
 	void ParkCastInDressingRoom(FName RoleId, AActor& Actor);
