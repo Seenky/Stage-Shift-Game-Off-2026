@@ -27,6 +27,10 @@ const FName WindowEndParameter(TEXT("WindowEnd"));
 const FName PhaseParameter(TEXT("Phase"));
 const FName PreparationParameter(TEXT("Preparation"));
 const FName InkParameter(TEXT("Ink"));
+const FName FabricColorParameter(TEXT("FabricColor"));
+const FName PreparationFabricParameter(TEXT("PreparationFabric"));
+const FName LateFabricParameter(TEXT("LateFabric"));
+const FName StitchColorParameter(TEXT("StitchColor"));
 
 void SetSymbol(UImage& Image, float Symbol)
 {
@@ -40,7 +44,7 @@ void UpdateFeedback(UWidget& Widget, double Now, double Until)
 }
 }
 
-void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const FText* StatusOverride)
+void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const FText* StatusOverride, const FStageCueFabricPalette* Palette)
 {
 	const bool bCaptionChanged = !LastCaption.EqualTo(Cue.Caption);
 	if (bCaptionChanged)
@@ -99,16 +103,35 @@ void UStagePerformanceTagWidget::Present(const FStagePerformanceCue& Cue, const 
 			Material->SetScalarParameterValue(PreparationParameter, Cue.bPreparation ? 1.f : 0.f);
 		}
 	}
-	const bool bAppearanceChanged = LastPhase != Cue.Phase || bLastPreparation != Cue.bPreparation;
+	const bool bKindChanged = LastKind != Cue.Kind;
+	const bool bAppearanceChanged = bKindChanged || LastPhase != Cue.Phase || bLastPreparation != Cue.bPreparation;
 	const bool bOpen = Cue.Phase == EStageCueWindowPhase::Open;
 	const bool bClosed = Cue.Phase == EStageCueWindowPhase::Closed;
 	if (bAppearanceChanged)
 	{
+		LastKind = Cue.Kind;
 		LastPhase = Cue.Phase;
 		bLastPreparation = Cue.bPreparation;
-		const FLinearColor Ink = Cue.bPreparation ? PreparationColor : bClosed ? ClosedColor : OpenColor;
+		const FLinearColor& ActiveInk = Palette ? Palette->ActiveInk : OpenColor;
+		const FLinearColor& Ink = Cue.bPreparation ? PreparationColor : bClosed ? ClosedColor : ActiveInk;
 		if (auto* Material = CueFaceFabric ? CueFaceFabric->GetDynamicMaterial() : nullptr)
 		{
+			if (bKindChanged && Palette)
+			{
+				Material->SetVectorParameterValue(FabricColorParameter, Palette->Active);
+				Material->SetVectorParameterValue(PreparationFabricParameter, Palette->Upcoming);
+				Material->SetVectorParameterValue(LateFabricParameter, Palette->Late);
+				Material->SetVectorParameterValue(StitchColorParameter, Palette->Stitch);
+			}
+			else if (bKindChanged && Material->Parent)
+			{
+				for (FName Parameter : {FabricColorParameter, PreparationFabricParameter, LateFabricParameter, StitchColorParameter})
+				{
+					FLinearColor InheritedColor;
+					if (Material->Parent->GetVectorParameterValue(FMaterialParameterInfo(Parameter), InheritedColor))
+						Material->SetVectorParameterValue(Parameter, InheritedColor);
+				}
+			}
 			Material->SetScalarParameterValue(PhaseParameter, static_cast<float>(Cue.Phase));
 			Material->SetScalarParameterValue(PreparationParameter, Cue.bPreparation ? 1.f : 0.f);
 		}
@@ -232,7 +255,7 @@ void UStagePerformanceHUDWidget::Refresh(const FStagePerformanceSummary& Summary
 	TArray<AStagePhysicsActor*> PickupTargets;
 	const auto PresentCue = [&](const FStagePerformanceCue& Cue, UStagePerformanceTagWidget& Tag, const FText* Status)
 	{
-		Tag.Present(Cue, Status);
+		Tag.Present(Cue, Status, CuePalettes.Find(Cue.Kind));
 		Tag.SetVisibility(ESlateVisibility::HitTestInvisible);
 		for (AStagePhysicsActor* Prop : Cue.PickupTargets) PickupTargets.AddUnique(Prop);
 		if ((Cue.bPreparation && !Cue.bShowPreparationTarget) || !IsValid(Cue.Actor) || TaggedActors.Contains(Cue.Actor)) return;
@@ -283,7 +306,7 @@ void UStagePerformanceHUDWidget::RefreshRehearsal(const FStagePerformanceCue& Cu
 	if (auto* Tag = GetTag(*CueTags, CueTagClass, 0))
 	{
 		const FText Done = NSLOCTEXT("StagePerformance", "RehearsalDone", "Готово");
-		Tag->Present(Cue, View->State == EStageCueState::Completed ? &Done : nullptr);
+		Tag->Present(Cue, View->State == EStageCueState::Completed ? &Done : nullptr, CuePalettes.Find(Cue.Kind));
 		Tag->SetVisibility(ESlateVisibility::HitTestInvisible);
 	}
 

@@ -16,6 +16,7 @@ class STAGESHIFT_API USettingsDisplayWidget : public UUserWidget
 public:
 	void LoadSettings();
 	void ApplySettings() const;
+	void LinkTabAndFooterNavigation(UWidget& Tab, UWidget& ApplyButton);
 
 protected:
 	virtual void NativeOnInitialized() override;

@@ -1,6 +1,7 @@
 #include "UI/SettingsDisplayWidget.h"
 
 #include "Algo/IndexOf.h"
+#include "Blueprint/WidgetTree.h"
 #include "ComponentRecreateRenderStateContext.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
@@ -55,6 +56,21 @@ void USettingsDisplayWidget::NativeOnInitialized()
 	if (ShadowsButton) ShadowsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleShadows);
 	if (TexturesButton) TexturesButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleTextures);
 	if (EffectsButton) EffectsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::CycleEffects);
+}
+
+void USettingsDisplayWidget::LinkTabAndFooterNavigation(UWidget& Tab, UWidget& ApplyButton)
+{
+	UButton* LastOption = WindowModeButton;
+	WidgetTree->ForEachWidget([&LastOption](UWidget* Widget)
+	{
+		if (auto* Option = Cast<UButton>(Widget); Option && Option->GetIsFocusable() && Option->GetIsEnabled() && Option->IsVisible())
+			LastOption = Option;
+	});
+
+	Tab.SetNavigationRuleExplicit(EUINavigation::Down, WindowModeButton);
+	WindowModeButton->SetNavigationRuleExplicit(EUINavigation::Up, &Tab);
+	LastOption->SetNavigationRuleExplicit(EUINavigation::Down, &ApplyButton);
+	ApplyButton.SetNavigationRuleExplicit(EUINavigation::Up, LastOption);
 }
 
 void USettingsDisplayWidget::LoadSettings()

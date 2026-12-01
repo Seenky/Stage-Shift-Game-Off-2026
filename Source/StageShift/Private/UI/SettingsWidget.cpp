@@ -39,6 +39,15 @@ UWidget* USettingsWidget::GetInitialFocus() const
 void USettingsWidget::SelectTab(EMenuSettingsTab Tab)
 {
 	SettingsPages->SetActiveWidgetIndex(static_cast<int32>(Tab));
+	if (auto* Display = Cast<USettingsDisplayWidget>(SettingsPages->GetActiveWidget()))
+	{
+		Display->LinkTabAndFooterNavigation(*DisplayTab, *ApplyButton);
+	}
+	else
+	{
+		DisplayTab->SetNavigationRuleBase(EUINavigation::Down, EUINavigationRule::Escape);
+		ApplyButton->SetNavigationRuleBase(EUINavigation::Up, EUINavigationRule::Escape);
+	}
 	OnSettingsTabChanged(Tab);
 }
 

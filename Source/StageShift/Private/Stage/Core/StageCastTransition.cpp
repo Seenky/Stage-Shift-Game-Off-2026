@@ -6,6 +6,7 @@
 #include "Components/Physics/DollPhysicsComponent.h"
 #include "Components/Physics/PhysicalMontageComponent.h"
 #include "Core/StageShiftCharacterMovementComponent.h"
+#include "Engine/BlockingVolume.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "Navigation/PathFollowingComponent.h"
@@ -105,13 +106,14 @@ void FStageCastTransition::Begin(TConstArrayView<FRequest> Requests, bool bInEnt
 			Movement->SetStageTransitionMovement(true, SpeedScale);
 		}
 		auto* Capsule = Character->GetCapsuleComponent();
-		for (const FCastMove& Other : CastMoves)
+		const auto IgnoreDuringTransition = [&](AActor* OtherActor)
 		{
-			AActor* OtherActor = Other.Actor.Get();
-			if (!OtherActor || OtherActor == Character || Capsule->GetMoveIgnoreActors().Contains(OtherActor)) continue;
+			if (!OtherActor || OtherActor == Character || Capsule->GetMoveIgnoreActors().Contains(OtherActor)) return;
 			Capsule->IgnoreActorWhenMoving(OtherActor, true);
 			Move.AddedMoveIgnores.Add(OtherActor);
-		}
+		};
+		for (const FCastMove& Other : CastMoves) IgnoreDuringTransition(Other.Actor.Get());
+		if (const AStageDoor* Door = Move.DressingDoor.Get()) IgnoreDuringTransition(Door->GetCastBarrier());
 		// Capsule ignores do not affect the simulated bodies that drive the doll mesh.
 		if (auto* Doll = Character->FindComponentByClass<UDollPhysicsComponent>(); Doll && Doll->bEnabled)
 		{

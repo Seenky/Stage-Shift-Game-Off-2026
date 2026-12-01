@@ -534,10 +534,13 @@ void UStageCueComponent::NotifyStepStarted(FName StepId)
 		UpdatePresentation();
 		return;
 	}
+	const FStageSpotlightPreparation& Preparation = DefinitionSource->SpotlightPreparation;
+	const bool bUsingPreparedSpotlight = StepId == Preparation.UseStepId && Manager.IsValid() && Manager->HasPreparedSpotlight();
 	for (const FStageCueDefinition& Definition : DefinitionSource->PlayerCues)
 	{
-		if (Definition.HideAtStepId == StepId && !Cues.ContainsByPredicate([&Definition](const FStageCueRuntime& Cue)
-		    { return Cue.View.CueId == Definition.CueId && !Cue.RatedResult.IsEmpty(); }))
+		const bool bReplacedByPreparedSpotlight = bUsingPreparedSpotlight && Definition.CueId == Preparation.PreviewCueId;
+		if (Definition.HideAtStepId == StepId && (bReplacedByPreparedSpotlight || !Cues.ContainsByPredicate([&Definition](const FStageCueRuntime& Cue)
+		    { return Cue.View.CueId == Definition.CueId && !Cue.RatedResult.IsEmpty(); })))
 			DismissCue(Definition.CueId);
 		if (Definition.ShowAtStepId == StepId) ShowCue(Definition);
 		if (Definition.ActivateAtStepId == StepId) ActivateCue(Definition.CueId);

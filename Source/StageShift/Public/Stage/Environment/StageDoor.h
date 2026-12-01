@@ -7,6 +7,8 @@
 #include "GameFramework/Actor.h"
 #include "StageDoor.generated.h"
 
+class ABlockingVolume;
+
 UCLASS()
 class STAGESHIFT_API AStageDoor : public AActor, public IInteractionInterface
 {
@@ -20,6 +22,7 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 	bool IsFullyOpen() const { return DoorMoveAlpha >= 1.f; }
+	ABlockingVolume* GetCastBarrier() const { return CastBarrier; }
 
 #if WITH_EDITOR
 	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& PropertyChangedEvent) override;
@@ -46,6 +49,8 @@ private:
 	FRotator RotationOffset;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(AllowPrivateAccess, ClampMin = 0.0001, UIMin = 0.0001))
 	float OpenTime = 1.f;
+	UPROPERTY(EditInstanceOnly, Category = "Dressing Room", meta = (ToolTip = "Stationary collision across a cast-only doorway. The cast can pass it during entrances and exits."))
+	TObjectPtr<ABlockingVolume> CastBarrier;
 
 	FQuat GetOpeningOffset(float Alpha) const;
 	void SetDoorMoveAlpha(const float& InAlpha);

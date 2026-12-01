@@ -52,13 +52,25 @@ struct FStagePerformanceChoice
 	double Deadline = 0.0;
 };
 
+USTRUCT()
+struct FStageCueFabricPalette
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Appearance") FLinearColor Active = FLinearColor::White;
+	UPROPERTY(EditAnywhere, Category = "Appearance") FLinearColor Upcoming = FLinearColor::White;
+	UPROPERTY(EditAnywhere, Category = "Appearance") FLinearColor Late = FLinearColor::White;
+	UPROPERTY(EditAnywhere, Category = "Appearance") FLinearColor ActiveInk = FLinearColor::White;
+	UPROPERTY(EditAnywhere, Category = "Appearance") FLinearColor Stitch = FLinearColor::White;
+};
+
 UCLASS(Abstract)
 class STAGESHIFT_API UStagePerformanceTagWidget : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	void Present(const FStagePerformanceCue& Cue, const FText* StatusOverride = nullptr);
+	void Present(const FStagePerformanceCue& Cue, const FText* StatusOverride = nullptr, const FStageCueFabricPalette* Palette = nullptr);
 	void PresentName(const FText& Name);
 
 protected:
@@ -86,6 +98,7 @@ private:
 	int32 LastNumber = INDEX_NONE;
 	int32 LastSymbol = INDEX_NONE;
 	TWeakObjectPtr<UTexture2D> LastItemIcon;
+	TOptional<EStageCueKind> LastKind;
 	TOptional<EStageCueWindowPhase> LastPhase;
 	bool bLastPreparation = false;
 	FText LastCaption;
@@ -143,6 +156,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> RehearsalDetails;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CueTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> ChoiceTagClass;
+	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TMap<EStageCueKind, FStageCueFabricPalette> CuePalettes;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> ActorTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") TSubclassOf<UStagePerformanceTagWidget> CastIntroductionTagClass;
 	UPROPERTY(EditDefaultsOnly, Category = "Appearance") FLinearColor PositiveColor = FLinearColor(0.63f, 0.9f, 0.61f);
