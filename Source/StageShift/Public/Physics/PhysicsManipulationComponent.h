@@ -155,7 +155,7 @@ protected:
 private:
 	friend class AStagePhysicsActor;
 	friend class UStageMemberComponent;
-	bool BeginCatch(class AStagePhysicsActor& Prop, AActor& Source);
+	bool BeginCatch(class AStagePhysicsActor& Prop, AActor& Source, FDelegateHandle RequestId);
 	bool TransferCarriedPropTo(UPhysicsManipulationComponent& Receiver);
 	UFUNCTION()
 	void UpdateStagePropReadiness();
@@ -208,6 +208,8 @@ private:
 	TWeakObjectPtr<AActor> CatchSource;
 	FTransform CatchStartTransform;
 	double CatchStartedAt = -1.0;
+	FDelegateHandle CatchRequestId;
+	bool IsCatchRequestActive() const;
 	float CatchReachTime = 0.0f;
 	bool bPickupPending = false;
 	bool bCarryAttached = false;

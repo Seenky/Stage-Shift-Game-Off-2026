@@ -11,12 +11,9 @@
 #include "Stage/Core/StageManager.h"
 #include "StageInteractionHelpers.h"
 
-void UPickUpAction::SetupPickUp(TArray<TWeakObjectPtr<AActor>> InCandidates, float InMaxDistance, TOptional<TRange<double>> InWindow,
-    float InCheckDistanceTime, float InPickUpPeriodTime)
+void UPickUpAction::SetupPickUp(const FStagePropRequest& InRequest, float InCheckDistanceTime, float InPickUpPeriodTime)
 {
-	Candidates = MoveTemp(InCandidates);
-	MaxDistance = InMaxDistance;
-	PickupWindow = InWindow;
+	Request = InRequest;
 	CheckDistanceTime = InCheckDistanceTime;
 	PickUpPeriodTime = InPickUpPeriodTime;
 }
@@ -29,7 +26,7 @@ void UPickUpAction::FailPickup(const FString& Details)
 	else UE_LOG(LogTemp, Warning, TEXT("%s"), *Message);
 
 	const UWorld* World = GetWorld();
-	if (!PickupWindow.IsSet() || !Manipulator.IsValid() || !World || World->GetTimeSeconds() >= PickupWindow->GetUpperBoundValue())
+	if (!Request.Window.IsSet() || !Manipulator.IsValid() || !World || World->GetTimeSeconds() >= Request.Window->GetUpperBoundValue())
 	{
 		Finish(EStageActionResult::Failed);
 		return;
@@ -52,7 +49,7 @@ void UPickUpAction::OnStart_Implementation()
 	}
 
 	Manipulator->OnItemPickedUp.AddUniqueDynamic(this, &ThisClass::HandleItemPickedUp);
-	if (PickupWindow.IsSet())
+	if (Request.Window.IsSet())
 	{
 		CheckForItem();
 		return;
@@ -60,9 +57,9 @@ void UPickUpAction::OnStart_Implementation()
 
 	FInteractionContext Interaction;
 	FString Failure = TEXT("No available Pick Up target");
-	if (Candidates.Num() == 1)
+	if (Request.Candidates.Num() == 1)
 	{
-		Target = Candidates[0];
+		Target = Request.Candidates[0];
 		if (StageInteraction::IsHolding(Manipulator.Get(), Target.Get()))
 		{
 			Finish(EStageActionResult::Succeeded);
@@ -93,8 +90,8 @@ void UPickUpAction::CheckForItem()
 	}
 
 	const double Now = World->GetTimeSeconds();
-	const double UntilOpen = PickupWindow->GetLowerBoundValue() - Now;
-	const double UntilClose = PickupWindow->GetUpperBoundValue() - Now;
+	const double UntilOpen = Request.Window->GetLowerBoundValue() - Now;
+	const double UntilClose = Request.Window->GetUpperBoundValue() - Now;
 	if (HasPendingCatch())
 	{
 		World->GetTimerManager().SetTimer(CheckTimer, this, &ThisClass::CheckForItem, CheckDistanceTime, false);
@@ -108,7 +105,7 @@ void UPickUpAction::CheckForItem()
 
 	const float Delay = static_cast<float>(UntilOpen > 0.0 ? UntilOpen : FMath::Min(UntilClose, CheckDistanceTime));
 	World->GetTimerManager().SetTimer(CheckTimer, this, &ThisClass::CheckForItem, Delay, false);
-	if (UntilOpen > 0.0 || bOwnPickup || Now < NextPickupAttemptAt) return;
+	if (!Request.IsOpenAt(Now, true) || bOwnPickup || Now < NextPickupAttemptAt) return;
 
 	FInteractionContext Interaction;
 	if (FindPickup(Interaction)) StartPickup(Interaction);
@@ -118,13 +115,13 @@ bool UPickUpAction::HasPendingCatch() const
 {
 	if (!Manipulator.IsValid() || !Manipulator->IsCatchingProp()) return false;
 	const auto* Component = Manipulator->GetManipulatedComponent();
-	return Component && Candidates.Contains(TWeakObjectPtr<AActor>(Component->GetOwner()));
+	return Component && Request.Candidates.Contains(TWeakObjectPtr<AActor>(Component->GetOwner()));
 }
 
 bool UPickUpAction::FindPickup(FInteractionContext& OutInteraction) const
 {
 	bool bFound = false;
-	for (const TWeakObjectPtr<AActor>& Candidate : Candidates)
+	for (const TWeakObjectPtr<AActor>& Candidate : Request.Candidates)
 	{
 		FInteractionContext Interaction;
 		if (BuildPickupContext(Candidate.Get(), Interaction) && (!bFound || Interaction.Hit.Distance < OutInteraction.Hit.Distance))
@@ -152,7 +149,7 @@ bool UPickUpAction::BuildPickupContext(AActor* Item, FInteractionContext& OutInt
 	AActor* Owner = StageInteraction::GetOwner(Context);
 	if (const AActor* Holder = StageInteraction::GetOtherItemHolder(Owner, Item))
 		return Reject(FString::Printf(TEXT("Target is held by [%s]"), *Holder->GetActorNameOrLabel()));
-	if (!StageInteraction::MakeContext(Owner, Item, FGameplayTag(), EInteractionPhase::Start, MaxDistance, OutInteraction, OutFailure)) return false;
+	if (!StageInteraction::MakeContext(Owner, Item, FGameplayTag(), EInteractionPhase::Start, Request.MaxDistance, OutInteraction, OutFailure)) return false;
 	if (IInteractionInterface::Execute_CanInteract(Item, OutInteraction)) return true;
 	if (OutFailure && Manipulator.IsValid())
 	{
@@ -240,7 +237,7 @@ void UPickUpAction::StartPickup(const FInteractionContext& Interaction)
 void UPickUpAction::HandleItemPickedUp(AActor* Item)
 {
 	if (bStarting || !StageInteraction::IsHolding(Manipulator.Get(), Item)) return;
-	if (PickupWindow.IsSet() ? Candidates.Contains(TWeakObjectPtr<AActor>(Item)) : Item == Target.Get()) Finish(EStageActionResult::Succeeded);
+	if (Request.Window.IsSet() ? (IsValid(Item) && Request.Accepts(*Item)) : Item == Target.Get()) Finish(EStageActionResult::Succeeded);
 }
 
 void UPickUpAction::HandleMontageEnded(UAnimMontage* Montage, bool bInterrupted)

@@ -5,106 +5,86 @@
 #include "Misc/ScopeExit.h"
 #include "NativeGameplayTags.h"
 #include "Physics/PhysicsManipulationComponent.h"
-#include "Stage/Commands/PickUpCommand.h"
+#include "Stage/Core/StagePropRequest.h"
 #include "Stage/Core/Data/StageRecoveryRulesDataAsset.h"
 #include "Stage/Core/StageAction.h"
 #include "Stage/Core/StageManager.h"
 #include "Stage/Core/StageMemberCommand.h"
 #include "StatusesComponent.h"
-#include "Components/Physics/PhysicalMontageComponent.h"
 
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_OffStageMark, "State.Member.OffStageMark");
-UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_StageMemberFallen, "State.Member.Fallen");
-
-void UStageMemberComponent::BeginPlay()
-{
-	Super::BeginPlay();
-	PhysicalMontage = GetOwner()->FindComponentByClass<UPhysicalMontageComponent>();
-	if (PhysicalMontage.IsValid())
-	{
-		PhysicalMontage->OnPhysAnimStarted.AddUniqueDynamic(this, &ThisClass::HandlePhysicsStarted);
-		PhysicalMontage->OnRecoveryEnded.AddUniqueDynamic(this, &ThisClass::HandlePhysicsRecovered);
-		if (PhysicalMontage->IsPhysicsMontageActive()) HandlePhysicsStarted();
-	}
-}
-
 void UStageMemberComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (PhysicalMontage.IsValid())
-	{
-		PhysicalMontage->OnPhysAnimStarted.RemoveDynamic(this, &ThisClass::HandlePhysicsStarted);
-		PhysicalMontage->OnRecoveryEnded.RemoveDynamic(this, &ThisClass::HandlePhysicsRecovered);
-	}
 	ForceAbortMember(FText::FromString(TEXT("Participant EndPlay")));
 	Super::EndPlay(Reason);
 }
 
-void UStageMemberComponent::HandlePhysicsStarted()
+FDelegateHandle UStageMemberComponent::AddAvailabilityBlock(EStageAvailabilityBlock Block)
 {
-	if (auto* Statuses = GetOwner()->FindComponentByClass<UStatusesComponent>()) Statuses->AddConstantStatuses(TAG_StageMemberFallen.GetTag().GetSingleTagContainer());
-	FStageEvent Event;
-	Event.EventTag = TAG_StageMemberFallen;
-	Event.SubjectActor = GetOwner();
-	ReportStageEvent(Event);
+	const FDelegateHandle Handle = Availability.Add(Block);
+	bUpdateRequested |= Handle.IsValid();
+	return Handle;
 }
 
-void UStageMemberComponent::HandlePhysicsRecovered()
+void UStageMemberComponent::RemoveAvailabilityBlock(FDelegateHandle Handle)
 {
-	if (auto* Statuses = GetOwner()->FindComponentByClass<UStatusesComponent>()) Statuses->RemoveStatuses(TAG_StageMemberFallen.GetTag().GetSingleTagContainer());
+	bUpdateRequested |= Availability.Remove(Handle);
 }
 
-bool UStageMemberComponent::IsPhysicallyBlocked() const
+bool UStageMemberComponent::CanRunCommand(const UStageMemberCommand& Command) const
 {
-	return (PhysicalMontage.IsValid() && PhysicalMontage->IsPhysicsMontageActive()) || (StatusComponent.IsValid() && StatusComponent->GetStatuses().HasTag(TAG_StageMemberFallen));
+	const auto Resources = static_cast<EStageCommandResource>(Command.GetResourceMask());
+	EStageAvailabilityBlock Required = EStageAvailabilityBlock::PhysicalRecovery;
+	if (EnumHasAnyFlags(Resources, EStageCommandResource::Movement)) Required |= EStageAvailabilityBlock::Movement;
+	if (EnumHasAnyFlags(Resources, EStageCommandResource::Rotation)) Required |= EStageAvailabilityBlock::Rotation;
+	if (EnumHasAnyFlags(Resources, EStageCommandResource::Speech)) Required |= EStageAvailabilityBlock::Speech;
+	if (Command.GetStagePropRequest()) Required |= EStageAvailabilityBlock::ReceiveProp;
+	return !IsBlocked(Required & ~Command.GetIgnoredAvailabilityBlocks());
 }
 
-UStageMemberCommand* UStageMemberComponent::FindStagePropCommand(double AcceptedAt, const AActor* Prop, bool bRequirePickupWindow) const
+bool UStageMemberComponent::HasActivePropRequest(const UStageMemberCommand& Command) const
+{
+	return Command.GetState() == EStageExecutionState::Running && !IsScenarioPaused(&Command)
+	    && CanRunCommand(Command);
+}
+
+UStageMemberCommand* UStageMemberComponent::FindPropRequestOwner(double AcceptedAt, const AActor* Prop, bool bRequireTimedWindow,
+    FDelegateHandle RequiredId) const
 {
 	if (bMemberFinished || bClosingMember || !Manager.IsValid()) return nullptr;
 	for (const FStageCommandExecution& Entry : Executions)
 	{
-		UStageMemberCommand* Command = Entry.Command;
-		if (!IsValid(Command) || Command->GetState() != EStageExecutionState::Running || !Command->ExpectsStageProp() || IsScenarioPaused(Command))
-			continue;
-		const auto Window = Command->GetPropThrowWindow();
-		if (Window.IsSet() ? !Window->Contains(AcceptedAt) : bRequirePickupWindow) continue;
-		if (!Prop || Command->AcceptsStageProp(*Prop)) return Command;
+		auto* Command = Entry.Command.Get();
+		if (!IsValid(Command) || !HasActivePropRequest(*Command)) continue;
+		const auto* Request = Command->GetStagePropRequest();
+		if (Request && (!RequiredId.IsValid() || Request->Id == RequiredId) && Request->IsOpenAt(AcceptedAt, bRequireTimedWindow)
+		    && (!Prop || Request->Accepts(*Prop))) return Command;
 	}
 	return nullptr;
 }
 
-bool UStageMemberComponent::IsWaitingForStageProp(double AcceptedAt, const AActor* Prop, bool bRequirePickupWindow) const
+const FStagePropRequest* UStageMemberComponent::FindOpenPropRequest(double AcceptedAt, const AActor* Prop, bool bRequireTimedWindow,
+    FDelegateHandle RequiredId) const
 {
-	return FindStagePropCommand(AcceptedAt, Prop, bRequirePickupWindow) != nullptr;
+	const auto* Command = FindPropRequestOwner(AcceptedAt, Prop, bRequireTimedWindow, RequiredId);
+	return Command ? Command->GetStagePropRequest() : nullptr;
 }
 
-const UPickUpCommand* UStageMemberComponent::GetActivePickUpCommand() const
+const FStagePropRequest* UStageMemberComponent::GetActivePropRequest(const UStageMemberCommand* Command) const
 {
-	for (const FStageCommandExecution& Entry : Executions)
-		if (const auto* Command = Cast<UPickUpCommand>(Entry.Command); IsValid(Command) && Command->GetState() == EStageExecutionState::Running)
-			return Command;
-	return nullptr;
-}
-
-const UPickUpCommand* UStageMemberComponent::GetOpenPickUpCommand(double AcceptedAt, const AActor* Prop) const
-{
-	return Cast<UPickUpCommand>(FindStagePropCommand(AcceptedAt, Prop, true));
-}
-
-void UStageMemberComponent::HandleWrongStageProp(double AcceptedAt)
-{
-	if (auto* Command = Cast<UPickUpCommand>(FindStagePropCommand(AcceptedAt, nullptr, true))) Command->PlayWrongPropLine();
-}
-
-TOptional<TRange<double>> UStageMemberComponent::GetStagePropThrowWindow() const
-{
+	if (bMemberFinished || bClosingMember || !Manager.IsValid()) return nullptr;
 	for (const FStageCommandExecution& Entry : Executions)
 	{
-		const UStageMemberCommand* Command = Entry.Command;
-		if (!IsValid(Command) || Command->GetState() != EStageExecutionState::Running || !Command->ExpectsStageProp()) continue;
-		if (const auto Window = Command->GetPropThrowWindow(); Window.IsSet()) return Window;
+		const auto* Active = Entry.Command.Get();
+		if (!IsValid(Active) || (Command && Active != Command) || !HasActivePropRequest(*Active)) continue;
+		if (const auto* Request = Active->GetStagePropRequest()) return Request;
 	}
-	return {};
+	return nullptr;
+}
+
+void UStageMemberComponent::ReportWrongProp(double AcceptedAt, FDelegateHandle RequestId)
+{
+	if (auto* Command = FindPropRequestOwner(AcceptedAt, nullptr, true, RequestId)) Command->OnWrongStageProp();
 }
 
 void UStageMemberComponent::UpdateStagePropReadiness() const
@@ -161,7 +141,7 @@ bool UStageMemberComponent::BindToStage(AStageManager* InManager)
 	if (!Statuses || (RecoveryRulesAsset && (!FMath::IsFinite(RecoveryRulesAsset->RecoveryWaitTimeout) || RecoveryRulesAsset->RecoveryWaitTimeout < 0.0f))) return false;
 
 	Manager = InManager;
-	if (PhysicalMontage.IsValid()) PhysicalMontage->EndStageFall();
+	OnPreparingForStage.Broadcast();
 	StatusComponent = Statuses;
 	StageLocation = GetOwner()->GetActorLocation();
 	StageYaw = GetOwner()->GetActorRotation().Yaw;
@@ -536,7 +516,7 @@ void UStageMemberComponent::AdvanceExecution(UStageMemberCommand* Command)
 	if (UStageAction* Main = Entry->CurrentMainAction)
 	{
 		if (Main->GetState() != EStageExecutionState::Running) return;
-		const bool bRequirementsMet = (Command->CanRunWhileFallen() || !IsPhysicallyBlocked()) && StatusComponent.IsValid() && Command->ExecutionRequirements.GetIsAccess(StatusComponent->GetStatuses())
+		const bool bRequirementsMet = CanRunCommand(*Command) && StatusComponent.IsValid() && Command->ExecutionRequirements.GetIsAccess(StatusComponent->GetStatuses())
 		    && IsAtStageMark(Command->bRequireStageLocation, Command->bRequireStageYaw);
 		if (Command->GetState() == EStageExecutionState::Running && (IsScenarioPaused(Command) || !bRequirementsMet || !Main->CanContinue()))
 			Main->RequestStop(EStageActionStopReason::Interrupt);
@@ -573,12 +553,12 @@ void UStageMemberComponent::AdvanceExecution(UStageMemberCommand* Command)
 		FindExecution(Command)->RecoveryWaitDeadline = -1.0f;
 		return;
 	}
-	if (!Command->CanRunWhileFallen() && IsPhysicallyBlocked())
+	if (!CanRunCommand(*Command))
 	{
-		LogWait(TEXT("Waiting for physical recovery"));
-		// Recovery movement cannot compete with ragdoll or the get-up montage.
+		LogWait(IsPhysicallyBlocked() ? TEXT("Waiting for physical recovery") : TEXT("Waiting for actor availability"));
 		FindExecution(Command)->RecoveryWaitDeadline = -1.0f;
-		if (ActiveRecoveryAction) ActiveRecoveryAction->RequestStop(EStageActionStopReason::Interrupt);
+		if (ActiveRecoveryAction && IsBlocked(EStageAvailabilityBlock::PhysicalRecovery | EStageAvailabilityBlock::Movement | EStageAvailabilityBlock::Rotation))
+			ActiveRecoveryAction->RequestStop(EStageActionStopReason::Interrupt);
 		return;
 	}
 	const bool bResultAchieved = IsAtStageMark(Command->bRequireStageLocation, Command->bRequireStageYaw) && Command->IsResultAchieved(Command->Context);
@@ -625,7 +605,8 @@ void UStageMemberComponent::AdvanceExecution(UStageMemberCommand* Command)
 			bUpdateRequested = true;
 			return;
 		}
-		if (!Command->ExecutionRequirements.GetIsAccess(StatusComponent->GetStatuses()) || !IsAtStageMark(Command->bRequireStageLocation, Command->bRequireStageYaw))
+		if (!CanRunCommand(*Command) || !Command->ExecutionRequirements.GetIsAccess(StatusComponent->GetStatuses())
+		    || !IsAtStageMark(Command->bRequireStageLocation, Command->bRequireStageYaw))
 		{
 			bUpdateRequested = true;
 			return;

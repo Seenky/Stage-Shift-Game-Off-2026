@@ -16,7 +16,7 @@
 #include "PBDRigidsSolver.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsProxy/SingleParticlePhysicsProxy.h"
-#include "Stage/Commands/PickUpCommand.h"
+#include "Stage/Core/StagePropRequest.h"
 #include "Stage/Core/StageManager.h"
 #include "TimerManager.h"
 #include "Stage/Environment/StageCurtainRail.h"
@@ -183,7 +183,7 @@ bool AStagePhysicsActor::CanHandOff(const AActor* From, const AActor* To) const
 	    || FVector::DistSquared(From->GetActorLocation(), To->GetActorLocation()) > FMath::Square(HandoffRange)) return false;
 	const auto* Sender = From->FindComponentByClass<UPhysicsManipulationComponent>();
 	const auto* Receiver = To->FindComponentByClass<UPhysicsManipulationComponent>();
-	return Sender && Sender->IsCarrying() && Sender->GetManipulatedComponent() == GetStaticMeshComponent() && Receiver && Receiver->CanReceiveStageProp()
+	return Sender && Sender->IsCarrying() && Sender->GetManipulatedComponent() == GetStaticMeshComponent() && Receiver && GetWorld() && Receiver->CanReceiveStagePropAt(GetWorld()->GetTimeSeconds(), this)
 	    && HasClearReach(From->GetActorLocation(), To->GetActorLocation(), From, To)
 	    && HasClearReach(GetActorLocation(), Receiver->GetCarryPoint()->GetComponentLocation(), From, To);
 }
@@ -364,8 +364,10 @@ void AStagePhysicsActor::Tick(float DeltaSeconds)
 	const FVector Next = Current + Body->GetPhysicsLinearVelocity() * DeltaSeconds
 	    + FVector(0.0, 0.0, World->GetGravityZ() * 0.5 * FMath::Square(DeltaSeconds));
 	UPhysicsManipulationComponent* BestReceiver = nullptr;
+	FDelegateHandle BestRequestId;
 	double BestDistance = TNumericLimits<double>::Max();
 	UStageMemberComponent* NearestWrongReceiver = nullptr;
+	FDelegateHandle WrongRequestId;
 	double WrongReceiverDistance = BestDistance;
 	const double Now = World->GetTimeSeconds();
 	for (TActorIterator<AStageManager> Stage(World); Stage; ++Stage)
@@ -375,13 +377,13 @@ void AStagePhysicsActor::Tick(float DeltaSeconds)
 			auto* Member = BoundMember.Get();
 			AActor* Candidate = Member ? Member->GetOwner() : nullptr;
 			if (!IsValid(Candidate) || Candidate == Source || Candidate == IgnoredCatchActor.Get()) continue;
-			const auto* MatchingPickUp = Member->GetOpenPickUpCommand(Now, this);
-			const auto* PickUp = MatchingPickUp ? MatchingPickUp : Member->GetOpenPickUpCommand(Now);
-			if (!PickUp) continue;
+			const auto* MatchingRequest = Member->FindOpenPropRequest(Now, this, true);
+			const auto* Request = MatchingRequest ? MatchingRequest : Member->FindOpenPropRequest(Now, nullptr, true);
+			if (!Request) continue;
 			auto* Receiver = Candidate->FindComponentByClass<UPhysicsManipulationComponent>();
 			if (!Receiver || !Receiver->CanReceiveStagePropAt(Now, nullptr, true)) continue;
 
-			const float MaxDistance = PickUp->GetMaxDistance();
+			const float MaxDistance = Request->MaxDistance;
 			const FVector Hand = Receiver->GetCarryPoint()->GetComponentLocation();
 			const FVector Intercept = FMath::ClosestPointOnSegment(Hand, Previous, Next);
 			const double Distance = FVector::DistSquared(Hand, Intercept);
@@ -411,28 +413,30 @@ void AStagePhysicsActor::Tick(float DeltaSeconds)
 			if (!HasClearCatchSegment(Current, Intercept, TEXT("Flight to Intercept"))
 			    || !HasClearCatchSegment(Intercept, Hand, TEXT("Intercept to CarryPoint"))
 			    || !HasClearCatchSegment(Current, Hand, TEXT("Flight to CarryPoint"))) continue;
-			if (!MatchingPickUp)
+			if (!MatchingRequest)
 			{
 				if (Distance < WrongReceiverDistance)
 				{
 					NearestWrongReceiver = Member;
+					WrongRequestId = Request->Id;
 					WrongReceiverDistance = Distance;
 				}
 				continue;
 			}
 			BestReceiver = Receiver;
+			BestRequestId = Request->Id;
 			BestDistance = Distance;
 		}
 	}
 	if (!BestReceiver)
 	{
-		if (NearestWrongReceiver) NearestWrongReceiver->HandleWrongStageProp(Now);
+		if (NearestWrongReceiver) NearestWrongReceiver->ReportWrongProp(Now, WrongRequestId);
 		return;
 	}
 
 	ActiveManipulator = BestReceiver;
 	RestoreThrowerCollision();
-	if (!BestReceiver->BeginCatch(*this, *Source))
+	if (!BestReceiver->BeginCatch(*this, *Source, BestRequestId))
 	{
 		ActiveManipulator.Reset();
 		return;

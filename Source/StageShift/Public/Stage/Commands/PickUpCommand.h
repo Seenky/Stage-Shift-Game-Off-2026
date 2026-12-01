@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Stage/Core/StageMemberCommand.h"
+#include "Stage/Core/StagePropRequest.h"
 #include "PickUpCommand.generated.h"
 
 UCLASS(meta = (StageCategory = "Interaction"))
@@ -13,16 +14,13 @@ public:
 	UPickUpCommand();
 	virtual void PostLoad() override;
 	virtual uint8 GetResourceMask() const override { return 3; }
-	virtual bool ExpectsStageProp() const override { return true; }
-	virtual bool AcceptsStageProp(const AActor& Prop) const override;
-	virtual TOptional<TRange<double>> GetPropThrowWindow() const override { return PropThrowWindow; }
-	float GetMaxDistance() const { return MaxDistance; }
+	virtual const FStagePropRequest* GetStagePropRequest() const override { return Request.Id.IsValid() ? &Request : nullptr; }
+	virtual void OnWrongStageProp() override;
 	TConstArrayView<FName> GetPickupTargets() const;
 	FName GetRatedCueId() const { return RatedCueId; }
 	int32 GetPrecisionBonus() const { return PrecisionBonus; }
 	bool WasPrecise() const { return bPrecisePickup; }
 	TOptional<double> GetPrecisionEndsAt() const;
-	void PlayWrongPropLine();
 	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
 	virtual void ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const override;
 
@@ -67,7 +65,7 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Delivery Rating", meta = (ClampMin = "0"))
 	int32 PrecisionBonus = 0;
 
-	TOptional<TRange<double>> PropThrowWindow;
+	FStagePropRequest Request;
 	float NeededTime = 0.0f;
 	bool bWrongPropLineTriggered = false;
 	bool bPrecisePickup = false;

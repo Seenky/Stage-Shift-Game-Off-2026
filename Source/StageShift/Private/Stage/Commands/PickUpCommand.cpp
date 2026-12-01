@@ -31,14 +31,7 @@ TConstArrayView<FName> UPickUpCommand::GetPickupTargets() const
 	return TargetIds;
 }
 
-bool UPickUpCommand::AcceptsStageProp(const AActor& Prop) const
-{
-	for (FName Id : GetPickupTargets())
-		if (ResolveTarget(Context, Id) == &Prop) return true;
-	return false;
-}
-
-void UPickUpCommand::PlayWrongPropLine()
+void UPickUpCommand::OnWrongStageProp()
 {
 	if (bWrongPropLineTriggered || WrongPropLine.IsEmpty()) return;
 	bWrongPropLineTriggered = true;
@@ -82,20 +75,24 @@ void UPickUpCommand::OnStart_Implementation()
 {
 	bWrongPropLineTriggered = false;
 	bPrecisePickup = false;
-	PropThrowWindow.Reset();
+	Request = {};
+	Request.Id = FDelegateHandle(FDelegateHandle::GenerateNewHandle);
+	Request.MaxDistance = MaxDistance;
+	for (FName Id : GetPickupTargets())
+		if (AActor* Prop = ResolveTarget(Context, Id)) Request.Candidates.AddUnique(Prop);
 	if (ThrowWindowDuration > 0.0f)
 		if (const UWorld* World = GetWorld())
 		{
 			const double OpensAt = World->GetTimeSeconds() + ThrowWindowLead;
-			PropThrowWindow.Emplace(OpensAt, OpensAt + ThrowWindowDuration);
+			Request.Window.Emplace(OpensAt, OpensAt + ThrowWindowDuration);
 		}
 	Super::OnStart_Implementation();
 }
 
 TOptional<double> UPickUpCommand::GetPrecisionEndsAt() const
 {
-	if (RatedCueId.IsNone() || !PropThrowWindow.IsSet()) return {};
-	return PropThrowWindow->GetLowerBoundValue() + PrecisionWindowDuration;
+	if (RatedCueId.IsNone() || !Request.Window.IsSet()) return {};
+	return Request.Window->GetLowerBoundValue() + PrecisionWindowDuration;
 }
 
 void UPickUpCommand::OnMainActionResult_Implementation(UStageAction* Action, EStageActionResult ActionResult)
@@ -145,19 +142,17 @@ bool UPickUpCommand::IsResultAchieved_Implementation(const FStageExecutionContex
 	const AActor* Owner = StageInteraction::GetOwner(InContext);
 	const auto* Manipulator = IsValid(Owner) ? Owner->FindComponentByClass<UPhysicsManipulationComponent>() : nullptr;
 	if (!Manipulator || !Manipulator->IsCarrying()) return false;
-	for (const FName Id : GetPickupTargets())
-		if (StageInteraction::IsHolding(Manipulator, ResolveTarget(InContext, Id))) return true;
+	for (const auto& Prop : Request.Candidates)
+		if (StageInteraction::IsHolding(Manipulator, Prop.Get())) return true;
 	return false;
 }
 
 UStageAction* UPickUpCommand::CreateMainAction_Implementation(const FStageExecutionContext& InContext)
 {
 	if (!InContext.MemberComponent.IsValid() || !InContext.Manager.IsValid()) return nullptr;
-	TArray<TWeakObjectPtr<AActor>> Candidates;
-	for (const FName Id : GetPickupTargets()) Candidates.Add(ResolveTarget(InContext, Id));
 	auto* Action = NewObject<UPickUpAction>(InContext.MemberComponent.Get());
-	Action->SetupPickUp(MoveTemp(Candidates), MaxDistance, PropThrowWindow, CheckDistanceTime, PickUpPeriodTime);
-	if (const UWorld* World = GetWorld(); PropThrowWindow.IsSet() && World)
-		Action->SetExecutionBudget(static_cast<float>(PropThrowWindow->GetUpperBoundValue() - World->GetTimeSeconds()) + 1.0f);
+	Action->SetupPickUp(Request, CheckDistanceTime, PickUpPeriodTime);
+	if (const UWorld* World = GetWorld(); Request.Window.IsSet() && World)
+		Action->SetExecutionBudget(static_cast<float>(Request.Window->GetUpperBoundValue() - World->GetTimeSeconds()) + 1.0f);
 	return Action;
 }

@@ -9,6 +9,7 @@
 #include "Components/Interaction/InteractionComponent.h"
 #include "Components/Interaction/ThrowAimComponent.h"
 #include "Components/Stage/StageMemberComponent.h"
+#include "Stage/Core/StagePropRequest.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "DrawDebugHelpers.h"
@@ -73,7 +74,7 @@ bool UPhysicsManipulationComponent::CanReceiveStagePropAt(double AcceptedAt, con
 	if (!bAcceptStageProps || bPropPlayEnded || !IsValid(Owner) || Owner->IsActorBeingDestroyed() || !HasBegunPlay() || !CarryPoint.IsValid()
 	    || CarryPoint->GetOwner() != Owner || ManipulatedComponent.IsValid() || GetGrabbedComponent()) return false;
 	const auto* Member = Owner->FindComponentByClass<UStageMemberComponent>();
-	if (Member ? !Member->IsWaitingForStageProp(AcceptedAt, Prop, bRequirePickupWindow) : bRequirePickupWindow) return false;
+	if (Member ? !Member->FindOpenPropRequest(AcceptedAt, Prop, bRequirePickupWindow) : bRequirePickupWindow) return false;
 	const auto* Physics = Owner->FindComponentByClass<UPhysicalMontageComponent>();
 	return !Physics || !Physics->IsPhysicsMontageActive();
 }
@@ -166,8 +167,12 @@ void UPhysicsManipulationComponent::WatchPickupPlayback(UAnimInstance& Instance,
 	SetComponentTickEnabled(true);
 }
 
-bool UPhysicsManipulationComponent::BeginCatch(AStagePhysicsActor& Prop, AActor& Source)
+bool UPhysicsManipulationComponent::BeginCatch(AStagePhysicsActor& Prop, AActor& Source, FDelegateHandle RequestId)
 {
+	const double Now = GetWorld()->GetTimeSeconds();
+	const auto* Member = GetOwner()->FindComponentByClass<UStageMemberComponent>();
+	if (!RequestId.IsValid() || !Member || !Member->FindOpenPropRequest(Now, &Prop, true, RequestId)
+	    || !CanReceiveStagePropAt(Now, &Prop, true)) return false;
 	UPrimitiveComponent* Component = Prop.GetStaticMeshComponent();
 	const FHitResult Hit(&Prop, Component, Component->GetComponentLocation(), FVector::UpVector);
 	if (!CanManipulate(Hit, EPhysicsInteractionType::Carry)) return false;
@@ -184,7 +189,8 @@ bool UPhysicsManipulationComponent::BeginCatch(AStagePhysicsActor& Prop, AActor&
 	ManipulatedComponent = Component;
 	ManipulatedActor = &Prop;
 	CatchSource = &Source;
-	CatchStartedAt = GetWorld()->GetTimeSeconds();
+	CatchStartedAt = Now;
+	CatchRequestId = RequestId;
 	CatchStartTransform = Component->GetComponentTransform();
 	CatchReachTime = CatchReachDuration;
 	Component->SetPhysicsLinearVelocity(FVector::ZeroVector);
@@ -222,7 +228,7 @@ bool UPhysicsManipulationComponent::TransferCarriedPropTo(UPhysicsManipulationCo
 {
 	auto* Component = ManipulatedComponent.Get();
 	auto* Prop = ManipulatedActor.Get();
-	if (!IsCarrying() || !IsValid(Component) || !IsValid(Prop) || Component->IsSimulatingPhysics() || !Receiver.CanReceiveStageProp()) return false;
+	if (!IsCarrying() || !IsValid(Component) || !IsValid(Prop) || Component->IsSimulatingPhysics() || !Receiver.CanReceiveStagePropAt(GetWorld()->GetTimeSeconds(), Prop)) return false;
 	if (!Component->AttachToComponent(Receiver.CarryPoint.Get(), FAttachmentTransformRules::SnapToTargetNotIncludingScale)) return false;
 
 	Receiver.ActiveType = EPhysicsInteractionType::Carry;
@@ -536,6 +542,11 @@ void UPhysicsManipulationComponent::OnPickupNotify(FName Name, const FBranchingP
 void UPhysicsManipulationComponent::CompletePickup()
 {
 	const bool bCaught = IsCatchingProp();
+	if (bCaught && !IsCatchRequestActive())
+	{
+		ReleaseComponent();
+		return;
+	}
 	const TWeakObjectPtr<AActor> Source = CatchSource;
 	float Weight = 0.0f;
 	GetPickupTarget(GrabLocation, Weight);
@@ -549,6 +560,7 @@ void UPhysicsManipulationComponent::CompletePickup()
 	}
 	bPickupPending = false;
 	CatchStartedAt = -1.0;
+	CatchRequestId.Reset();
 	CatchSource.Reset();
 	SetComponentTickEnabled(false);
 	if (bCaught) ClearPickupPlayback(true);
@@ -560,15 +572,19 @@ void UPhysicsManipulationComponent::CompletePickup()
 	if (bCaught && IsValid(Prop)) Prop->OnPropTransfer.Broadcast(Prop, Source.Get(), GetOwner(), EStagePropTransferResult::Caught, 0.f);
 }
 
+bool UPhysicsManipulationComponent::IsCatchRequestActive() const
+{
+	const auto* Member = GetOwner() ? GetOwner()->FindComponentByClass<UStageMemberComponent>() : nullptr;
+	const AActor* Prop = ManipulatedActor.Get();
+	return CatchRequestId.IsValid() && IsValid(Prop) && Member
+	    && Member->FindOpenPropRequest(CatchStartedAt, Prop, true, CatchRequestId);
+}
+
 void UPhysicsManipulationComponent::UpdateCatch()
 {
 	auto* Component = ManipulatedComponent.Get();
-	const AActor* Owner = GetOwner();
-	const auto* Physics = Owner ? Owner->FindComponentByClass<UPhysicalMontageComponent>() : nullptr;
-	const auto* Member = Owner ? Owner->FindComponentByClass<UStageMemberComponent>() : nullptr;
 	const UWorld* World = GetWorld();
-	if (!World || !Component || !CarryPoint.IsValid() || (Physics && Physics->IsPhysicsMontageActive())
-	    || !Member || !Member->IsWaitingForStageProp(CatchStartedAt, ManipulatedActor.Get(), true))
+	if (!World || !Component || !CarryPoint.IsValid() || !IsCatchRequestActive())
 	{
 		ReleaseComponent();
 		return;
@@ -884,6 +900,7 @@ void UPhysicsManipulationComponent::ReleaseComponent()
 {
 	const bool bCatching = IsCatchingProp();
 	CatchStartedAt = -1.0;
+	CatchRequestId.Reset();
 	CatchSource.Reset();
 	ClearPickupPlayback(bCatching);
 	if (IsDragging())

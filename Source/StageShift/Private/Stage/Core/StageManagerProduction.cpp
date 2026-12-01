@@ -239,14 +239,12 @@ TArray<FString> AStageManager::GetPreparationErrors() const
 		AActor* Actor = Bindings.Targets.FindRef(Id);
 		return IsValid(Actor) && !Actor->IsActorBeingDestroyed() && Actor->GetWorld() == GetWorld() ? Actor : nullptr;
 	};
-	const auto Fallen = FGameplayTag::RequestGameplayTag(TEXT("State.Member.Fallen"), false);
 	for (FName RoleId : Scene.Scenario->GetRoleOptions())
 	{
 		AActor* Actor = Bindings.Roles.FindRef(RoleId);
 		auto* Member = IsValid(Actor) ? Actor->FindComponentByClass<UStageMemberComponent>() : nullptr;
 		const auto* Statuses = IsValid(Actor) ? Actor->FindComponentByClass<UStatusesComponent>() : nullptr;
-		if (!IsValid(Actor) || Actor->GetWorld() != GetWorld() || !Member || !Member->IsMemberFinished() || !Statuses || Member->IsPhysicallyBlocked()
-		    || Statuses->GetStatuses().HasTag(Fallen))
+		if (!IsValid(Actor) || Actor->GetWorld() != GetWorld() || !Member || !Member->IsMemberFinished() || !Statuses || Member->IsPhysicallyBlocked())
 			Errors.Add(TEXT("RoleId[") + RoleId.ToString() + TEXT("] / actor is missing, busy or physically recovering"));
 	}
 	for (const auto& Placement : Scene.Placements)

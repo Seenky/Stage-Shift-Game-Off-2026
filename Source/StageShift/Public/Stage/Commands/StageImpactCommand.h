@@ -11,7 +11,10 @@ class STAGESHIFT_API UStageImpactCommand : public UStageMemberCommand
 
 public:
 	virtual uint8 GetResourceMask() const override { return Mode == EStageImpactMode::Collapse ? 0 : 3; }
-	virtual bool CanRunWhileFallen() const override { return Mode == EStageImpactMode::Collapse; }
+	virtual EStageAvailabilityBlock GetIgnoredAvailabilityBlocks() const override
+	{
+		return Mode == EStageImpactMode::Collapse ? EStageAvailabilityBlock::PhysicalRecovery : EStageAvailabilityBlock::None;
+	}
 	virtual void ValidateDefinition(const UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const override;
 	virtual void ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const override;
 

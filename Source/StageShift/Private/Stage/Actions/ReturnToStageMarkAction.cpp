@@ -39,7 +39,7 @@ void UReturnToStageMarkAction::OnStart_Implementation()
 {
 	UStageMemberComponent* Member = Context.MemberComponent.Get();
 	AActor* Owner = Member ? Member->GetOwner() : nullptr;
-	if (!IsValid(Owner) || Member->IsPhysicallyBlocked())
+	if (!IsValid(Owner) || Member->IsBlocked(EStageAvailabilityBlock::PhysicalRecovery | EStageAvailabilityBlock::Movement | EStageAvailabilityBlock::Rotation))
 	{
 		LogRecovery(IsValid(Owner) ? TEXT("Start failed: participant is physically blocked") : TEXT("Start failed: invalid Member or owner"));
 		Finish(EStageActionResult::Failed);

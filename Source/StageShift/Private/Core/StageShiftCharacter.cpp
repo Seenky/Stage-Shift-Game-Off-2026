@@ -10,6 +10,9 @@
 #include "Components/FacialAnimation/FacialAnimationComponent.h"
 #include "Components/FacialAnimation/FacialAnimationProfile.h"
 #include "Components/Physics/PhysicalMontageComponent.h"
+#include "Components/Stage/StageMemberComponent.h"
+#include "NativeGameplayTags.h"
+#include "StatusesComponent.h"
 #include "Components/Physics/CharacterPhysicsReactionComponent.h"
 #include "Components/Physics/DollPhysicsComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -165,9 +168,44 @@ void AStageShiftCharacter::ConfigureMovementCollision()
 	GetCharacterMovement()->bEnablePhysicsInteraction = false;
 }
 
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_StageMemberFallen, "State.Member.Fallen");
+
+void AStageShiftCharacter::ApplyStagePhysicalRestriction()
+{
+	auto* Member = FindComponentByClass<UStageMemberComponent>();
+	if (!Member || StagePhysicalBlock.IsValid()) return;
+
+	StagePhysicalBlock = Member->AddAvailabilityBlock(EStageAvailabilityBlock::PhysicalRecovery);
+	if (auto* Statuses = FindComponentByClass<UStatusesComponent>())
+		Statuses->AddConstantStatuses(TAG_StageMemberFallen.GetTag().GetSingleTagContainer());
+
+	FStageEvent Event;
+	Event.SubjectActor = this;
+	Event.EventTag = TAG_StageMemberFallen;
+	Member->ReportStageEvent(Event);
+}
+
+void AStageShiftCharacter::ClearStagePhysicalRestriction()
+{
+	if (!StagePhysicalBlock.IsValid()) return;
+	const FDelegateHandle Released = StagePhysicalBlock;
+	StagePhysicalBlock.Reset();
+	if (auto* Member = FindComponentByClass<UStageMemberComponent>())
+		Member->RemoveAvailabilityBlock(Released);
+	if (auto* Statuses = FindComponentByClass<UStatusesComponent>())
+		Statuses->RemoveStatuses(TAG_StageMemberFallen.GetTag().GetSingleTagContainer());
+}
+
 void AStageShiftCharacter::BeginPlay()
 {
 	ConfigureMovementCollision();
+	if (auto* Member = FindComponentByClass<UStageMemberComponent>())
+	{
+		Member->OnPreparingForStage.AddUObject(PhysicalMontageComponent.Get(), &UPhysicalMontageComponent::EndStageFall);
+		PhysicalMontageComponent->OnPhysicsAnimationStarted.AddUObject(this, &ThisClass::ApplyStagePhysicalRestriction);
+		PhysicalMontageComponent->OnRecoveryEnded.AddUniqueDynamic(this, &ThisClass::ClearStagePhysicalRestriction);
+		if (PhysicalMontageComponent->IsPhysicsMontageActive()) ApplyStagePhysicalRestriction();
+	}
 	Super::BeginPlay();
 
 	if (DollPressDeformer)
@@ -183,6 +221,10 @@ void AStageShiftCharacter::BeginPlay()
 
 void AStageShiftCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (auto* Member = FindComponentByClass<UStageMemberComponent>())
+		Member->OnPreparingForStage.RemoveAll(PhysicalMontageComponent.Get());
+	PhysicalMontageComponent->OnPhysicsAnimationStarted.RemoveAll(this);
+	PhysicalMontageComponent->OnRecoveryEnded.RemoveDynamic(this, &ThisClass::ClearStagePhysicalRestriction);
 	if (DollPressHandle.IsValid())
 	{
 		GetMesh()->UnregisterOnBoneTransformsFinalizedDelegate(DollPressHandle);

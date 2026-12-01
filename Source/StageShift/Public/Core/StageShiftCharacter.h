@@ -112,6 +112,10 @@ protected:
 	float PhysicsHitMaxKnockbackSpeed = 600.0f;
 
 private:
+	void ApplyStagePhysicalRestriction();
+	UFUNCTION()
+	void ClearStagePhysicalRestriction();
+	FDelegateHandle StagePhysicalBlock;
 	friend class UStageShiftCharacterMovementComponent;
 	friend class UDollPhysicsComponent;
 

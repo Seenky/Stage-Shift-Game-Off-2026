@@ -2,10 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "Stage/Core/Data/StageData.h"
+#include "Stage/Core/StageActorAvailability.h"
 #include "UObject/Object.h"
 #include "StageMemberCommand.generated.h"
 
 class UStageMemberCommand;
+struct FStagePropRequest;
 
 UENUM(BlueprintType, meta = (Bitflags, UseEnumValuesAsMaskValuesInEditor = "true"))
 enum class EStageCommandResource : uint8
@@ -15,6 +17,7 @@ enum class EStageCommandResource : uint8
 	Rotation = 2,
 	Speech = 4
 };
+ENUM_CLASS_FLAGS(EStageCommandResource);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FStageCommandFinished, UStageMemberCommand*, Command, EStageCommandResult, Result);
 
@@ -40,10 +43,9 @@ public:
 	UFUNCTION()
 	TArray<FName> GetTargetOptions() const;
 	virtual uint8 GetResourceMask() const;
-	virtual bool CanRunWhileFallen() const { return false; }
-	virtual bool ExpectsStageProp() const { return false; }
-	virtual bool AcceptsStageProp(const AActor& Prop) const { return true; }
-	virtual TOptional<TRange<double>> GetPropThrowWindow() const { return {}; }
+	virtual EStageAvailabilityBlock GetIgnoredAvailabilityBlocks() const { return EStageAvailabilityBlock::None; }
+	virtual const FStagePropRequest* GetStagePropRequest() const { return nullptr; }
+	virtual void OnWrongStageProp() {}
 	virtual void ValidateDefinition(const class UStageDataAsset* Data, const FString& Path, TArray<FString>& Errors) const;
 	virtual void ValidateContext(const FStageExecutionContext& InContext, const FString& Path, TArray<FString>& Errors) const;
 #if WITH_EDITORONLY_DATA

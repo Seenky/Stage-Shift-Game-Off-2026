@@ -51,6 +51,16 @@ UStageAction* UWaitForItemCommand::CreateMainAction_Implementation(const FStageE
 	return WaitForItemAction;
 }
 
+void UWaitForItemCommand::OnStart_Implementation()
+{
+	if (NeededItem.IsValid())
+	{
+		Request.Id = FDelegateHandle(FDelegateHandle::GenerateNewHandle);
+		Request.Candidates = {NeededItem};
+	}
+	Super::OnStart_Implementation();
+}
+
 void UWaitForItemCommand::OnPreStart_Implementation(const FStageExecutionContext& InContext)
 {
 	NeededItem = ResolveTarget(InContext, ItemId);

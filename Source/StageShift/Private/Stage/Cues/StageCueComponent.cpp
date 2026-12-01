@@ -95,22 +95,22 @@ EStageCueWindowPhase GetPropSignalPhase(const FStageCueRuntime& Cue, const AStag
 {
 	if (Cue.View.State == EStageCueState::Upcoming) return EStageCueWindowPhase::Waiting;
 	const auto* Member = Recipient.FindComponentByClass<UStageMemberComponent>();
-	if (const auto* StepPickup = Stage ? FindCuePickup(*Stage, Cue.Definition, Recipient) : nullptr)
+	const auto* StepPickup = Stage ? FindCuePickup(*Stage, Cue.Definition, Recipient) : nullptr;
+	// Each step has its own prepared command tree, including nested pickups.
+	const auto* Request = Member ? Member->GetActivePropRequest(StepPickup) : nullptr;
+	if (StepPickup)
 	{
-		const auto* RunningPickup = Member ? Member->GetActivePickUpCommand() : nullptr;
-		// Each step has its own prepared command tree, including nested pickups.
-		if (!RunningPickup || RunningPickup->GetRootCommand() != StepPickup->GetRootCommand())
-			return Cue.PropThrowWindow.IsSet() || StepPickup->GetState() == EStageExecutionState::Finished
+		if (!Request)
+			return StepPickup->GetState() == EStageExecutionState::Finished
+			    || (Cue.PropThrowWindow.IsSet() && Now >= Cue.PropThrowWindow->GetUpperBoundValue())
 			    ? EStageCueWindowPhase::Closed : EStageCueWindowPhase::Waiting;
-		ActiveWindow = RunningPickup->GetPropThrowWindow();
 	}
-	else if (Member) ActiveWindow = Member->GetStagePropThrowWindow();
-
+	if (Request) ActiveWindow = Request->Window;
 	const auto& Window = ActiveWindow.IsSet() ? ActiveWindow : Cue.PropThrowWindow;
-	if (Window.IsSet() && (!ActiveWindow.IsSet() || Now >= Window->GetUpperBoundValue())) return EStageCueWindowPhase::Closed;
+	if (Window.IsSet() && (!Request || Now >= Window->GetUpperBoundValue())) return EStageCueWindowPhase::Closed;
 	const auto* Manipulation = Recipient.FindComponentByClass<UPhysicsManipulationComponent>();
 	if (!Manipulation) return EStageCueWindowPhase::Hidden;
-	return (!Window.IsSet() || Now >= Window->GetLowerBoundValue()) && Manipulation->CanReceiveStageProp()
+	return Request && Request->IsOpenAt(Now) && Manipulation->CanReceiveStageProp()
 	    ? EStageCueWindowPhase::Open : EStageCueWindowPhase::Waiting;
 }
 
@@ -121,13 +121,13 @@ struct FOpenPropChoice
 };
 
 TOptional<FOpenPropChoice> ResolveOpenPropChoice(const AStageManager& Stage, const FStageCueDefinition& Definition,
-    const UStageMemberComponent& Member, const UPickUpCommand& Pickup, const TOptional<TRange<double>>& Window, double Now)
+    const UStageMemberComponent& Member, const FStagePropRequest& Request, double Now)
 {
 	if (Definition.PropChoices.Num() != StagePropChoice::OptionCount)
 	{
 		return {};
 	}
-	const TOptional<double> Deadline = StagePropChoice::GetOpenDeadline(Window, Now);
+	const TOptional<double> Deadline = StagePropChoice::GetOpenDeadline(Request.Window, Now);
 	if (!Deadline.IsSet())
 	{
 		return {};
@@ -136,7 +136,7 @@ TOptional<FOpenPropChoice> ResolveOpenPropChoice(const AStageManager& Stage, con
 	auto* First = Cast<AStagePhysicsActor>(Stage.GetTarget(Definition.PropChoices[0].TargetId));
 	auto* Second = Cast<AStagePhysicsActor>(Stage.GetTarget(Definition.PropChoices[1].TargetId));
 	if (!IsValid(First) || !IsValid(Second) || First == Second ||
-	    Member.GetOpenPickUpCommand(Now, First) != &Pickup || Member.GetOpenPickUpCommand(Now, Second) != &Pickup)
+	    !Member.FindOpenPropRequest(Now, First, true, Request.Id) || !Member.FindOpenPropRequest(Now, Second, true, Request.Id))
 	{
 		return {};
 	}
@@ -881,10 +881,11 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		else if (Kind == EStageCueKind::Props && IsValid(Actor))
 		{
 			const auto* Member = Actor->FindComponentByClass<UStageMemberComponent>();
-			const auto* ActivePickup = !bUpcoming && Member ? Member->GetActivePickUpCommand() : nullptr;
-			if (Choice.Deadline == 0.0 && Limit >= StagePropChoice::OptionCount && ActivePickup)
+			const auto* Pickup = FindCuePickup(Stage, Cue.Definition, *Actor);
+			const auto* Request = !bUpcoming && Member && Pickup ? Member->GetActivePropRequest(Pickup) : nullptr;
+			if (Choice.Deadline == 0.0 && Limit >= StagePropChoice::OptionCount && Request && Phase == EStageCueWindowPhase::Open)
 			{
-				if (const auto OpenChoice = ResolveOpenPropChoice(Stage, Cue.Definition, *Member, *ActivePickup, ActivePropWindow, Now))
+				if (const auto OpenChoice = ResolveOpenPropChoice(Stage, Cue.Definition, *Member, *Request, Now))
 				{
 					Choice.Deadline = OpenChoice->Deadline;
 					for (int32 OptionIndex = 0; OptionIndex < StagePropChoice::OptionCount; ++OptionIndex)
@@ -902,16 +903,22 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 				}
 			}
 			if (bUpcoming || Phase == EStageCueWindowPhase::Open || PausedProgress.IsSet()
-			    || (Phase == EStageCueWindowPhase::Waiting && ActivePickup))
+			    || (Phase == EStageCueWindowPhase::Waiting && Request))
 			{
-				const auto* Pickup = ActivePickup ? ActivePickup : FindCuePickup(Stage, Cue.Definition, *Actor);
-				if (Pickup)
+				if (Request)
+				{
+					for (const auto& Candidate : Request->Candidates)
+						if (auto* Prop = Cast<AStagePhysicsActor>(Candidate.Get())) Tag.PickupTargets.AddUnique(Prop);
+				}
+				else if (Pickup)
+				{
 					for (FName Id : Pickup->GetPickupTargets())
 						if (auto* Prop = Cast<AStagePhysicsActor>(Stage.GetTarget(Id)); IsValid(Prop)) Tag.PickupTargets.AddUnique(Prop);
-				if (Phase == EStageCueWindowPhase::Open && ActivePickup && ActivePickup->GetRatedCueId() == Cue.Definition.CueId)
-					if (const TOptional<double> PrecisionEndsAt = ActivePickup->GetPrecisionEndsAt(); PrecisionEndsAt.IsSet())
+				}
+				if (Phase == EStageCueWindowPhase::Open && Request && Pickup->GetRatedCueId() == Cue.Definition.CueId)
+					if (const TOptional<double> PrecisionEndsAt = Pickup->GetPrecisionEndsAt(); PrecisionEndsAt.IsSet())
 					{
-						const auto Window = ActivePickup->GetPropThrowWindow();
+						const auto& Window = Request->Window;
 						const bool bPrecisionWindow = Now < *PrecisionEndsAt;
 						Tag.StartsAt = bPrecisionWindow ? Window->GetLowerBoundValue() : *PrecisionEndsAt;
 						Tag.EndsAt = bPrecisionWindow ? *PrecisionEndsAt : Window->GetUpperBoundValue();
@@ -920,7 +927,7 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 						const FText Seconds = FText::AsNumber(FMath::CeilToInt(Tag.EndsAt - Now));
 						Tag.StatusLabel = FText::Format(bPrecisionWindow ? NSLOCTEXT("StageCues", "DeliveryPrecisionTimer", "Точно {0} с")
 						    : NSLOCTEXT("StageCues", "DeliveryRegularTimer", "В срок {0} с"), Seconds);
-						const int64 Points = static_cast<int64>(ActivePickup->ScoreValue) + (bPrecisionWindow ? ActivePickup->GetPrecisionBonus() : 0);
+						const int64 Points = static_cast<int64>(Pickup->ScoreValue) + (bPrecisionWindow ? Pickup->GetPrecisionBonus() : 0);
 						Tag.TargetLabel = FText::Format(NSLOCTEXT("StageCues", "DeliveryTargetPoints", "{0} · +{1}"), Tag.TargetLabel, FText::AsNumber(Points));
 					}
 			}

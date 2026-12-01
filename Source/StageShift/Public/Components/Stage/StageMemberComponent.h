@@ -3,10 +3,11 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Stage/Core/Data/StageData.h"
+#include "Stage/Core/StageActorAvailability.h"
 #include "StageMemberComponent.generated.h"
 
 class UStageAction;
-class UPickUpCommand;
+struct FStagePropRequest;
 class UStageMemberCommand;
 class UStageRecoveryRulesDataAsset;
 class UStatusesComponent;
@@ -25,14 +26,19 @@ class STAGESHIFT_API UStageMemberComponent : public UActorComponent
 
 public:
 	UStageMemberComponent();
-	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
-	bool IsPhysicallyBlocked() const;
-	bool IsWaitingForStageProp(double AcceptedAt, const AActor* Prop = nullptr, bool bRequirePickupWindow = false) const;
-	const UPickUpCommand* GetActivePickUpCommand() const;
-	const UPickUpCommand* GetOpenPickUpCommand(double AcceptedAt, const AActor* Prop = nullptr) const;
-	void HandleWrongStageProp(double AcceptedAt);
-	TOptional<TRange<double>> GetStagePropThrowWindow() const;
+	bool IsPhysicallyBlocked() const { return IsBlocked(EStageAvailabilityBlock::PhysicalRecovery); }
+	bool IsBlocked(EStageAvailabilityBlock Capabilities) const { return Availability.IsBlocked(Capabilities); }
+	FDelegateHandle AddAvailabilityBlock(EStageAvailabilityBlock Block);
+	void RemoveAvailabilityBlock(FDelegateHandle Handle);
+
+	// Actor-owned systems may finish preparing before a new run is bound.
+	FSimpleMulticastDelegate OnPreparingForStage;
+	// Returned views are for immediate use; keep the Id, not the pointer, across callbacks.
+	const FStagePropRequest* FindOpenPropRequest(double AcceptedAt, const AActor* Prop = nullptr, bool bRequireTimedWindow = false,
+	    FDelegateHandle RequiredId = {}) const;
+	const FStagePropRequest* GetActivePropRequest(const UStageMemberCommand* Command = nullptr) const;
+	void ReportWrongProp(double AcceptedAt, FDelegateHandle RequestId);
 	void ShowPartnerInteractionPose();
 	bool IsPartnerInteractionPoseActive() const;
 	bool IsListeningToCheatOutDialogue() const;
@@ -107,12 +113,8 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	UFUNCTION()
-	void HandlePhysicsStarted();
-	UFUNCTION()
-	void HandlePhysicsRecovered();
-	UPROPERTY(Transient)
-	TWeakObjectPtr<class UPhysicalMontageComponent> PhysicalMontage;
+	FStageActorAvailability Availability;
+	bool CanRunCommand(const UStageMemberCommand& Command) const;
 	friend class UStageAction;
 	friend class UStageMemberCommand;
 
@@ -123,7 +125,8 @@ private:
 	bool CanRememberStageMark(const UStageMemberCommand* SourceCommand) const;
 	void UpdateStageMarkStatus();
 	void UpdateStagePropReadiness() const;
-	UStageMemberCommand* FindStagePropCommand(double AcceptedAt, const AActor* Prop, bool bRequirePickupWindow) const;
+	bool HasActivePropRequest(const UStageMemberCommand& Command) const;
+	UStageMemberCommand* FindPropRequestOwner(double AcceptedAt, const AActor* Prop, bool bRequireTimedWindow, FDelegateHandle RequiredId) const;
 	void PumpCommands();
 	void UpdateExecutions();
 	void AdvanceExecution(UStageMemberCommand* Command);
