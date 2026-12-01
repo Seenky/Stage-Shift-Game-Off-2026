@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Templates/PimplPtr.h"
 #include "Stage/Core/Data/StageData.h"
 #include "Stage/Core/Data/StageProductionDataAsset.h"
 #include "Stage/Environment/StageCurtainCallTypes.h"
@@ -12,7 +13,7 @@ class UStageCueComponent;
 class UStageBriefingWidget;
 class AStageTurntable;
 class AStageCurtainRail;
-class AStageDoor;
+class FStageCastTransition;
 class USoundBase;
 
 struct FStageCastIntroductionLabel
@@ -175,24 +176,6 @@ public:
 
 private:
 	enum class ECurtainPhase : uint8 { Idle, Briefing, Opening, Playing, Closing, Exiting, Rotating, Entering, SettlingCast, CurtainCall };
-	enum class ECastTravel : uint8 { Waiting, Approach, OpenDoor, CrossDoor, StageMark, Arrived };
-	struct FCastMove
-	{
-		FName RoleId;
-		TWeakObjectPtr<AActor> Actor;
-		TOptional<FTransform> Destination;
-		TWeakObjectPtr<AActor> DressingRoom;
-		TWeakObjectPtr<AStageDoor> DressingDoor;
-		TArray<TWeakObjectPtr<AActor>> AddedMoveIgnores;
-		bool bRestoreDollPhysics = false;
-		bool bParkedInDressingRoom = false;
-		bool bRestoreActorCollision = true;
-		ECastTravel Travel = ECastTravel::Waiting;
-		double IntroductionAt = -1.;
-		FText IntroductionName;
-		double StartAt = 0.;
-		double MoveRetryAt = 0.;
-	};
 	AActor* ResolveLevelActor(const FSoftObjectPath& Reference) const;
 	void BeginCurtainOpening(bool bFirstScene);
 	void SetCurtainSignal(bool bVisible);
@@ -202,9 +185,6 @@ private:
 	bool PrepareCurtainCast(const FStageProductionScene& Scene, FText& Error);
 	void MoveCurtainCast(const FStageProductionScene& Scene, bool bEntering);
 	void ParkCastInDressingRoom(FName RoleId, AActor& Actor);
-	void ReleaseDressingRoomCast(FCastMove& Move, AActor& Actor);
-	void TickCurtainCastMoves(bool bEntering, double Now);
-	void ClearCurtainCastMoves();
 	void FinishCurtainCastMoves(bool bEntering);
 	bool TryStartCurtainCall();
 	void RememberCurtainCallMember(FName RoleId, AActor* Participant);
@@ -217,7 +197,7 @@ private:
 	void RecordSceneResult();
 	TWeakObjectPtr<AStageCurtainRail> RuntimeCurtain;
 	TMap<FName, TWeakObjectPtr<AActor>> RuntimeCast;
-	TArray<FCastMove> CastMoves;
+	TPimplPtr<FStageCastTransition> CastTransition;
 	TMap<FName, FTransform> PreplacedCastStarts;
 	TMap<FName, TWeakObjectPtr<AActor>> CastDressingRooms;
 	struct FParkedCast
@@ -229,8 +209,7 @@ private:
 	ECurtainPhase CurtainPhase = ECurtainPhase::Idle;
 	double OpeningDeadline = -1.;
 	double NextOpeningPenaltyAt = -1.;
-	double CastMoveDeadline = 0.;
-	double CastIntroductionEnd = 0.;
+	double CastSettledAt = 0.;
 	bool bOpeningSignalPending = false;
 	int32 ExpectedSector = INDEX_NONE;
 	bool QueueSceneBriefing(const FText& Text, FText& Error, const UStageDataAsset* Scenario = nullptr);

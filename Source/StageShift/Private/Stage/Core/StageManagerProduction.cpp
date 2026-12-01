@@ -1,4 +1,5 @@
 #include "Stage/Core/StageManager.h"
+#include "StageCastTransition.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "Components/Stage/StageMemberComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -356,7 +357,7 @@ void AStageManager::FinishProduction(bool bSucceeded, const FText& Reason)
 	ProductionState = bSucceeded ? EStageProductionState::Completed : EStageProductionState::Failed;
 	FailureReason = Reason;
 	ActiveProduction = nullptr;
-	ClearCurtainCastMoves();
+	CastTransition->Reset();
 	if (!bSucceeded)
 		for (const auto& Pair : RuntimeCast)
 			if (auto* Actor = Pair.Value.Get()) Actor->Destroy();

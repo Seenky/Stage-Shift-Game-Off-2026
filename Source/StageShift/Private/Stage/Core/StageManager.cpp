@@ -1,4 +1,5 @@
 #include "Stage/Core/StageManager.h"
+#include "StageCastTransition.h"
 #include "Components/Dialogue/DialogueComponent.h"
 #include "Components/Stage/StageMemberComponent.h"
 #include "Engine/World.h"
@@ -63,6 +64,7 @@ FString AStageManager::DescribeCommand(const UStageMemberCommand* Command) const
 }
 
 AStageManager::AStageManager()
+    : CastTransition(MakePimpl<FStageCastTransition>())
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PlayerCues = CreateDefaultSubobject<UStageCueComponent>(TEXT("Player Cues"));

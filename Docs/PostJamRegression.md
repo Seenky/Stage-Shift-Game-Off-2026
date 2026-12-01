@@ -13,3 +13,7 @@
 В `LVL_CrimeAndPunishment` динамическим `RecastNavMesh` владеет основная карта. В стриминговом `_Stage` остаётся `NavMeshBoundsVolume`, но не второй `RecastNavMesh`. Проверять путь только в основной карте, а не в изолированном подуровне. При отказе `MoveToLocation` актёр остаётся в текущей фазе и повторяет запрос в рамках уже установленного лимита; при принятом запросе достижение цели по-прежнему проверяется отдельно.
 
 Проверка общей границы окна предметов доступна в Automation под именем `StageShift.Cues.PropChoice.SharedDeadline`. Она проверяет время, а не весь игровой сценарий, поэтому не заменяет прогон в PIE.
+
+### Ownership
+
+AStageManager resolves the cast and decides when to advance the production. FStageCastTransition owns the movement lifecycle: door opening, travel, labels and cleanup. It does not start scenario steps or change the score.
