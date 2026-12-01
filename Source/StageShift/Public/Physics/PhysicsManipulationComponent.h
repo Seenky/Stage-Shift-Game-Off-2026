@@ -225,6 +225,15 @@ private:
 	void CancelManipulation();
 	FTransform GetDragFrame() const;
 	void ClearPickupPlayback(bool bStopMontage = false);
+	struct FThrowRelease
+	{
+		FVector Adjustment = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+	};
+
+	FThrowRelease PlanThrowRelease(UPrimitiveComponent& Component, float HoldDuration, TArray<FVector>* Path = nullptr, FHitResult* Hit = nullptr,
+	    bool bDrawDebug = false, bool* bOutBlocked = nullptr, bool* bOutUsesHighArc = nullptr) const;
+
 	FVector CalculateThrowVelocity(
 	    const UPrimitiveComponent& Component, const FThrowAim& Aim, const FVector& Center, const FVector& Start, float HoldDuration, double SweepRadius,
 	    FVector& OutTarget, float& OutLobSpeedLimit) const;

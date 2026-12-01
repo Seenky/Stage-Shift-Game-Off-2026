@@ -324,15 +324,7 @@ void FStageScenarioEditorToolkit::Build(bool bReaction, bool bFrame)
 	if (Editor && Graph && bEditable)
 	{
 		Editor->GetViewLocation(Location, Zoom);
-		FStageGraphViewState State;
-		State.Location = FVector2D(Location);
-		State.Zoom = Zoom;
-		if (!Graph->Views().Contains(Graph->ViewKey()) || Graph->Views()[Graph->ViewKey()].Location != State.Location || Graph->Views()[Graph->ViewKey()].Zoom != State.Zoom)
-		{
-			Asset->Modify();
-			Graph->Views().Add(Graph->ViewKey(), State);
-			Asset->MarkPackageDirty();
-		}
+		RememberViewport(*Graph, *Editor);
 	}
 	Graph.Reset(NewObject<UStageScenarioEdGraph>());
 	Graph->Scenario = Data;
@@ -864,22 +856,26 @@ void FStageScenarioEditorToolkit::NotifyPostChange(const FPropertyChangedEvent& 
 	QueueRefresh();
 }
 
+void FStageScenarioEditorToolkit::RememberViewport(UStageScenarioEdGraph& Graph, SGraphEditor& View)
+{
+	FVector2f Location;
+	FStageGraphViewState State;
+	View.GetViewLocation(Location, State.Zoom);
+	State.Location = FVector2D(Location);
+
+	const FGuid Key = Graph.ViewKey();
+	const auto* Saved = Graph.Views().Find(Key);
+	if (Saved && Saved->Location == State.Location && Saved->Zoom == State.Zoom) return;
+	Asset->Modify();
+	Graph.Views().Add(Key, State);
+	Asset->MarkPackageDirty();
+}
+
 void FStageScenarioEditorToolkit::SaveAsset_Execute()
 {
 	if (!bEditable) return;
-	Asset->Modify();
-	for (auto* G : {Story.Get(), Reactions.Get()})
-		if (G)
-			if (auto Editor = View(G))
-			{
-				FVector2f Location;
-				float Zoom;
-				Editor->GetViewLocation(Location, Zoom);
-				FStageGraphViewState State;
-				State.Location = FVector2D(Location);
-				State.Zoom = Zoom;
-				G->Views().Add(G->ViewKey(), State);
-			}
-	Asset->MarkPackageDirty();
+	for (auto* Graph : {Story.Get(), Reactions.Get()})
+		if (Graph)
+			if (auto Editor = View(Graph)) RememberViewport(*Graph, *Editor);
 	FAssetEditorToolkit::SaveAsset_Execute();
 }

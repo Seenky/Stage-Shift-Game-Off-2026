@@ -68,6 +68,7 @@ private:
 	void Refresh();
 	void QueueRefresh();
 	void Build(bool bReaction, bool bFrame = false);
+	void RememberViewport(UStageScenarioEdGraph& Graph, SGraphEditor& View);
 	void Select(const TSet<UObject*>& Objects);
 	void Enter(UEdGraphNode* Node);
 	void Action(UStageScenarioEdGraph* Graph, EStageGraphAction Action, UClass* Class, UStageScenarioEdNode* Node, FVector2D Location);

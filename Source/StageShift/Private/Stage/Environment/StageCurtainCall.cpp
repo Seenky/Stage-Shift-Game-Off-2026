@@ -54,7 +54,7 @@ AStageCurtainCall::AStageCurtainCall()
 	FaceWash->SetVisibility(false);
 	FaceWash->SetCastShadows(false);
 	FaceWash->SetIntensity(14500.f);
-	FaceWash->SetLightColor(FLinearColor(1.0, .86, .72));
+	FaceWash->SetLightColor(FLinearColor(1.0f, .86f, .72f));
 	FaceWash->SetSourceWidth(710.f);
 	FaceWash->SetSourceHeight(360.f);
 	FaceWash->SetAttenuationRadius(1120.f);

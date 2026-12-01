@@ -1,6 +1,7 @@
 #include "Stage/Core/StageManager.h"
 
 #include "Stage/Core/StageBindingSnapshot.h"
+#include "StageStepSchedule.h"
 #include "StageCastTransition.h"
 #include "Components/Dialogue/DialogueComponent.h"
 #include "Components/Stage/StageMemberComponent.h"
@@ -172,7 +173,7 @@ bool AStageManager::StartStageWithBindings(
 		return false;
 	};
 	TArray<float> StepDurations;
-	PlannedStepStarts.Init(-1.0f, PreparedSteps.Num());
+	StepDurations.Reserve(PreparedSteps.Num());
 	for (auto& Step : PreparedSteps)
 	{
 		float Duration = 0.0f;
@@ -184,47 +185,10 @@ bool AStageManager::StartStageWithBindings(
 		}
 		StepDurations.Add(Duration);
 	}
-	if (Data->bUseStepLinks)
+	if (!StageStepSchedule::Build(PreparedSteps, Data->bUseStepLinks, Data->EntryStepId, StepDurations, PlannedStepStarts))
 	{
-		TArray<int32> Planned;
-		const auto PlanRoute = [&](int32 Index, float Start)
-		{
-			while (PreparedSteps.IsValidIndex(Index) && PlannedStepStarts[Index] < 0.0f)
-			{
-				PlannedStepStarts[Index] = Start;
-				Planned.Add(Index);
-				Start += StepDurations[Index];
-				if (!FMath::IsFinite(Start)) return false;
-				Index = Data->FindStepIndex(PreparedSteps[Index].ThenStepId);
-			}
-			return true;
-		};
-		// Keep the planned start of a join on the main route. Fallbacks are detours.
-		bool bValidPlan = PlanRoute(Data->FindStepIndex(Data->EntryStepId), 0.0f);
-		for (int32 Cursor = 0; bValidPlan && Cursor < Planned.Num(); ++Cursor)
-		{
-			const int32 Index = Planned[Cursor];
-			bValidPlan = PlanRoute(Data->FindStepIndex(PreparedSteps[Index].FailedStepId), PlannedStepStarts[Index] + StepDurations[Index]);
-		}
-		if (!bValidPlan)
-		{
-			Error = FText::FromString(TEXT("Stage plan duration overflow."));
-			return RejectPreparation();
-		}
-	}
-	else
-	{
-		float Start = 0.0f;
-		for (int32 Index = 0; Index < PreparedSteps.Num(); ++Index)
-		{
-			PlannedStepStarts[Index] = Start;
-			Start += StepDurations[Index];
-			if (!FMath::IsFinite(Start))
-			{
-				Error = FText::FromString(TEXT("Stage plan duration overflow."));
-				return RejectPreparation();
-			}
-		}
+		Error = FText::FromString(TEXT("Stage plan duration overflow."));
+		return RejectPreparation();
 	}
 	StageStartedAt = GetWorld()->GetTimeSeconds();
 	State = EStageState::Running;

@@ -40,3 +40,32 @@ For a new scene, use a scenario Data Asset with role IDs and target IDs, bind
 the actors and props on the production, and connect success and timeout
 steps. Reuse an existing command if the mechanics have not changed. Avoid
 adding level-specific branches to the stage runner.
+
+## Scene binding workflow
+
+1. Create a Stage Data Asset and declare the role IDs and target IDs before
+   adding graph nodes. Assign commands to roles. Give a timed Pick Up a Carry
+   target and link its success and On Failed exits to separate steps.
+2. On the level's Stage Manager, set Configured Stage and bind the role IDs
+   to performer actors and target IDs to props or controls. Run Validate
+   Configured Stage. The diagnostic names the asset, step, role and binding
+   error. For a production, configure per-scene bindings instead of duplicating
+   the same scenario just to point at another level's actors.
+3. Save, reopen the level and run both paths in PIE. A timeout is a route,
+   not a setup error; it should finish cleanly without running the success step.
+4. The running scene and its commands share a read-only role/target lookup.
+   Validating another scene creates a separate lookup and cannot affect the run.
+   An unloaded, destroyed or foreign-world actor is treated as unavailable.
+
+For a new command, validate authored IDs in ValidateDefinition and resolved
+objects in ValidateContext; use the execution context for role/target lookup.
+The manager still owns progression, time, score and run lifetime. Existing
+Blueprint entry points and serialized fallback fields remain compatible.
+
+## Regression checks
+
+Run the StageShift automation group in Unreal. It covers route timing, actor
+availability, scoped bindings, the prop window, the scenario editor, and
+status queries. For a content change also run the full production in PIE and
+cook the Windows target. A successful cook does not replace checking both
+branches or verifying references before removing assets.

@@ -4,6 +4,9 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Kismet/KismetStringLibrary.h"
 #include "Net/UnrealNetwork.h"
+#if WITH_EDITOR
+#include "UObject/UnrealType.h"
+#endif
 
 void UStatusesComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
@@ -18,12 +21,27 @@ void UStatusesComponent::BeginPlay()
 	Super::BeginPlay();
 
 	AddConstantStatuses(StartStatuses);
+#if !UE_BUILD_SHIPPING
+	SetComponentTickEnabled(bShowDebug);
+#endif
 }
 
 UStatusesComponent::UStatusesComponent()
 {
-	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bCanEverTick = !UE_BUILD_SHIPPING;
+	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
+
+#if WITH_EDITOR
+void UStatusesComponent::PostEditChangeProperty(FPropertyChangedEvent& Event)
+{
+	Super::PostEditChangeProperty(Event);
+	if (HasBegunPlay() && Event.GetPropertyName() == GET_MEMBER_NAME_CHECKED(UStatusesComponent, bShowDebug))
+	{
+		SetComponentTickEnabled(bShowDebug);
+	}
+}
+#endif
 
 void UStatusesComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -136,10 +154,10 @@ bool UStatusesComponent::GetIsContainStatus(const FGameplayTag& StatusToFind, co
 
 bool UStatusesComponent::GetIsContainStatuses(const FGameplayTagContainer& StatusesToFind, const bool CheckAll, const bool ExactCheck, const bool InverseCondition) const
 {
-	const bool ResultExactCheck = CheckAll ? Statuses.HasAllExact(StatusesToFind) : Statuses.HasAnyExact(StatusesToFind);
-	const bool ResultNotExactCheck = CheckAll ? Statuses.HasAll(StatusesToFind) : Statuses.HasAny(StatusesToFind);
-	if (ExactCheck) return InverseCondition ? !ResultExactCheck : ResultExactCheck;
-	return InverseCondition ? !ResultNotExactCheck : ResultNotExactCheck;
+	const bool bMatches = ExactCheck
+	    ? (CheckAll ? Statuses.HasAllExact(StatusesToFind) : Statuses.HasAnyExact(StatusesToFind))
+	    : (CheckAll ? Statuses.HasAll(StatusesToFind) : Statuses.HasAny(StatusesToFind));
+	return InverseCondition ? !bMatches : bMatches;
 }
 
 // Main Add Statuses Logic
@@ -164,41 +182,29 @@ void UStatusesComponent::ChangeOrAddCurrentActiveStatus_Implementation(const FGa
 
 void UStatusesComponent::AddStatusesWithInfo_Implementation(const FStatusesInfoArray& StatusesToAdd)
 {
-	if (StatusesToAdd.StatusesInfo.IsEmpty()) return;
-	bool bLocalResult = false;
-
-	// Filter Get Can added tag container for call delegate added tags
-	TArray<FGameplayTag> LocalOldStatusesArray;
-	Statuses.GetGameplayTagArray(LocalOldStatusesArray);
-
-	for (auto StatusContainerToAdd : StatusesToAdd.StatusesInfo)
+	for (const FStatusesInfo& Entry : StatusesToAdd.StatusesInfo)
 	{
-		if (StatusContainerToAdd.Statuses.IsEmpty()) continue;
-		bool bLocalFlag = false;
-		switch (StatusContainerToAdd.StatusesState)
+		if (Entry.Statuses.IsEmpty()) continue;
+		switch (Entry.StatusesState)
 		{
 		case Constant:
-			bLocalFlag = AddStatuses(StatusContainerToAdd.Statuses);
+			AddStatuses(Entry.Statuses);
 			break;
 		case Temporary:
-			bLocalFlag = AddTemporaryStatuses(StatusContainerToAdd.Statuses, StatusContainerToAdd.TemporaryTimeStatus, StatusContainerToAdd.bIsClearTimer);
+			AddTemporaryStatuses(Entry.Statuses, Entry.TemporaryTimeStatus, Entry.bIsClearTimer);
 			break;
 		default:
 			break;
 		}
-		if (bLocalFlag) bLocalResult = true;
 	}
 }
 
 bool UStatusesComponent::AddStatuses(const FGameplayTagContainer& StatusesToAdd)
 {
-	if (GetIsContainStatuses(StatusesToAdd, true, true) || !StatusesToAdd.IsValid()) return false;
 	FGameplayTagContainer NewStatusesToAdd;
-	for (auto Tag : StatusesToAdd)
+	for (const FGameplayTag& Tag : StatusesToAdd)
 	{
-		FStatusesInfo LocalAddTag(Tag.GetSingleTagContainer());
-
-		if (GetIsContainStatus(Tag, true, true))
+		if (!Statuses.HasTagExact(Tag))
 		{
 			NewStatusesToAdd.AddTagFast(Tag);
 			Statuses.AddTagFast(Tag);
@@ -221,19 +227,18 @@ void UStatusesComponent::RemoveActiveStatus_Implementation()
 
 void UStatusesComponent::RemoveStatuses_Implementation(const FGameplayTagContainer& StatusesToRemove)
 {
-	if (!GetIsContainStatuses(StatusesToRemove, false, true) || !StatusesToRemove.IsValid()) return;
 	FGameplayTagContainer RemovedTag;
-	for (auto Tag : StatusesToRemove)
+	for (const FGameplayTag& Tag : StatusesToRemove)
 	{
-		if (!GetIsContainStatus(Tag)) continue;
+		if (!Statuses.HasTagExact(Tag)) continue;
 		RemovedTag.AddTag(Tag);
 		ClearTemporaryStatusTimer(Tag);
 	}
 
-	// If Statuses to remove has active state - remove status
-	if (StatusesToRemove.HasTag(CurrentActiveStatus)) CurrentActiveStatus = FGameplayTag();
-
 	if (RemovedTag.IsEmpty()) return;
+
+	// Preserve the existing hierarchical active-status check.
+	if (StatusesToRemove.HasTag(CurrentActiveStatus)) CurrentActiveStatus = FGameplayTag();
 	Statuses.RemoveTags(RemovedTag);
 	OnRemoveStatuses.Broadcast(RemovedTag);
 }
@@ -307,10 +312,8 @@ void UStatusesComponent::ShowDebug()
 	FString DebugStringConstantTags = UKismetStringLibrary::JoinStringArray(UKismetStringLibrary::ParseIntoArray(LocalConstantStatuses.ToStringSimple(), ","), "\n");
 
 	// Show Temporary Statuses
-	const auto TemporaryTagsKeys = TemporaryTags;
-
 	FString DebugStringTemporaryTags;
-	for (auto TemporaryTagInfo : TemporaryTagsKeys)
+	for (const auto& TemporaryTagInfo : TemporaryTags)
 		DebugStringTemporaryTags += TemporaryTagInfo.TemporaryStatus.ToString() + " : "
 		    + FString::SanitizeFloat(GetWorld()->GetTimerManager().GetTimerRemaining(TemporaryTagInfo.TemporaryStatusTimerHandle)) + '\n';
 
