@@ -4,14 +4,12 @@
 #include "Physics/PhysicsActor.h"
 #include "Stage/Actions/StageInteractionHelpers.h"
 #include "Stage/Core/Data/StageDataAsset.h"
-#include "Stage/Core/StageManager.h"
 #include "Stage/Environment/StageSoundControl.h"
 
 AActor* UStageImpactCommand::ResolvePerformingTarget(const FStageExecutionContext& InContext) const
 {
 	if (Mode == EStageImpactMode::Collapse) return StageInteraction::GetOwner(InContext);
-	const auto* Manager = InContext.Manager.Get();
-	return Manager ? Manager->GetParticipant(TargetRoleId) : nullptr;
+	return InContext.FindRole(TargetRoleId);
 }
 
 float UStageImpactCommand::GetNeededTime_Implementation() const

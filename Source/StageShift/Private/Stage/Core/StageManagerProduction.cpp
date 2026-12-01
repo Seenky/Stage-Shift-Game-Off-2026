@@ -1,4 +1,6 @@
 #include "Stage/Core/StageManager.h"
+
+#include "Stage/Core/StageBindingSnapshot.h"
 #include "StageCastTransition.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "Components/Stage/StageMemberComponent.h"
@@ -43,8 +45,7 @@ bool AStageManager::ValidateProduction(UStageProductionDataAsset* Production, TA
 		TMap<FName, AActor*> Roles;
 		for (FName RoleId : Scene.Scenario->GetRoleOptions())
 			Roles.Add(RoleId, Bindings.Roles.FindRef(RoleId));
-		TGuardValue<bool> Flag(bUseValidationTargets, true);
-		TGuardValue<TMap<FName, TObjectPtr<AActor>>> TargetGuard(ValidationTargets, Bindings.Targets);
+		const auto Snapshot = MakeShared<FStageBindingSnapshot>(GetWorld(), Roles, Bindings.Targets);
 		TArray<FString> Local;
 		bool bSpawnsCast = false;
 		if (!CurtainRail.IsNull())
@@ -59,11 +60,11 @@ bool AStageManager::ValidateProduction(UStageProductionDataAsset* Production, TA
 		// Static targets are available before the cast is spawned; actor checks run at scene start.
 		if (bSpawnsCast)
 		{
-			CollectTargetBindingErrors(*Scene.Scenario, Local);
+			CollectTargetBindingErrors(*Scene.Scenario, *Snapshot, Local);
 		}
 		else
 		{
-			CollectValidationErrors(Scene.Scenario, Roles, Local, true);
+			CollectValidationErrors(Scene.Scenario, Snapshot, Local, true);
 		}
 		for (const auto& Error : Local)
 			Errors.Add(TEXT("Scene[") + Scene.SceneId.ToString() + TEXT("] / ") + Error);

@@ -15,7 +15,7 @@ void UWaitForStatusCommand::ValidateDefinition(const UStageDataAsset* Data, cons
 
 bool UWaitForStatusCommand::IsResultAchieved_Implementation(const FStageExecutionContext& InContext) const
 {
-	const AActor* Actor = InContext.Manager.IsValid() ? InContext.Manager->GetParticipant(TargetRoleId) : nullptr;
+	const AActor* Actor = InContext.FindRole(TargetRoleId);
 	const auto* Statuses = IsValid(Actor) ? Actor->FindComponentByClass<UStatusesComponent>() : nullptr;
 	return IsValid(Statuses) && StatusTag.IsValid() && !Statuses->GetStatuses().HasTag(StatusTag);
 }
@@ -23,7 +23,7 @@ bool UWaitForStatusCommand::IsResultAchieved_Implementation(const FStageExecutio
 UStageAction* UWaitForStatusCommand::CreateMainAction_Implementation(const FStageExecutionContext& InContext)
 {
 	if (!InContext.MemberComponent.IsValid() || !InContext.Manager.IsValid() || !StatusTag.IsValid()) return nullptr;
-	AActor* Actor = InContext.Manager->GetParticipant(TargetRoleId);
+	AActor* Actor = InContext.FindRole(TargetRoleId);
 	auto* Statuses = IsValid(Actor) ? Actor->FindComponentByClass<UStatusesComponent>() : nullptr;
 	if (!IsValid(Statuses)) return nullptr;
 

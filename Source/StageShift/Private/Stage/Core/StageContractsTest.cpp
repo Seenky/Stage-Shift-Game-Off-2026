@@ -1,9 +1,13 @@
 #include "Stage/Core/StageActorAvailability.h"
 #include "Stage/Core/StagePropRequest.h"
+#include "Stage/Core/StageBindingSnapshot.h"
+#include "Stage/Core/Data/StageData.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Engine/World.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStageActorAvailabilityTest, "StageShift.Contracts.ActorAvailability",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -46,6 +50,43 @@ bool FStagePropRequestTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("At the opening"), Request.IsOpenAt(2.0, true));
 	TestTrue(TEXT("Just before the deadline"), Request.IsOpenAt(4.99, true));
 	TestFalse(TEXT("At the deadline"), Request.IsOpenAt(5.0, true));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStageBindingSnapshotTest, "StageShift.Contracts.BindingSnapshot",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FStageBindingSnapshotTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	UWorld* OtherWorld = UWorld::CreateWorld(EWorldType::Game, false);
+	ON_SCOPE_EXIT
+	{
+		World->DestroyWorld(false);
+		OtherWorld->DestroyWorld(false);
+	};
+	AActor* First = World->SpawnActor<AActor>();
+	AActor* Second = World->SpawnActor<AActor>();
+	AActor* Foreign = OtherWorld->SpawnActor<AActor>();
+	const FName Role(TEXT("Courier"));
+	const FName Item(TEXT("Parcel"));
+	const FName Invalid(TEXT("OutsideWorld"));
+	const TMap<FName, AActor*> Roles{{Role, First}};
+	TMap<FName, TObjectPtr<AActor>> Targets{{Item, First}, {Invalid, Foreign}};
+
+	FStageExecutionContext Run;
+	Run.Bindings = MakeShared<FStageBindingSnapshot>(World, Roles, Targets);
+	Targets[Item] = Second;
+	FStageExecutionContext Validation;
+	Validation.Bindings = MakeShared<FStageBindingSnapshot>(World, Roles, Targets);
+
+	TestTrue(TEXT("Validation uses its own bindings"), Validation.FindTarget(Item) == Second);
+	TestTrue(TEXT("Validation does not modify the live run"), Run.FindTarget(Item) == First);
+	TestTrue(TEXT("The copied context has the same scene"), FStageExecutionContext(Run).FindRole(Role) == First);
+	TestNull(TEXT("Actor from another world is not a valid binding"), Run.FindTarget(Invalid));
+	First->Destroy();
+	TestNull(TEXT("Destroyed target is unavailable"), Run.FindTarget(Item));
+	TestTrue(TEXT("Another snapshot stays independent"), Validation.FindTarget(Item) == Second);
 	return true;
 }
 

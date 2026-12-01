@@ -1,4 +1,6 @@
 #include "Stage/Core/StageManager.h"
+
+#include "Stage/Core/StageBindingSnapshot.h"
 #include "Stage/Core/StageDebugDisplay.h"
 
 #include "Components/Stage/StageMemberComponent.h"
@@ -267,7 +269,7 @@ void AStageManager::UpdateDebugDisplay()
 	TMap<FName, AActor*> Actors;
 	if (ActiveStage)
 	{
-		for (const auto& Pair : Members) Actors.Add(Pair.Key, Pair.Value.Get());
+		if (ActiveBindings) for (const auto& Pair : ActiveBindings->GetRoles()) Actors.Add(Pair.Key, Pair.Value.Get());
 	}
 	else if (ProductionScene)
 	{

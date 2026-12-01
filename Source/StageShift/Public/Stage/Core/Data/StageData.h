@@ -8,6 +8,7 @@
 
 class AActor;
 class AStageManager;
+class FStageBindingSnapshot;
 class UStageAction;
 class UStageMemberCommand;
 class UStageMemberComponent;
@@ -343,6 +344,11 @@ struct FStageExecutionContext
 
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Stage|Runtime")
 	TWeakObjectPtr<UStageMemberComponent> MemberComponent;
+
+	// Native lookup captured at validation or scene start. Blueprint references stay compatible.
+	TSharedPtr<const FStageBindingSnapshot> Bindings;
+	AActor* FindRole(FName Id) const;
+	AActor* FindTarget(FName Id) const;
 };
 
 USTRUCT(BlueprintType)

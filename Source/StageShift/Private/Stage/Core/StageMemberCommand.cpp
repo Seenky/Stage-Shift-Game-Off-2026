@@ -131,7 +131,7 @@ float UStageMemberCommand::GetAccumulatedActiveTime() const
 
 AActor* UStageMemberCommand::ResolveTarget(const FStageExecutionContext& InContext, const FName& InTargetId) const
 {
-	return !InTargetId.IsNone() && InContext.Manager.IsValid() ? InContext.Manager->GetTarget(InTargetId) : nullptr;
+	return InContext.FindTarget(InTargetId);
 }
 
 void UStageMemberCommand::SaveAccumulatedActiveTime()

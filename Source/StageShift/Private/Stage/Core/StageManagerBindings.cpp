@@ -1,4 +1,6 @@
 #include "Stage/Core/StageManager.h"
+
+#include "Stage/Core/StageBindingSnapshot.h"
 #include "Stage/Environment/StageSpotlightControl.h"
 #include "Stage/Environment/StageCurtainRail.h"
 #include "Camera/CameraComponent.h"
@@ -35,16 +37,13 @@ TMap<FName, AActor*> AStageManager::ResolveBindings(UStageDataAsset* Data, const
 
 AActor* AStageManager::GetParticipant(FName RoleId) const
 {
-	const auto* Actor = Members.Find(RoleId);
-	return Actor ? Actor->Get() : nullptr;
+	return ActiveBindings ? ActiveBindings->FindRole(RoleId) : nullptr;
 }
 
 AActor* AStageManager::GetTarget(FName TargetId) const
 {
-	const auto& Bindings = bUseValidationTargets ? ValidationTargets : ActiveStage ? ActiveTargetBindings : TargetBindings;
-	const auto* Binding = Bindings.Find(TargetId);
-	AActor* Actor = Binding ? Binding->Get() : nullptr;
-	return IsValid(Actor) && !Actor->IsActorBeingDestroyed() && Actor->GetWorld() == GetWorld() ? Actor : nullptr;
+	return ActiveBindings ? ActiveBindings->FindTarget(TargetId)
+	    : FStageBindingSnapshot::ResolveActor(TargetBindings.FindRef(TargetId).Get(), GetWorld());
 }
 
 void AStageManager::SynchronizeBindings()
@@ -59,23 +58,23 @@ void AStageManager::SynchronizeBindings()
 		TargetBindings.FindOrAdd(Target);
 }
 
-void AStageManager::CollectTargetBindingErrors(const UStageDataAsset& Data, TArray<FString>& Errors) const
+void AStageManager::CollectTargetBindingErrors(const UStageDataAsset& Data, const FStageBindingSnapshot& Bindings, TArray<FString>& Errors) const
 {
 	const FString Prefix = Data.GetName();
 	for (FName Target : Data.TargetIds)
 	{
-		if (!GetTarget(Target))
+		if (!Bindings.FindTarget(Target))
 		{
 			Errors.Add(Prefix + TEXT(" / Target[") + Target.ToString() + TEXT("] / missing current-world actor"));
 		}
 	}
-	if (!Data.SpotlightPreparation.ControlId.IsNone() && !Cast<AStageSpotlightControl>(GetTarget(Data.SpotlightPreparation.ControlId)))
+	if (!Data.SpotlightPreparation.ControlId.IsNone() && !Cast<AStageSpotlightControl>(Bindings.FindTarget(Data.SpotlightPreparation.ControlId)))
 	{
 		Errors.Add(Prefix + TEXT(" / Spotlight preparation requires a spotlight control"));
 	}
 }
 
-bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FName, AActor*>& Actors, TArray<FString>& Errors, bool bStrictRecovery) const
+bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TSharedRef<const FStageBindingSnapshot>& Bindings, TArray<FString>& Errors, bool bStrictRecovery) const
 {
 	const int32 InitialCount = Errors.Num();
 	if (!IsValid(Data))
@@ -89,8 +88,7 @@ bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FN
 	for (FName RoleId : Data->GetRoleOptions())
 	{
 		const FString Path = Prefix + TEXT(" / RoleId[") + RoleId.ToString() + TEXT("]");
-		AActor* const* Binding = Actors.Find(RoleId);
-		AActor* Actor = Binding ? *Binding : nullptr;
+		AActor* Actor = Bindings->FindRole(RoleId);
 		if (!IsValid(Actor) || Actor->IsActorBeingDestroyed() || Actor->GetWorld() != GetWorld())
 		{
 			Errors.Add(Path + TEXT(" / binding requires an actor in the current world"));
@@ -110,18 +108,17 @@ bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FN
 			Errors.Add(Path + TEXT(" / invalid stage mark tolerances"));
 		if (bStrictRecovery && Member->RecoveryRulesAsset) Member->RecoveryRulesAsset->ValidateDefinition(Errors, Path + TEXT(" / Recovery"));
 	}
-	CollectTargetBindingErrors(*Data, Errors);
+	CollectTargetBindingErrors(*Data, *Bindings, Errors);
 	TSet<const UStageMemberCommand*> Visited;
 	TFunction<void(const UStageMemberCommand*, FName, const FString&)> Check;
 	Check = [&](const UStageMemberCommand* Command, FName RoleId, const FString& Path)
 	{
 		if (!IsValid(Command) || Visited.Contains(Command)) return;
 		Visited.Add(Command);
-		AActor* const* Binding = Actors.Find(RoleId);
-		AActor* Actor = Binding ? *Binding : nullptr;
+		AActor* Actor = Bindings->FindRole(RoleId);
 		if (!IsValid(Actor)) return;
 		FStageExecutionContext Context;
-		Context.Manager = const_cast<AStageManager*>(this);
+		Context.Bindings = Bindings;
 		Context.MemberComponent = Actor->FindComponentByClass<UStageMemberComponent>();
 		Command->ValidateContext(Context, Path, Errors);
 		int32 Index = 0;
@@ -158,7 +155,7 @@ bool AStageManager::CollectValidationErrors(UStageDataAsset* Data, const TMap<FN
 void AStageManager::ValidateConfiguredStage()
 {
 	TArray<FString> Errors;
-	CollectValidationErrors(ConfiguredStage, ResolveBindings(ConfiguredStage, {}), Errors);
+	CollectValidationErrors(ConfiguredStage, MakeShared<FStageBindingSnapshot>(GetWorld(), ResolveBindings(ConfiguredStage, {}), TargetBindings), Errors);
 	for (const auto& Error : Errors)
 		UE_LOG(LogTemp, Error, TEXT("Stage validation: %s"), *Error);
 	if (Errors.IsEmpty()) UE_LOG(LogTemp, Display, TEXT("Stage validation passed: %s"), *GetNameSafe(ConfiguredStage));
@@ -173,7 +170,7 @@ bool AStageManager::StartConfiguredStage(FText& Error)
 		return false;
 	}
 	TArray<FString> Errors;
-	CollectValidationErrors(ConfiguredStage, ResolveBindings(ConfiguredStage, {}), Errors);
+	CollectValidationErrors(ConfiguredStage, MakeShared<FStageBindingSnapshot>(GetWorld(), ResolveBindings(ConfiguredStage, {}), TargetBindings), Errors);
 	if (!Errors.IsEmpty())
 	{
 		Error = FText::FromString(FString::Join(Errors, TEXT("\n")));

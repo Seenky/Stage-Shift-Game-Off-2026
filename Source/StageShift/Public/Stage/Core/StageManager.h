@@ -120,7 +120,7 @@ public:
 	AActor* GetParticipant(FName RoleId) const;
 	UFUNCTION(BlueprintPure, Category = "Bindings")
 	AActor* GetTarget(FName TargetId) const;
-	bool CollectValidationErrors(UStageDataAsset* Data, const TMap<FName, AActor*>& Actors, TArray<FString>& Errors, bool bStrictRecovery = true) const;
+	bool CollectValidationErrors(UStageDataAsset* Data, const TSharedRef<const FStageBindingSnapshot>& Bindings, TArray<FString>& Errors, bool bStrictRecovery = true) const;
 	TMap<FName, AActor*> ResolveBindings(UStageDataAsset* Data, const TMap<FName, AActor*>& Overrides) const;
 	UFUNCTION(BlueprintCallable, Category = "Scenario")
 	void AbortStage(const FText& Reason);
@@ -181,7 +181,7 @@ private:
 	void SetCurtainSignal(bool bVisible);
 	void SetTurntableSignal(bool bVisible);
 	void TickCurtainProduction();
-	void CollectTargetBindingErrors(const UStageDataAsset& Data, TArray<FString>& Errors) const;
+	void CollectTargetBindingErrors(const UStageDataAsset& Data, const FStageBindingSnapshot& Bindings, TArray<FString>& Errors) const;
 	bool PrepareCurtainCast(const FStageProductionScene& Scene, FText& Error);
 	void MoveCurtainCast(const FStageProductionScene& Scene, bool bEntering);
 	void ParkCastInDressingRoom(FName RoleId, AActor& Actor);
@@ -250,12 +250,9 @@ private:
 	bool bProductionAdvancePending = false;
 	FGuid ProductionRunId;
 	TArray<FText> ProductionHighlights;
-	UPROPERTY(Transient) TMap<FName, TObjectPtr<AActor>> ActiveTargetBindings;
-	mutable bool bUseValidationTargets = false;
-	mutable TMap<FName, TObjectPtr<AActor>> ValidationTargets;
+	TSharedPtr<const FStageBindingSnapshot> ActiveBindings;
 	friend class UStageMemberComponent;
 	friend class UStageMemberCommand;
-	bool ValidateStage(UStageDataAsset* Data, const TMap<FName, AActor*>& Actors, FText& Error) const;
 	UStageMemberCommand* CreatePreparedCommand(const FStageMemberAssignment& Assignment, FText& Error);
 	TArray<TObjectPtr<UStageMemberCommand>> PrepareCommands(
 	    const TArray<FStageMemberAssignment>& Assignments, EStageCommandType Type, int32 SourceIndex, FGuid ReactionActivation = FGuid());
@@ -298,7 +295,6 @@ private:
 	float CurrentLatenessSeconds = 0.0f;
 	float MaxLatenessSeconds = 0.0f;
 	EStageLatenessLevel CurrentLatenessLevel = EStageLatenessLevel::OnTime;
-	TMap<FName, TWeakObjectPtr<AActor>> Members;
 	TArray<TWeakObjectPtr<UStageMemberComponent>> BoundMembers;
 	UPROPERTY(Transient)
 	TArray<FStageRootExecution> RootExecutions;

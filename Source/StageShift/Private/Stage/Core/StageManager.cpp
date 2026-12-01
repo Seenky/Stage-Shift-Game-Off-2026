@@ -1,4 +1,6 @@
 #include "Stage/Core/StageManager.h"
+
+#include "Stage/Core/StageBindingSnapshot.h"
 #include "StageCastTransition.h"
 #include "Components/Dialogue/DialogueComponent.h"
 #include "Components/Stage/StageMemberComponent.h"
@@ -77,14 +79,6 @@ bool AStageManager::IsStageNavigationReady() const
 	return !Platform || Platform->IsNavigationReady();
 }
 
-bool AStageManager::ValidateStage(UStageDataAsset* Data, const TMap<FName, AActor*>& Actors, FText& Error) const
-{
-	TArray<FString> Errors;
-	CollectValidationErrors(Data, Actors, Errors, false);
-	Error = FText::FromString(FString::Join(Errors, TEXT("\n")));
-	return Errors.IsEmpty();
-}
-
 bool AStageManager::StartStage(UStageDataAsset* Data, const TMap<FGameplayTag, AActor*>& Overrides, FText& Error)
 {
 	TMap<FName, AActor*> ByIds;
@@ -121,10 +115,9 @@ bool AStageManager::StartStageWithBindings(
 			return false;
 		}
 	const TMap<FName, AActor*> Resolved = ResolveBindings(Data, Overrides);
-	TGuardValue<bool> ValidationFlag(bUseValidationTargets, true);
-	TGuardValue<TMap<FName, TObjectPtr<AActor>>> ValidationBindings(ValidationTargets, Targets);
+	const TSharedRef<const FStageBindingSnapshot> Bindings = MakeShared<FStageBindingSnapshot>(GetWorld(), Resolved, Targets);
 	TArray<FString> Errors;
-	if (!CollectValidationErrors(Data, Resolved, Errors, bStrictRecovery))
+	if (!CollectValidationErrors(Data, Bindings, Errors, bStrictRecovery))
 	{
 		Error = FText::FromString(FString::Join(Errors, TEXT("\n")));
 		return false;
@@ -143,12 +136,10 @@ bool AStageManager::StartStageWithBindings(
 		PreparedMembers.Add(Member);
 	}
 	ActiveStage = Data;
-	ActiveTargetBindings = Targets;
-	Members.Reset();
+	ActiveBindings = Bindings;
 	BoundMembers.Reset();
 	for (const auto& Pair : Resolved)
 	{
-		Members.Add(Pair.Key, Pair.Value);
 		if (auto* Dialogue = Pair.Value->FindComponentByClass<UDialogueComponent>())
 			Dialogue->SetVoiceRole(Pair.Key);
 	}
@@ -245,8 +236,7 @@ bool AStageManager::StartStageWithBindings(
 
 AActor* AStageManager::GetMember(FGameplayTag Tag) const
 {
-	const auto* Actor = Members.Find(Tag.GetTagName());
-	return Actor ? Actor->Get() : nullptr;
+	return GetParticipant(Tag.GetTagName());
 }
 
 float AStageManager::GetStageElapsedTime() const
@@ -309,6 +299,7 @@ UStageMemberCommand* AStageManager::CreatePreparedCommand(const FStageMemberAssi
 	FStageExecutionContext Context;
 	Context.Manager = this;
 	Context.MemberComponent = Member;
+	Context.Bindings = ActiveBindings;
 	Working->PreStart(Context);
 	TFunction<bool(const UStageMemberCommand*)> CheckDuration = [&](const UStageMemberCommand* Command)
 	{
@@ -349,6 +340,7 @@ TArray<TObjectPtr<UStageMemberCommand>> AStageManager::PrepareCommands(
 		FStageExecutionContext Context;
 		Context.Manager = this;
 		Context.MemberComponent = Member;
+		Context.Bindings = ActiveBindings;
 		const float Start = Type == EStageCommandType::Scenario ? PlannedStepStarts[SourceIndex] : GetStageElapsedTime();
 		const float End = Start + Working->GetNeededTime();
 		if (!FMath::IsFinite(End))
@@ -599,11 +591,11 @@ void AStageManager::CleanupStage()
 		if (Member.IsValid()) Member->OnMemberFinished.RemoveDynamic(this, &AStageManager::HandleMemberFinished);
 	RootExecutions.Reset();
 	AccountedCommands.Reset();
-	for (const auto& Pair : Members)
-		if (AActor* Performer = Pair.Value.Get())
-			if (auto* Dialogue = Performer->FindComponentByClass<UDialogueComponent>())
-				Dialogue->SetVoiceRole(NAME_None);
-	Members.Reset();
+	if (ActiveBindings)
+		for (const auto& Pair : ActiveBindings->GetRoles())
+			if (AActor* Actor = Pair.Value.Get())
+				if (auto* Dialogue = Actor->FindComponentByClass<UDialogueComponent>())
+					Dialogue->SetVoiceRole(NAME_None);
 	BoundMembers.Reset();
 	CurrentStepResults.Reset();
 	PreviousStepResults.Reset();
@@ -612,7 +604,7 @@ void AStageManager::CleanupStage()
 	ReactionActivationCounts.Reset();
 	StartedReactionActivations.Reset();
 	ActiveStage = nullptr;
-	ActiveTargetBindings.Reset();
+	ActiveBindings.Reset();
 	CurrentStepIndex = INDEX_NONE;
 	bAdvanceRequested = false;
 	bFinaleTimedOut = false;

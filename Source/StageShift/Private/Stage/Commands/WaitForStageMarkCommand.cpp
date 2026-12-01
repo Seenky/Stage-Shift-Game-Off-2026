@@ -13,7 +13,7 @@ void UWaitForStageMarkCommand::ValidateDefinition(const UStageDataAsset* Data, c
 
 bool UWaitForStageMarkCommand::IsResultAchieved_Implementation(const FStageExecutionContext& InContext) const
 {
-	const AActor* Actor = InContext.Manager.IsValid() ? InContext.Manager->GetParticipant(TargetRoleId) : nullptr;
+	const AActor* Actor = InContext.FindRole(TargetRoleId);
 	const auto* Member = IsValid(Actor) ? Actor->FindComponentByClass<UStageMemberComponent>() : nullptr;
 	return IsValid(Member) && !Member->IsPhysicallyBlocked() && Member->IsAtStageMark();
 }
@@ -21,7 +21,7 @@ bool UWaitForStageMarkCommand::IsResultAchieved_Implementation(const FStageExecu
 UStageAction* UWaitForStageMarkCommand::CreateMainAction_Implementation(const FStageExecutionContext& InContext)
 {
 	if (!InContext.MemberComponent.IsValid() || !InContext.Manager.IsValid()) return nullptr;
-	AActor* Actor = InContext.Manager->GetParticipant(TargetRoleId);
+	AActor* Actor = InContext.FindRole(TargetRoleId);
 	auto* Member = IsValid(Actor) ? Actor->FindComponentByClass<UStageMemberComponent>() : nullptr;
 	if (!IsValid(Member)) return nullptr;
 

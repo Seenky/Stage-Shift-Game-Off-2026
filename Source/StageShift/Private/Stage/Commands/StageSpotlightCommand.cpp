@@ -3,7 +3,6 @@
 #include "Components/Stage/StageMemberComponent.h"
 #include "Stage/Actions/StageSpotlightAction.h"
 #include "Stage/Core/Data/StageDataAsset.h"
-#include "Stage/Core/StageManager.h"
 
 float UStageSpotlightCommand::GetNeededTime_Implementation() const
 {
@@ -32,10 +31,9 @@ void UStageSpotlightCommand::ValidateContext(const FStageExecutionContext& InCon
 
 UStageAction* UStageSpotlightCommand::CreateMainAction_Implementation(const FStageExecutionContext& InContext)
 {
-	auto* Manager = InContext.Manager.Get();
 	auto* Member = InContext.MemberComponent.Get();
 	auto* Spotlight = Cast<AStageSpotlightControl>(ResolveTarget(InContext, SpotlightId));
-	AActor* FocusActor = Manager ? Manager->GetParticipant(TargetRoleId) : nullptr;
+	AActor* FocusActor = InContext.FindRole(TargetRoleId);
 	if (!Member || !Spotlight || !IsValid(FocusActor) || FocusActor->IsActorBeingDestroyed() ||
 	    !FMath::IsFinite(TimeLimit) || TimeLimit < 0.1f) return nullptr;
 
