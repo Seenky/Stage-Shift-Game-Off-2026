@@ -157,7 +157,8 @@ bool AStageManager::StartStageWithBindings(
 	RunId = FGuid::NewGuid();
 	FailureReason = FText::GetEmpty();
 	StageStartedAt = GetWorld()->GetTimeSeconds();
-	StageElapsedTime = CurrentLatenessSeconds = MaxLatenessSeconds = 0.0f;
+	StageElapsedTime = 0.0f;
+	CurrentLatenessSeconds = 0.0f;
 	CurrentLatenessLevel = EStageLatenessLevel::OnTime;
 	CurrentStepIndex = INDEX_NONE;
 	bStoryComplete = false;
@@ -712,7 +713,6 @@ void AStageManager::UpdateTiming()
 		if (Entry.CommandType == EStageCommandType::Scenario && Entry.Result == EStageCommandResult::None) Measure(Entry.Command);
 	// Keep the final sample recorded by AccountCommandResult until the next Step or Stage.
 	if (bHasUnfinishedLeaf || CurrentStepIndex == INDEX_NONE) CurrentLatenessSeconds = MeasuredLateness;
-	MaxLatenessSeconds = FMath::Max(MaxLatenessSeconds, CurrentLatenessSeconds);
 	CurrentLatenessLevel = ResolveLatenessLevel(CurrentLatenessSeconds);
 }
 
@@ -801,7 +801,6 @@ void AStageManager::AccountCommandResult(UStageMemberCommand* Command, EStageCom
 	if (State == EStageState::Running && Entry->CommandType == EStageCommandType::Scenario && !Command->IsComposite())
 	{
 		CurrentLatenessSeconds = FMath::Max(CurrentLatenessSeconds, GetCommandLateness(Command));
-		MaxLatenessSeconds = FMath::Max(MaxLatenessSeconds, CurrentLatenessSeconds);
 		CurrentLatenessLevel = ResolveLatenessLevel(CurrentLatenessSeconds);
 	}
 	const bool bSucceeded = Result == EStageCommandResult::Succeeded && !Command->IsComposite() && Command->HasStartedMainAction();

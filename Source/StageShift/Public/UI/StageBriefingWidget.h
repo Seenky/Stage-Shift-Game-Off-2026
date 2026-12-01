@@ -3,7 +3,6 @@
 #include "Blueprint/UserWidget.h"
 #include "StageBriefingWidget.generated.h"
 
-class AStageManager;
 class UButton;
 class UImage;
 class UPanelWidget;
@@ -11,6 +10,8 @@ class USoundBase;
 class UTextBlock;
 class UTextLayoutWidget;
 struct FStageBriefingProp;
+
+DECLARE_DELEGATE_RetVal_OneParam(bool, FStageModalContinue, FText&);
 
 UCLASS(Abstract, Blueprintable)
 class STAGESHIFT_API UStageBriefingPropWidget : public UUserWidget
@@ -31,9 +32,9 @@ class STAGESHIFT_API UStageBriefingWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void SetSceneBriefing(AStageManager* InManager, const FText& Text, TConstArrayView<FStageBriefingProp> Props = {});
+	void SetSceneBriefing(FStageModalContinue OnContinue, const FText& Text, TConstArrayView<FStageBriefingProp> Props = {});
 	void SetScriptReference(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnBack);
-	void SetProductionResult(AStageManager* InManager, const FText& Text, int32 Score, int32 Stars, int32 TotalStars, const FText& Highlights = FText::GetEmpty());
+	void SetProductionResult(FStageModalContinue OnContinue, const FText& Text, int32 Score, int32 Stars, int32 TotalStars, const FText& Highlights = FText::GetEmpty());
 	TSubclassOf<UStageBriefingWidget> GetProductionResultClass() const { return ProductionResultClass; }
 	UButton* GetContinueButton() const { return ContinueButton; }
 
@@ -63,6 +64,5 @@ protected:
 private:
 	void SetProps(TConstArrayView<FStageBriefingProp> Props);
 	UFUNCTION() void HandleContinue();
-	TWeakObjectPtr<AStageManager> Manager;
-	FSimpleDelegate ContinueOverride;
+	FStageModalContinue ContinueAction;
 };

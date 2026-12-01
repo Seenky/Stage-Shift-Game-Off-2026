@@ -16,12 +16,7 @@ class AStageCurtainRail;
 class FStageCastTransition;
 class USoundBase;
 
-struct FStageCastIntroductionLabel
-{
-	AActor* Actor = nullptr;
-	FText Name;
-	float Opacity = 1.f;
-};
+struct FStageCastIntroductionLabel;
 DECLARE_LOG_CATEGORY_EXTERN(LogStageShiftStage, Log, All);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FStageFinishedById, FName, StageKey, bool, bSucceeded, FText, Reason);
@@ -293,7 +288,6 @@ private:
 	float StageElapsedTime = 0.0f;
 	int32 CurrentStepIndex = INDEX_NONE;
 	float CurrentLatenessSeconds = 0.0f;
-	float MaxLatenessSeconds = 0.0f;
 	EStageLatenessLevel CurrentLatenessLevel = EStageLatenessLevel::OnTime;
 	TArray<TWeakObjectPtr<UStageMemberComponent>> BoundMembers;
 	UPROPERTY(Transient)

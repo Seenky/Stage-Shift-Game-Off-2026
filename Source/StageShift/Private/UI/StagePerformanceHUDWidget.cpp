@@ -15,7 +15,6 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Physics/PhysicsActor.h"
-#include "Stage/Core/StageManager.h"
 #include "Stage/Cues/StageCueWorldMarker.h"
 
 namespace
@@ -173,20 +172,15 @@ void UStagePerformanceTagWidget::PresentName(const FText& Name)
 	}
 }
 
-void UStagePerformanceHUDWidget::SetSource(AStageManager& Stage)
+void UStagePerformanceHUDWidget::SetCastIntroductionSource(FStageCastIntroductionSource InSource)
 {
-	Source = &Stage;
-	Stage.OnScoreChanged.AddUObject(this, &ThisClass::HandleScoreChanged);
-	Stage.OnOpeningOverdue.AddUniqueDynamic(this, &ThisClass::HandleAudienceMurmur);
-	Stage.OnPlayerNoticedByAudience.AddUObject(this, &ThisClass::HandleAudienceMurmur);
+	CastIntroductionSource = MoveTemp(InSource);
 }
 
-void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArrayView<FStagePerformanceCue> Cues,
-    TConstArrayView<FName> CastOrder, const FStagePerformanceChoice& Choice)
+void UStagePerformanceHUDWidget::Refresh(const FStagePerformanceSummary& Summary, TConstArrayView<FStagePerformanceCue> Cues,
+    TConstArrayView<AActor*> Cast, const FStagePerformanceChoice& Choice)
 {
-	const EStageProductionState State = Stage.GetProductionState();
-	const bool bVisible = !Stage.IsCurtainCallActive() && (State == EStageProductionState::Preparing || State == EStageProductionState::Playing
-	    || Stage.GetState() != EStageState::Idle);
+	const bool bVisible = Summary.bVisible;
 	SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (!bVisible)
 	{
@@ -198,8 +192,8 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 		return;
 	}
 
-	const int32 SceneCount = FMath::Max(1, Stage.GetProductionSceneCount());
-	const int32 Scene = FMath::Clamp(Stage.GetProductionSceneIndex() + 1, 1, SceneCount);
+	const int32 SceneCount = Summary.SceneCount;
+	const int32 Scene = Summary.Scene;
 	if (LastScene != Scene || LastSceneCount != SceneCount)
 	{
 		LastScene = Scene;
@@ -207,13 +201,13 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 		SceneText->SetText(FText::Format(NSLOCTEXT("StagePerformance", "SceneIndex", "Сцена {0} / {1}"),
 		    FText::AsNumber(Scene), FText::AsNumber(SceneCount)));
 	}
-	const int32 Score = Stage.GetScore();
+	const int32 Score = Summary.Score;
 	if (LastStars == INDEX_NONE || LastScore != Score)
 	{
 		LastScore = Score;
 		ScoreText->SetText(FText::AsNumber(Score));
 	}
-	const int32 Stars = Stage.GetStarCount();
+	const int32 Stars = Summary.Stars;
 	if (LastStars != Stars)
 	{
 		LastStars = Stars;
@@ -229,8 +223,10 @@ void UStagePerformanceHUDWidget::Refresh(const AStageManager& Stage, TConstArray
 	if (ChoiceBlock) ChoiceBlock->SetVisibility(bShowChoice ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (!bShowChoice) LastChoiceSeconds = INDEX_NONE;
 	if (!Cues.IsEmpty() || bShowChoice)
-		for (FName Role : CastOrder)
-			if (AActor* Actor = Stage.GetParticipant(Role)) CastMembers.AddUnique(Actor);
+		for (AActor* Actor : Cast)
+		{
+			CastMembers.AddUnique(Actor);
+		}
 
 	int32 CueCount = 0;
 	TArray<AStagePhysicsActor*> PickupTargets;
@@ -454,7 +450,7 @@ void UStagePerformanceHUDWidget::PositionCastIntroductions(const FGeometry& Geom
 {
 	if (!CastIntroductionLayer || !GetOwningPlayer()) return;
 	TArray<FStageCastIntroductionLabel> Labels;
-	if (const auto* Stage = Source.Get()) Stage->GetCastIntroductionLabels(Labels);
+	CastIntroductionSource.ExecuteIfBound(Labels);
 	for (auto It = CastIntroductionPositions.CreateIterator(); It; ++It)
 		if (!Labels.ContainsByPredicate([Actor = It.Key().Get()](const FStageCastIntroductionLabel& Label) { return Label.Actor == Actor; }))
 			It.RemoveCurrent();
@@ -533,12 +529,6 @@ void UStagePerformanceHUDWidget::NativeTick(const FGeometry& Geometry, float Del
 void UStagePerformanceHUDWidget::NativeDestruct()
 {
 	UpdatePickupCueOutline();
-	if (AStageManager* Stage = Source.Get())
-	{
-		Stage->OnScoreChanged.RemoveAll(this);
-		Stage->OnOpeningOverdue.RemoveDynamic(this, &ThisClass::HandleAudienceMurmur);
-		Stage->OnPlayerNoticedByAudience.RemoveAll(this);
-	}
-	Source.Reset();
+	CastIntroductionSource.Unbind();
 	Super::NativeDestruct();
 }

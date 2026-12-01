@@ -71,6 +71,8 @@ protected:
 
 private:
 	bool ShowCueInternal(const FStageCueDefinition& Definition, UStageMemberComponent* Performer, AActor* Target = nullptr);
+	void HandlePerformanceScoreChanged(int32 Amount);
+	UFUNCTION() void HandlePerformanceAudienceMurmur();
 	void UpdateRecoveryPresentation(FStageCueRuntime& Cue) const;
 	void Refresh();
 	void UpdatePresentation();

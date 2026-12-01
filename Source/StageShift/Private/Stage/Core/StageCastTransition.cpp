@@ -12,6 +12,7 @@
 #include "Physics/PhysicsManipulationComponent.h"
 #include "Stage/Core/StageManager.h"
 #include "Stage/Environment/StageDoor.h"
+#include "Stage/Core/StageCastIntroductionLabel.h"
 
 namespace
 {

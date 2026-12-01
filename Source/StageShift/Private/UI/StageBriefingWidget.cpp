@@ -6,7 +6,6 @@
 #include "Components/RichTextBlock.h"
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
-#include "Stage/Core/StageManager.h"
 #include "Stage/Core/Data/StageDataAsset.h"
 #include "UI/StageFocusableControls.h"
 
@@ -16,10 +15,9 @@ void UStageBriefingPropWidget::SetProp(const FStageBriefingProp& Prop)
 	PropIcon->SetBrushFromTexture(Prop.Icon);
 }
 
-void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FText& Text, TConstArrayView<FStageBriefingProp> Props)
+void UStageBriefingWidget::SetSceneBriefing(FStageModalContinue OnContinue, const FText& Text, TConstArrayView<FStageBriefingProp> Props)
 {
-	Manager = InManager;
-	ContinueOverride.Unbind();
+	ContinueAction = MoveTemp(OnContinue);
 	if (auto* RichText = Cast<URichTextBlock>(BriefingText))
 	{
 		RichText->SetText(Text);
@@ -39,8 +37,12 @@ void UStageBriefingWidget::SetSceneBriefing(AStageManager* InManager, const FTex
 
 void UStageBriefingWidget::SetScriptReference(const FText& Text, TConstArrayView<FStageBriefingProp> Props, FSimpleDelegate OnBack)
 {
-	SetSceneBriefing(nullptr, Text, Props);
-	ContinueOverride = MoveTemp(OnBack);
+	SetSceneBriefing(FStageModalContinue::CreateLambda([Back = MoveTemp(OnBack)](FText& Error)
+	{
+		Error = FText::GetEmpty();
+		Back.ExecuteIfBound();
+		return true;
+	}), Text, Props);
 	if (auto* Header = Cast<UTextBlock>(GetWidgetFromName(TEXT("Header"))))
 		Header->SetText(NSLOCTEXT("StageBriefing", "ScriptHeader", "Сценарий"));
 	if (ContinueLabel) ContinueLabel->SetText(NSLOCTEXT("StageBriefing", "ScriptBack", "Назад"));
@@ -63,9 +65,9 @@ void UStageBriefingWidget::SetProps(TConstArrayView<FStageBriefingProp> Props)
 	PropInventory->SetVisibility(PropCards->HasAnyChildren() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
 
-void UStageBriefingWidget::SetProductionResult(AStageManager* InManager, const FText& Text, int32 Score, int32 Stars, int32 TotalStars, const FText& Highlights)
+void UStageBriefingWidget::SetProductionResult(FStageModalContinue OnContinue, const FText& Text, int32 Score, int32 Stars, int32 TotalStars, const FText& Highlights)
 {
-	SetSceneBriefing(InManager, Text);
+	SetSceneBriefing(MoveTemp(OnContinue), Text);
 	if (ResultHighlights)
 	{
 		ResultHighlights->SetText(Highlights);
@@ -93,22 +95,23 @@ void UStageBriefingWidget::NativeDestruct()
 
 void UStageBriefingWidget::HandleContinue()
 {
-	if (ContinueOverride.IsBound())
+	if (!ContinueAction.IsBound())
 	{
-		FSimpleDelegate Continue = MoveTemp(ContinueOverride);
-		if (ContinueSound) UGameplayStatics::PlaySound2D(this, ContinueSound);
-		Continue.Execute();
 		return;
 	}
-	if (auto* Stage = Manager.Get())
+
+	// Continuing can remove or replace this widget while the callback is running.
+	const FStageModalContinue Continue = ContinueAction;
+	FText Error;
+	if (Continue.Execute(Error))
 	{
-		FText Error;
-		if (Stage->ContinueSceneBriefing(Error))
+		if (ContinueSound)
 		{
-			if (ContinueSound) UGameplayStatics::PlaySound2D(Stage, ContinueSound);
-			return;
+			UGameplayStatics::PlaySound2D(this, ContinueSound);
 		}
-		ErrorText->SetText(Error);
-		ErrorText->SetVisibility(ESlateVisibility::HitTestInvisible);
+		return;
 	}
+
+	ErrorText->SetText(Error);
+	ErrorText->SetVisibility(ESlateVisibility::HitTestInvisible);
 }

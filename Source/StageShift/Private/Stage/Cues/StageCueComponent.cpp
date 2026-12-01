@@ -242,7 +242,13 @@ void UStageCueComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Manager = Cast<AStageManager>(GetOwner());
-	if (Manager.IsValid()) Manager->OnStageEvent.AddUniqueDynamic(this, &ThisClass::HandleStageEvent);
+	if (AStageManager* Stage = Manager.Get())
+	{
+		Stage->OnStageEvent.AddUniqueDynamic(this, &ThisClass::HandleStageEvent);
+		Stage->OnScoreChanged.AddUObject(this, &ThisClass::HandlePerformanceScoreChanged);
+		Stage->OnOpeningOverdue.AddUniqueDynamic(this, &ThisClass::HandlePerformanceAudienceMurmur);
+		Stage->OnPlayerNoticedByAudience.AddUObject(this, &ThisClass::HandlePerformanceAudienceMurmur);
+	}
 	GetWorld()->GetTimerManager().SetTimer(RefreshTimer, this, &ThisClass::Refresh, 0.1f, true);
 }
 
@@ -996,7 +1002,27 @@ void UStageCueComponent::UpdatePerformanceHUD(AStageManager& Stage)
 		Tags.SetNum(Limit - StagePropChoice::OptionCount);
 	}
 	EnsurePerformanceWidgets(&Stage);
-	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) Widget->Refresh(Stage, Tags, CastOrder, Choice);
+	const EStageProductionState ProductionState = Stage.GetProductionState();
+	FStagePerformanceSummary Summary;
+	Summary.bVisible = !Stage.IsCurtainCallActive() &&
+	    (ProductionState == EStageProductionState::Preparing || ProductionState == EStageProductionState::Playing ||
+	        Stage.GetState() != EStageState::Idle);
+	Summary.SceneCount = FMath::Max(1, Stage.GetProductionSceneCount());
+	Summary.Scene = FMath::Clamp(Stage.GetProductionSceneIndex() + 1, 1, Summary.SceneCount);
+	Summary.Score = Stage.GetScore();
+	Summary.Stars = Stage.GetStarCount();
+	TArray<AActor*, TInlineAllocator<4>> Cast;
+	for (FName Role : CastOrder)
+	{
+		if (AActor* Actor = Stage.GetParticipant(Role))
+		{
+			Cast.AddUnique(Actor);
+		}
+	}
+	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets)
+	{
+		Widget->Refresh(Summary, Tags, Cast, Choice);
+	}
 }
 
 void UStageCueComponent::UpdateRehearsalHUD()
@@ -1051,8 +1077,34 @@ void UStageCueComponent::EnsurePerformanceWidgets(AStageManager* Stage)
 		if (PerformanceWidgets.ContainsByPredicate([&](const auto& Widget) { return Widget->GetOwningPlayer() == Player; })) continue;
 		if (auto* Widget = CreateWidget<UStagePerformanceHUDWidget>(Player, PerformanceHUDClass); Widget && Widget->AddToPlayerScreen(5))
 		{
-			if (Stage) Widget->SetSource(*Stage);
+			if (Stage)
+			{
+				Widget->SetCastIntroductionSource(FStageCastIntroductionSource::CreateWeakLambda(Stage,
+				    [Stage](TArray<FStageCastIntroductionLabel>& Labels) { Stage->GetCastIntroductionLabels(Labels); }));
+			}
 			PerformanceWidgets.Add(Widget);
+		}
+	}
+}
+
+void UStageCueComponent::HandlePerformanceScoreChanged(int32 Amount)
+{
+	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets)
+	{
+		if (IsValid(Widget))
+		{
+			Widget->HandleScoreChanged(Amount);
+		}
+	}
+}
+
+void UStageCueComponent::HandlePerformanceAudienceMurmur()
+{
+	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets)
+	{
+		if (IsValid(Widget))
+		{
+			Widget->HandleAudienceMurmur();
 		}
 	}
 }
@@ -1224,7 +1276,13 @@ void UStageCueComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
 	bEndingPlay = true;
 	if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(RefreshTimer);
-	if (Manager.IsValid()) Manager->OnStageEvent.RemoveDynamic(this, &ThisClass::HandleStageEvent);
+	if (AStageManager* Stage = Manager.Get())
+	{
+		Stage->OnStageEvent.RemoveDynamic(this, &ThisClass::HandleStageEvent);
+		Stage->OnScoreChanged.RemoveAll(this);
+		Stage->OnOpeningOverdue.RemoveDynamic(this, &ThisClass::HandlePerformanceAudienceMurmur);
+		Stage->OnPlayerNoticedByAudience.RemoveAll(this);
+	}
 	ResetCues();
 	for (UStagePerformanceHUDWidget* Widget : PerformanceWidgets) if (IsValid(Widget)) Widget->RemoveFromParent();
 	PerformanceWidgets.Reset();

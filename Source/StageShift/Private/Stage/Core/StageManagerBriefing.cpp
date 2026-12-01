@@ -37,13 +37,13 @@ void AStageManager::RefreshSceneBriefing()
 	auto* Widget = CreateWidget<UStageBriefingWidget>(Player, WidgetClass);
 	if (!Widget) return;
 	if (bShowingProductionResult)
-		Widget->SetProductionResult(this, PendingSceneBriefing, GetScore(), GetStarCount(), StarThresholds.Num(),
+		Widget->SetProductionResult(FStageModalContinue::CreateUObject(this, &ThisClass::ContinueSceneBriefing), PendingSceneBriefing, GetScore(), GetStarCount(), StarThresholds.Num(),
 		    FText::Join(FText::FromString(TEXT("\n")), ProductionHighlights));
 	else
 	{
 		const auto* Scenario = PendingBriefingScenario.Get();
 		const TConstArrayView<FStageBriefingProp> Props = Scenario ? MakeArrayView(Scenario->BriefingProps) : TConstArrayView<FStageBriefingProp>();
-		Widget->SetSceneBriefing(this, PendingSceneBriefing, Props);
+		Widget->SetSceneBriefing(FStageModalContinue::CreateUObject(this, &ThisClass::ContinueSceneBriefing), PendingSceneBriefing, Props);
 	}
 	if (!Widget->AddToPlayerScreen(30)) return;
 
