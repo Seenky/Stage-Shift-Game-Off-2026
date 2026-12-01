@@ -4,8 +4,8 @@ Handmade theatre miniatures: a six-panel plush tomato and a three-flower felt bo
 
 | Unreal mesh | Source FBX | Size (X × Y × Z) | Faces (triangles) |
 | --- | --- | --- | --- |
-| `/Game/DEV/Stage/Finale/SM_Finale_Tomato` | `Export/SM_Finale_Tomato.fbx` | 19.27 × 17.72 × 16.86 cm | 1,762 |
-| `/Game/DEV/Stage/Finale/SM_Finale_Bouquet` | `Export/SM_Finale_Bouquet.fbx` | 18.86 × 13.64 × 37.26 cm | 2,872 |
+| `/Game/Stage/Finale/SM_Finale_Tomato` | `Export/SM_Finale_Tomato.fbx` | 19.27 × 17.72 × 16.86 cm | 1,762 |
+| `/Game/Stage/Finale/SM_Finale_Bouquet` | `Export/SM_Finale_Bouquet.fbx` | 18.86 × 13.64 × 37.26 cm | 2,872 |
 
 Both use a centered origin and +Z at the stem or bouquet heads. Each mesh renders in one material section and uses a 512 × 512 atlas with Base Color, DirectX Normal and ORM. The exported FBX has one packed material UV channel. Unreal adds the lightmap UV channel on import. The curtain-call director handles projectile contacts.
 

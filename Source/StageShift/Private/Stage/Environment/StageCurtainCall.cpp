@@ -32,7 +32,7 @@ namespace
 	constexpr double ThrowGestureLead = .28;
 	constexpr double PropHold = 2.55;
 	const FName FinalRoleTag(TEXT("CurtainCallPerformer"));
-	const TCHAR* FinaleFolder = TEXT("/Game/DEV/Stage/Finale/");
+	const TCHAR* FinaleFolder = TEXT("/Game/Stage/Finale/");
 
 	template <class AssetType>
 	AssetType* LoadFinaleAsset(const TCHAR* AssetName)
