@@ -5,6 +5,7 @@
 #include "Engine/LocalPlayer.h"
 #include "EngineUtils.h"
 #include "InputKeyEventArgs.h"
+#include "Settings/StageGraphicsSettings.h"
 #include "UI/Button3D.h"
 #include "UI/MenuExitWidget.h"
 #include "UI/MenuPanelWidget.h"
@@ -17,6 +18,7 @@ void AMenuPlayerController::BeginPlay()
 	Super::BeginPlay();
 	if (!IsLocalController()) return;
 
+	StageGraphicsSettings::ApplyFirstRun();
 	RestoreMenuInput();
 	for (TActorIterator<AButton3D> It(GetWorld()); It; ++It)
 	{

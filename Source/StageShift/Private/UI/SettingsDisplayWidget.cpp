@@ -8,6 +8,7 @@
 #include "Engine/GameInstance.h"
 #include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
+#include "Settings/StageGraphicsSettings.h"
 #include "Settings/StageLanguageSettings.h"
 
 #define LOCTEXT_NAMESPACE "StageGraphics"
@@ -81,6 +82,8 @@ void USettingsDisplayWidget::LoadSettings()
 		bVSync = Settings->IsVSyncEnabled();
 		FrameLimit = Settings->GetFrameRateLimit();
 		Graphics = Settings->ScalabilityQuality;
+		bAutomaticGraphics = StageGraphicsSettings::IsAutomatic();
+		bRequestHardwareBenchmark = false;
 	}
 	if (const auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>())
 		bEnglish = Language->IsEnglish();
@@ -93,12 +96,13 @@ void USettingsDisplayWidget::ApplySettings() const
 	if (auto* Settings = UGameUserSettings::GetGameUserSettings())
 	{
 		const bool bWindowModeChanged = Settings->GetFullscreenMode() != WindowMode;
+		const bool bGraphicsChanged = !bRequestHardwareBenchmark && Settings->ScalabilityQuality != Graphics;
 		if (bWindowModeChanged || Settings->IsVSyncEnabled() != bVSync
-		    || !FMath::IsNearlyEqual(Settings->GetFrameRateLimit(), FrameLimit) || Settings->ScalabilityQuality != Graphics)
+		    || !FMath::IsNearlyEqual(Settings->GetFrameRateLimit(), FrameLimit) || bGraphicsChanged)
 		{
 			Settings->SetVSyncEnabled(bVSync);
 			Settings->SetFrameRateLimit(FrameLimit);
-			Settings->ScalabilityQuality = Graphics;
+			if (bGraphicsChanged) Settings->ScalabilityQuality = Graphics;
 			if (bWindowModeChanged)
 			{
 				Settings->SetFullscreenMode(WindowMode);
@@ -111,6 +115,12 @@ void USettingsDisplayWidget::ApplySettings() const
 				Settings->ApplyNonResolutionSettings();
 				Settings->SaveSettings();
 			}
+		}
+		if (bRequestHardwareBenchmark) StageGraphicsSettings::ApplyAutomatic(*Settings);
+		else
+		{
+			StageGraphicsSettings::SetAutomatic(bAutomaticGraphics);
+			StageGraphicsSettings::ApplyViewportScaling(*Settings);
 		}
 	}
 	if (auto* Language = GetGameInstance()->GetSubsystem<UStageLanguageSettings>(); Language && Language->IsEnglish() != bEnglish)
@@ -161,7 +171,8 @@ void USettingsDisplayWidget::CycleLanguage()
 
 void USettingsDisplayWidget::RefreshGraphics()
 {
-	if (GraphicsPresetValue) GraphicsPresetValue->SetText(QualityLabel(Graphics.GetSingleQualityLevel()));
+	if (GraphicsPresetValue)
+		GraphicsPresetValue->SetText(bAutomaticGraphics ? LOCTEXT("Automatic", "Авто") : QualityLabel(Graphics.GetSingleQualityLevel()));
 	if (RenderScaleValue)
 	{
 		FNumberFormattingOptions Format;
@@ -175,12 +186,17 @@ void USettingsDisplayWidget::RefreshGraphics()
 
 void USettingsDisplayWidget::CycleGraphicsPreset()
 {
-	Graphics.SetFromSingleQualityLevel(NextQuality(Graphics.GetSingleQualityLevel()));
+	const int32 Current = Graphics.GetSingleQualityLevel();
+	const bool bSelectAutomatic = !bAutomaticGraphics && Current >= QualityLevels - 1;
+	if (!bSelectAutomatic) Graphics.SetFromSingleQualityLevel(bAutomaticGraphics ? 0 : NextQuality(Current));
+	bAutomaticGraphics = bSelectAutomatic;
+	bRequestHardwareBenchmark = bSelectAutomatic;
 	RefreshGraphics();
 }
 
 void USettingsDisplayWidget::CycleRenderScale()
 {
+	bAutomaticGraphics = bRequestHardwareBenchmark = false;
 	const float CurrentScale = GetRenderScale(Graphics.ResolutionQuality);
 	Graphics.ResolutionQuality = RenderScales[0];
 	for (const float Scale : RenderScales)
@@ -194,18 +210,21 @@ void USettingsDisplayWidget::CycleRenderScale()
 
 void USettingsDisplayWidget::CycleShadows()
 {
+	bAutomaticGraphics = bRequestHardwareBenchmark = false;
 	Graphics.SetShadowQuality(NextQuality(Graphics.ShadowQuality));
 	RefreshGraphics();
 }
 
 void USettingsDisplayWidget::CycleTextures()
 {
+	bAutomaticGraphics = bRequestHardwareBenchmark = false;
 	Graphics.SetTextureQuality(NextQuality(Graphics.TextureQuality));
 	RefreshGraphics();
 }
 
 void USettingsDisplayWidget::CycleEffects()
 {
+	bAutomaticGraphics = bRequestHardwareBenchmark = false;
 	Graphics.SetEffectsQuality(NextQuality(Graphics.EffectsQuality));
 	RefreshGraphics();
 }

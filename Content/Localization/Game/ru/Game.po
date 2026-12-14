@@ -2470,6 +2470,13 @@ msgctxt "StageGraphics,Ultra"
 msgid "Ультра"
 msgstr "Ультра"
 
+#. Key:	Automatic
+#. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(175)
+#: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(175)
+msgctxt "StageGraphics,Automatic"
+msgid "Авто"
+msgstr "Авто"
+
 #. Key:	Cinematic
 #. SourceLocation:	Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(33)
 #: Source/StageShift/Private/UI/SettingsDisplayWidget.cpp(33)

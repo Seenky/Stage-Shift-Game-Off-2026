@@ -77,4 +77,6 @@ private:
 	float FrameLimit = 0.f;
 	bool bVSync = false;
 	bool bEnglish = false;
+	bool bAutomaticGraphics = false;
+	bool bRequestHardwareBenchmark = false;
 };

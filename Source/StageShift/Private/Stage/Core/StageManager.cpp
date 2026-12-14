@@ -15,6 +15,8 @@
 #include "StatusesComponent.h"
 #include "StatusesInfo.h"
 #include "UObject/Package.h"
+#include "UObject/PropertyPortFlags.h"
+#include "UObject/UObjectGlobals.h"
 #include "Stage/Cues/StageCueComponent.h"
 #include "Stage/Environment/StageSpotlightControl.h"
 #include "Stage/Environment/StageTurntable.h"
@@ -254,7 +256,15 @@ UStageMemberCommand* AStageManager::CreatePreparedCommand(const FStageMemberAssi
 		Error = FText::FromString(TEXT("A required member or command disappeared."));
 		return nullptr;
 	}
-	auto* Working = DuplicateObject<UStageMemberCommand>(Assignment.Command, Member);
+	FObjectDuplicationParameters Duplication = InitStaticDuplicateObjectParams(Assignment.Command, Member);
+	// Runtime commands still use the authored dialogue and its localization IDs.
+	Duplication.PortFlags |= PPF_DuplicateVerbatim;
+	auto* Working = Cast<UStageMemberCommand>(StaticDuplicateObjectEx(Duplication));
+	if (!Working)
+	{
+		Error = FText::FromString(TEXT("Could not copy a stage command."));
+		return nullptr;
+	}
 	TArray<FString> ParameterErrors;
 	if (ActiveStage && !FStageCommandParameters::ApplyTree(Working, ActiveStage->Parameters, ParameterErrors, ActiveProduction ? &ActiveProduction->Parameters : nullptr))
 	{
